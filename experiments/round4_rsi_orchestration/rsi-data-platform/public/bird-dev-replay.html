@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIRD Dev 错题回放 · RSI</title>
+<style>
+:root{color:#172b3e;background:#f1f5f8;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0}main{max-width:1300px;margin:auto;padding:0 28px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d8e1eb;padding:15px 0;font-weight:650}
+a{color:#2059a2;text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(25px,4vw,37px);margin:19px 0 2px}
+p{margin:6px 0}.muted{color:#50657a}.small{font-size:12px}.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.badge{border:1px solid #c8daeb;padding:5px 9px;border-radius:6px;background:white;color:#22537b;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:17px 0}
+.stat,.card{background:white;border:1px solid #d5e0ea;border-radius:9px}.stat{padding:12px 14px}.stat span{display:block;color:#50657a;font-size:12px}
+.stat strong{font-size:23px;font-variant-numeric:tabular-nums}.card{padding:13px 15px;margin:0 0 14px}
+progress{width:100%;height:13px;accent-color:#2468ad}h2{margin:0;font-size:16px}
+.filters{display:flex;gap:7px;flex-wrap:wrap}input,select,button{font:inherit;padding:6px 8px;border:1px solid #cbd8e5;border-radius:6px;background:white;color:#172b3e}
+button{cursor:pointer}button:hover{border-color:#386ba6}button:disabled{opacity:.42;cursor:default}
+input{min-width:170px}.scroll{overflow:auto;margin:10px -15px 0}
+table{border-collapse:collapse;width:100%;table-layout:fixed}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #e8eef4}
+th{background:#f4f8fb;font-size:12px;color:#456078}td{vertical-align:middle}.nowrap{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+td button{background:#f7faff;color:#1a548e}.grid{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:12px}
+.dots{display:flex;gap:4px}.dot{display:grid;place-items:center;width:23px;height:21px;border-radius:4px;background:#e5edf6;color:#395674;font-size:10px}
+.dot.done{background:#daf0e6;color:#106641}.dot.running{background:#dcecff;color:#1253a0}.dot.failed{background:#fde1de;color:#a52f24}.dot.skipped{opacity:.52}
+.positive{color:#0e744d}.negative{color:#a52f24}.paging{display:flex;align-items:center;gap:8px;padding-top:12px;justify-content:flex-end}
+pre{margin:7px 0;padding:9px;max-height:460px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#edf3f8;border-radius:5px;color:#233f59;font-size:12px}
+details{margin-top:9px}summary{cursor:pointer}footer{padding:0 0 20px}
+.comparison-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.comparison-grid article{min-width:0;border:1px solid #e0e7ee;border-radius:7px;padding:9px}
+.comparison-grid h3{margin:0 0 6px;font-size:14px}.comparison-grid pre{max-height:175px}
+.result-preview{max-height:190px;overflow:auto;margin-top:6px}.result-preview table{table-layout:auto;min-width:0;font-size:12px}
+.result-preview th,.result-preview td{padding:4px 6px;overflow-wrap:anywhere}
+.verdict{padding:6px 9px;background:#eef4fa;border-radius:5px;margin-top:8px}
+.analysis-note{font-size:12px;color:#405a71;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}@media(max-width:600px){main{padding:0 12px}.stats{grid-template-columns:repeat(2,1fr)}th,td{padding:6px}table{min-width:580px}}
+@media(max-width:800px){.comparison-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<header><span>RSI / 批量回放</span><nav class="line"><a id="mode-link" href="?pair=1">Memory 开关对照</a><a href="/memory-flow">单题工作流 ↗</a></nav></header>
+<div class="line">
+  <div><h1 id="heading">BIRD Dev 错题回放</h1><p id="scope" class="muted">完整 Dev 2024 · 修订 Dev 2025 · SQLite</p></div>
+  <span class="badge" id="connection" role="status">连接进度回调…</span>
+</div>
+<div class="stats">
+  <div class="stat"><span>运行完成</span><strong id="complete">—</strong></div>
+  <div class="stat"><span id="audited-label">可信参考匹配 / 已判分</span><strong id="audited">—</strong></div>
+  <div class="stat"><span id="archived-label">档案参考匹配 / 已比对</span><strong id="archived">—</strong></div>
+  <div class="stat"><span id="hits-label">已命中 Memory</span><strong id="hits">—</strong></div>
+</div>
+<section class="card" aria-label="批次进度">
+  <div class="line"><h2>批次进度</h2><span class="muted small" id="stage-info"></span></div>
+  <progress id="bar" value="0" max="1"></progress>
+  <p class="small muted" id="coverage"></p>
+</section>
+<section class="card" id="ex-summary" aria-label="执行准确率" hidden>
+  <h2>执行准确率 EX</h2>
+  <p id="pipeline-ex" role="status"></p>
+  <p id="published-ex" class="muted"></p>
+</section>
+<section id="comparison" class="card" aria-label="SQL 和运行结果对照" hidden>
+  <div class="line"><h2 id="comparison-title">SQL 与结果对照</h2><button id="close-comparison" type="button">收起</button></div>
+  <p id="comparison-verdict" class="verdict" role="status"></p>
+  <div class="comparison-grid" id="comparison-cards"></div>
+</section>
+<div class="grid">
+  <section class="card">
+    <div class="line"><h2>逐题结果</h2><div class="filters">
+      <input id="search" type="search" placeholder="题号、库名或问题" aria-label="搜索题目">
+      <select id="filter" aria-label="筛选结果"><option value="all">全部</option><option value="running">进行中</option><option value="correct">结果匹配</option><option value="mismatch">结果不匹配</option><option value="failed">阶段失败</option><option value="unscored">已执行 · 参考待审</option><option value="hit">命中 Memory</option></select>
+    </div></div>
+    <div class="scroll"><table>
+      <thead><tr><th style="width:95px">题目</th><th>数据库 / 问题</th><th style="width:166px">N1–N6</th><th style="width:106px">状态</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <div class="paging"><button id="prev">上一页</button><span id="page" class="muted"></span><button id="next">下一页</button></div>
+  </section>
+  <aside class="card" aria-label="逐题详情">
+    <h2 id="detail-title">逐题详情</h2><div id="details"><p class="muted">点击题号查看规则、SQL 与各节点结果。</p></div>
+  </aside>
+</div>
+<footer class="small muted">「参考待审」表示本次 SQL 已执行，参考尚未用于判对错。档案参考匹配属于初步对照。</footer>
+</main>
+<script>
+const byId=id=>document.getElementById(id);
+const stages=["N1","N2","N3","N4","N5","N6"];
+const captions={done:"已完成",running:"运行中",failed:"失败",skipped:"跳过",waiting:"待运行"};
+const labels={correct:"结果匹配",mismatch:"结果不匹配",failed:"阶段失败",unscored:"参考待审",running:"进行中",waiting:"待运行",reference_blocked:"参考被拦",reference_failed:"参考出错"};
+const query=new URLSearchParams(location.search),paired=query.get("pair")==="1",endpoint=paired?"/rsi-bird-pair":"/rsi-bird-status";
+let rows=[],page=0,selected=query.get("case"),revision="",detailRequest=0;
+let publishedEX=null;
+const references=new Map();
+const pageSize=22;
+if(paired){
+  byId("heading").textContent="BIRD Dev · Memory 开关对照";
+  byId("scope").textContent="仅包含本次触发 Memory 的题目 · 两组共用规划、证据和评分参考";
+  byId("mode-link").href="bird-dev-replay.html";byId("mode-link").textContent="全部错题回放";
+  byId("audited-label").textContent="可信参考匹配（关闭 → 启用）";
+  byId("archived-label").textContent="档案参考初步匹配（关闭 → 启用）";
+  byId("hits-label").textContent="结果反转（错 → 对 / 对 → 错）";
+  byId("ex-summary").hidden=false;
+  byId("published-ex").textContent="正在读取发布 Gold 的离线复算…";
+  byId("filter").replaceChildren(...[["all","全部"],["ex-up","发布 Gold EX · 0 → 1"],["ex-down","发布 Gold EX · 1 → 0"],["improved","工作流判分 · 错 → 对"],["regressed","工作流判分 · 对 → 错"],["lost-execution","对 → 执行失败"],["unscored","参考待审"],["failed","阶段失败"]].map(([key,label])=>new Option(label,key)));
+}
+function node(tag,text,cls){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;}
+function arm(row,group="M1"){return row[group]||{stages:{},rules:[]};}
+function done(row){return ["done","skipped","failed"].includes(arm(row,paired?"B1":"M1").stages.N6);}
+function status(row,group="M1"){const a=arm(row,group);if(a.error||Object.values(a.stages).includes("failed"))return "failed";if(a.outcome)return a.outcome;if(Object.keys(a.stages).length)return "running";return "waiting";}
+function transition(row){const before=arm(row,"B1").correct,after=arm(row).correct;if(before===false&&after===true)return "improved";if(before===true&&after===false)return "regressed";return before===true&&status(row)==="failed"?"lost-execution":null;}
+function pairFilter(row,filter){
+  if(filter==="ex-up"||filter==="ex-down"){
+    const ex=publishedEX?.cases[row.book_id];return ex?ex[1]-ex[0]===(filter==="ex-up"?1:-1):false;
+  }
+  if(filter==="failed")return [status(row,"B1"),status(row)].includes("failed");
+  if(filter==="unscored")return row.reference_kind==="unscored";
+  return transition(row)===filter;
+}
+const percent=(count,total)=>total?(100*count/total).toFixed(2)+"%":"—";
+function exLine(label,before,after,total){return label+"　"+before+"/"+total+"（"+percent(before,total)+"） → "+after+"/"+total+"（"+percent(after,total)+"）";}
+function render(){
+  const search=byId("search").value.trim().toLowerCase(),filter=byId("filter").value;
+  const visible=rows.filter(r=>(!search||(r.book_id+" "+r.question+" "+r.db_id).toLowerCase().includes(search))&&(filter==="all"||(paired?pairFilter(r,filter):filter==="hit"?arm(r).rules.length>0:status(r)===filter)));
+  const pages=Math.max(1,Math.ceil(visible.length/pageSize)); page=Math.min(page,pages-1);
+  byId("rows").replaceChildren(...visible.slice(page*pageSize,(page+1)*pageSize).map(r=>{
+    const tr=node("tr"), key=node("td"), text=node("td"), phase=node("td"), flag=node("td");
+    const button=node("button",r.book_id);button.type="button";button.onclick=()=>{selected=r.book_id;revision="";byId("comparison").hidden=false;byId("comparison-title").textContent=r.book_id+" · SQL 与结果对照";byId("comparison-verdict").textContent="正在加载本次与参考结果…";byId("comparison-cards").replaceChildren();void getDetail();byId("comparison").scrollIntoView({block:"nearest"});};key.append(button);
+    text.append(node("div",r.db_id,"small muted")); const title=node("div",r.question,"nowrap");title.title=r.question;text.append(title);
+    const badge=node("div",undefined,"dots");for(const step of stages){const mark=arm(r,paired?"B1":"M1").stages[step]||"waiting";const dot=node("span",step,"dot "+mark);dot.title=step+" "+captions[mark];badge.append(dot);}phase.append(badge);
+    const s=status(r),change=transition(r);
+    const short={correct:"对",mismatch:"错",failed:"阶段失败",unscored:"待审"};const before=status(r,"B1");
+    const summary=paired?(short[before]||labels[before])+" → "+(short[s]||labels[s]):labels[s]||s;
+    const statusLabel=node("span",summary,change==="improved"||!paired&&s==="correct"?"positive":change==="regressed"||s==="failed"?"negative":"");if(s==="unscored")statusLabel.title="本次 SQL 已执行，参考尚未用于判对错。";flag.append(statusLabel);
+    const ex=publishedEX?.cases[r.book_id];if(ex&&ex[0]!==ex[1])flag.append(node("div","EX "+ex.join(" → "),"small "+(ex[1]>ex[0]?"positive":"negative")));
+    tr.append(key,text,phase,flag);return tr;
+  }));
+  byId("page").textContent=(page+1)+" / "+pages+" · "+visible.length+" 题";
+  byId("prev").disabled=page===0;byId("next").disabled=page===pages-1;
+}
+function valueText(value){return value===null?"NULL":value===undefined?"—":String(value);}
+function previewRowMatches(a,b){
+  return a.length===b.length&&a.every((x,i)=>{
+    const y=b[i];
+    return typeof x==="number"&&typeof y==="number"
+      ?Math.abs(x-y)<=Math.max(1e-7,1e-7*Math.max(Math.abs(x),Math.abs(y))):x===y;
+  });
+}
+function resultTable(rows,columns){
+  const holder=node("div",undefined,"result-preview");
+  if(!Array.isArray(rows))return holder;
+  if(rows.length===0){holder.append(node("p","结果为空","small muted"));return holder;}
+  const table=node("table"),thead=node("thead"),head=node("tr"),body=node("tbody");
+  for(const name of columns||rows[0].map((_,i)=>"第 "+(i+1)+" 列"))head.append(node("th",name));
+  thead.append(head);table.append(thead,body);
+  for(const row of rows.slice(0,8)){const tr=node("tr");for(const value of row)tr.append(node("td",valueText(value)));body.append(tr);}
+  holder.append(table);return holder;
+}
+function comparisonCard(title,entry){
+  const card=node("article");card.append(node("h3",title));
+  if(!entry){card.append(node("p","暂未取得记录","small muted"));return card;}
+  if(entry.label)card.append(node("p",entry.label,"small muted"));
+  if(entry.error)card.append(node("p",entry.error,"small negative"));
+  if(Number.isInteger(entry.row_count))card.append(node("p","结果 "+entry.row_count+" 行"+(entry.columns?" · "+entry.columns.length+" 列":""),"small muted"));
+  card.append(resultTable(entry.rows,entry.columns));
+  if(entry.sql){const pane=node("details");pane.open=true;pane.append(node("summary","SQL"),node("pre",entry.sql));card.append(pane);}
+  if(entry.analysis)card.append(node("p",entry.analysis,"analysis-note"));
+  return card;
+}
+function renderComparison(item,other){
+  const current=item.M1, run=current.N5, score=current.N6, plan=current.N4;
+  const truth=other?.reference, old=other?.history;
+  const gradeLabel={official:"可信官方参考",audited:"独立核对参考",archive:"档案参考 · 初步对照",unscored:"官方参考 · 待审，未计分"}[item.reference_kind];
+  let diagnosis=!("N6" in current)?"流程尚未结束。":score?.outcome==="correct"?"本次结果与当前参考一致。":score?.outcome==="mismatch"?"本次与当前参考的输出不同。":item.reference_kind==="unscored"?"该题参考口径待审，以下并排结果供核查。":"暂无判分结论。";
+  const failure=Object.entries(current).find(([,entry])=>entry.status==="failed");
+  if(failure)diagnosis=failure[0]+" 阶段失败 · "+(failure[1].message||failure[1].error||failure[1].code||"执行结果未交付");
+  if(run?.status==="done"&&truth?.status==="ok"&&score?.outcome!=="correct"){
+    if(run.columns.length!==truth.columns.length)diagnosis+=" 输出列数 "+run.columns.length+" 对 "+truth.columns.length+"。";
+    if(run.rows.length!==truth.row_count)diagnosis+=" 输出行数 "+run.rows.length+" 对 "+truth.row_count+"。";
+    if(run.rows.length===truth.row_count&&run.columns.length===truth.columns.length&&score?.outcome==="mismatch")diagnosis+=" 行列数相同，差异在值、重复行或顺序。";
+    if(run.rows.length===1&&truth.row_count===1&&run.columns.length===truth.columns.length&&!previewRowMatches(run.rows[0],truth.rows[0])){
+      const differences=run.rows[0].map((value,i)=>previewRowMatches([value],[truth.rows[0][i]])?null:{
+        label:truth.columns[i], actual:valueText(value), expected:valueText(truth.rows[0][i]),
+      }).filter(Boolean).slice(0,3);
+      if(differences.length)diagnosis+=" "+differences.map(d=>d.label+"："+d.actual+" → 参考 "+d.expected).join("；")+"。";
+    }
+  }
+  const rules=current.N3?.active_rules?.map(rule=>rule.rule_id)||[];
+  if(rules.length)diagnosis+=" 命中规则："+rules.join("、")+"。";
+  const baseline=item.B1?.N5;
+  const baselineFailure=Object.entries(item.B1||{}).find(([,entry])=>entry.status==="failed");
+  const baselineOutcome=item.B1?.N6?.outcome;
+  if(paired)diagnosis="关闭 Memory："+(baselineFailure?baselineFailure[0]+" 阶段失败":labels[baselineOutcome]||"进行中")+"。启用 Memory："+diagnosis;
+  const rawEX=publishedEX?.cases[item.book_id];
+  if(paired&&rawEX)diagnosis+=" 发布 Gold EX："+rawEX[0]+" → "+rawEX[1]+"。";
+  const verdict=byId("comparison-verdict");verdict.textContent=diagnosis;
+  byId("comparison-title").textContent=item.book_id+" · SQL 与结果对照";
+  byId("comparison-cards").replaceChildren(
+    paired?comparisonCard("关闭 Memory · 生成与执行",{
+      sql:item.B1?.N4?.sql,columns:baseline?.columns,rows:baseline?.rows,row_count:baseline?.rows?.length,
+      error:baselineFailure?.[1].message||baselineFailure?.[1].error,
+    }):comparisonCard("历史错误",old&&{...old,label:old.source,error:old.execution_error}),
+    comparisonCard(paired?"启用 Memory · 生成与执行":"本次生成与执行",{
+      sql:plan?.sql,columns:run?.columns,rows:run?.rows,row_count:run?.rows?.length,
+      label:paired?undefined:"deepseek-flash · 新版 RSI",error:failure?.[1].message||failure?.[1].error,
+    }),
+    comparisonCard("参考与执行",truth?{...truth,label:gradeLabel,error:truth.status!=="ok"?truth.code:undefined}:{
+      label:gradeLabel,error:"参考查询暂未返回",
+    })
+  );
+}
+async function getDetail(){
+  if(!selected)return;const book=selected, current=rows.find(r=>r.book_id===book), key=JSON.stringify([current?.M1,paired?current?.B1:null]);if(key===revision)return;
+  const request=++detailRequest;
+  try{
+    const id=encodeURIComponent(book);
+    const result=fetch(endpoint+"/cases/"+id,{cache:"no-store"}).then(res=>{if(!res.ok)throw new Error();return res.json();});
+    const reference=references.has(book)?Promise.resolve(references.get(book)):fetch("/rsi-bird-comparison/cases/"+id,{cache:"no-store",signal:AbortSignal.timeout(12000)})
+      .then(async res=>{if(!res.ok)return null;const data=await res.json();references.set(book,data);return data;}).catch(()=>null);
+    const item=await result;if(request!==detailRequest)return;
+    if(!references.has(book))renderComparison(item,null);
+    const other=await reference;if(request!==detailRequest)return;revision=other?key:"";
+    renderComparison(item,other);
+    byId("detail-title").textContent=item.book_id+" · "+item.db_id;
+    const list=[node("p",item.question),node("p",item.dataset+" · "+item.gold_status,"small muted")];
+    for(const step of stages){
+      const payload=item.M1[step];if(!payload)continue;
+      const detail=node("details");detail.open=step==="N3"||step==="N4";
+      detail.append(node("summary",step+" · "+(paired&&["N1","N2"].includes(step)?"两组共用":captions[payload.status])));
+      const baseline=paired&&!['N1','N2'].includes(step)?item.B1?.[step]:null;
+      if(baseline)detail.append(node("p","关闭 Memory · "+captions[baseline.status],"small muted"),node("pre",baseline.sql||JSON.stringify(baseline,null,2)),node("p","启用 Memory · "+captions[payload.status],"small muted"));
+      detail.append(node("pre",payload.sql||JSON.stringify(payload,null,2)));list.push(detail);
+    }
+    byId("details").replaceChildren(...list);
+  }catch{if(request===detailRequest)byId("details").replaceChildren(node("p","详情暂不可用，正在重试。","muted"));}
+}
+async function refresh(){
+  try{
+    const res=await fetch(endpoint+"/progress",{cache:"no-store",signal:AbortSignal.timeout(7000)});if(!res.ok)throw new Error();const data=await res.json();
+    rows=data.cases;const completed=rows.filter(done).length;
+    const countOf=items=>items.filter(r=>typeof arm(r).correct==="boolean").length;
+    const matches=items=>items.filter(r=>arm(r).correct===true).length;
+    const reliable=rows.filter(r=>["official","audited"].includes(r.reference_kind));const prelim=rows.filter(r=>r.reference_kind==="archive");
+    byId("connection").textContent=data.model+" · "+data.bundle_version;
+    byId("complete").textContent=completed+" / "+rows.length;
+    const pairMatches=items=>{
+      const both=items.filter(r=>typeof arm(r,"B1").correct==="boolean"&&typeof arm(r).correct==="boolean");
+      return both.length?both.filter(r=>arm(r,"B1").correct).length+" → "+matches(both)+" / "+both.length:"—";
+    };
+    byId("audited").textContent=paired?pairMatches(reliable):matches(reliable)+" / "+countOf(reliable);
+    byId("archived").textContent=paired?pairMatches(prelim):matches(prelim)+" / "+countOf(prelim);
+    if(paired){
+      const eligible=[...reliable,...prelim];
+      byId("pipeline-ex").textContent=exLine("工作流 EX · 已采用参考",eligible.filter(r=>arm(r,"B1").correct===true).length,matches(eligible),eligible.length)+" · 含 "+prelim.length+" 道档案参考，执行失败计 0";
+    }
+    byId("hits").textContent=paired?rows.filter(r=>transition(r)==="improved").length+" / "+rows.filter(r=>transition(r)==="regressed").length:rows.filter(r=>arm(r).rules.length).length;
+    byId("bar").max=rows.length;byId("bar").value=completed;
+    byId("stage-info").textContent=completed===rows.length?"批次完成":"实时更新 · "+rows.filter(r=>Object.values(arm(r,paired?"B1":"M1").stages).includes("running")).length+" 题执行中";
+    const failures=group=>rows.filter(r=>status(r,group)==="failed").length;
+    byId("coverage").textContent="可信评分池 "+reliable.length+" 题 · 档案参考 "+prelim.length+" 题 · 待审参考 "+(rows.length-reliable.length-prelim.length)+" 题";
+    byId("coverage").textContent+=paired?" · 阶段失败（关闭 → 启用） "+failures("B1")+" → "+failures("M1")+" 题 · 原本匹配、启用后失败 "+rows.filter(r=>transition(r)==="lost-execution").length+" 题":" · 阶段失败 "+failures("M1")+" 题";
+    render();
+    if(!revision&&selected&&rows.some(row=>row.book_id===selected))byId("comparison").hidden=false;
+    void getDetail();
+  }catch{byId("connection").textContent="进度连接暂不可用，正在重试";}
+  finally{setTimeout(refresh,3000);}
+}
+byId("search").oninput=byId("filter").onchange=()=>{page=0;render();};
+byId("prev").onclick=()=>{page=Math.max(0,page-1);render();};byId("next").onclick=()=>{page++;render();};
+byId("close-comparison").onclick=()=>{byId("comparison").hidden=true;};
+if(paired)void fetch("/bird-dev-memory-hit-ex-summary.json",{cache:"no-store"})
+  .then(res=>{if(!res.ok)throw new Error();return res.json();})
+  .then(data=>{
+    publishedEX=data;
+    byId("published-ex").textContent=exLine("发布 Gold EX · BIRD 行集合口径",data.before,data.after,data.total)+" · "+data.gains+" 道 0 → 1，"+data.losses+" 道 1 → 0 · 含 "+data.disputed+" 道参考待审";
+    render();
+    if(selected){revision="";void getDetail();}
+  })
+  .catch(()=>{byId("published-ex").textContent="发布 Gold 的离线复算暂不可用";});
+render();void refresh();
+</script>
+</body></html>

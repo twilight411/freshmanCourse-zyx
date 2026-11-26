@@ -1,0 +1,21 @@
+{
+  "phase": "done",
+  "denominator": 1534,
+  "terminal": 1534,
+  "scored": 1534,
+  "summary": {
+    "questions": 1534,
+    "ex": 983,
+    "has_sql": 1507,
+    "delivered": 1409,
+    "n0_degraded": 70,
+    "n0_multiple_interpretations": 532,
+    "n4_retried": 31,
+    "execution_timeouts": 16,
+    "gold_errors": 2,
+    "first_failed_at_N5": 98,
+    "first_failed_at_N4": 18,
+    "first_failed_at_N0": 3,
+    "first_failed_at_N1": 6
+  }
+}

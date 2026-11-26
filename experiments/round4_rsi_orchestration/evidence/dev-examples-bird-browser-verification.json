@@ -1,0 +1,1131 @@
+{
+  "origin": "http://127.0.0.1:3019",
+  "flow": "@cn.edu.whu/FLOW_RSI_N1_N6",
+  "cases": {
+    "D24-0440": {
+      "on": {
+        "runId": "029bc813-9fc5-4d6b-82df-62bfe649f3a6",
+        "caseId": "D24-0440",
+        "memoryEnabled": true,
+        "flowId": "@cn.edu.whu/FLOW_RSI_N1_N6",
+        "mode": "archived_model_replay",
+        "status": "delivered",
+        "benchmark": {
+          "metric": "BIRD SQLite exact-set EX",
+          "ex": 1,
+          "goldError": null,
+          "executionError": null,
+          "seconds": 0.14
+        },
+        "stages": {
+          "N1": {
+            "stage": "N1",
+            "status": "done",
+            "elapsedMs": 47,
+            "details": {
+              "plan": {
+                "tables": [
+                  {
+                    "table": "cards"
+                  },
+                  {
+                    "table": "foreign_data"
+                  }
+                ],
+                "columns": [
+                  {
+                    "table": "cards",
+                    "column": "name",
+                    "roles": [
+                      "filter"
+                    ]
+                  },
+                  {
+                    "table": "cards",
+                    "column": "uuid",
+                    "roles": [
+                      "join"
+                    ]
+                  },
+                  {
+                    "table": "foreign_data",
+                    "column": "uuid",
+                    "roles": [
+                      "join"
+                    ]
+                  },
+                  {
+                    "table": "foreign_data",
+                    "column": "language",
+                    "roles": [
+                      "select"
+                    ]
+                  }
+                ],
+                "filters": [
+                  {
+                    "table": "cards",
+                    "column": "name",
+                    "operator": "eq",
+                    "values": [
+                      "A Pedra Fellwar"
+                    ]
+                  }
+                ],
+                "joins": [
+                  {
+                    "edge_id": "j1",
+                    "left_table": "foreign_data",
+                    "left_column": "uuid",
+                    "right_table": "cards",
+                    "right_column": "uuid"
+                  }
+                ],
+                "pending": []
+              },
+              "n1_sha256": "427927ffc39fe9082a2b1978463eee22dbfa72d249017c4bd016a4618fc8f05b",
+              "source": "frozen_n1_v3",
+              "question": "Which foreign language used by \"A Pedra Fellwar\"?",
+              "db_id": "card_games"
+            },
+            "runId": "029bc813-9fc5-4d6b-82df-62bfe649f3a6"
+          },
+          "N2": {
+            "stage": "N2",
+            "status": "done",
+            "elapsedMs": 296,
+            "details": {
+              "filters": [
+                {
+                  "binding_id": "filter:0",
+                  "proposed": {
+                    "table": "cards",
+                    "column": "name",
+                    "operator": "eq",
+                    "values": [
+                      "A Pedra Fellwar"
+                    ]
+                  },
+                  "status": "no_match",
+                  "values": [
+                    {
+                      "proposed_value": "A Pedra Fellwar",
+                      "exact_count": 0,
+                      "status": "no_match",
+                      "reason": "EXACT_VALUE_ABSENT",
+                      "distinct_probe": {
+                        "values": [],
+                        "truncated": false,
+                        "status": "ok",
+                        "search": "A Pedra Fellwar"
+                      },
+                      "candidates": []
+                    }
+                  ]
+                }
+              ],
+              "joins": [
+                {
+                  "binding_id": "join:j1",
+                  "proposed": [
+                    {
+                      "edge_id": "j1",
+                      "left_table": "foreign_data",
+                      "left_column": "uuid",
+                      "right_table": "cards",
+                      "right_column": "uuid"
+                    }
+                  ],
+                  "status": "overlap_observed",
+                  "physical_status": "overlap_observed",
+                  "declared_key": "declared_single",
+                  "semantic_status": "unverified",
+                  "left_rows": 229186,
+                  "right_rows": 56822,
+                  "left_nonnull_keys": 229186,
+                  "right_nonnull_keys": 56822,
+                  "left_matched_rows": 229170,
+                  "right_matched_rows": 34053,
+                  "left_max_per_matching_key": 10,
+                  "right_max_per_matching_key": 1,
+                  "observed_cardinality": "n-1"
+                }
+              ],
+              "notices": [],
+              "pending_from_n1": [],
+              "sqlite_probes": 3,
+              "snapshot_sha256": "c98bdb57fe7474da798b407785544b9af0daaad5d61fd21e2a73309493bc1227",
+              "n1_sha256": "427927ffc39fe9082a2b1978463eee22dbfa72d249017c4bd016a4618fc8f05b",
+              "source": "shared_frozen_bindings"
+            },
+            "runId": "029bc813-9fc5-4d6b-82df-62bfe649f3a6"
+          },
+          "N3": {
+            "stage": "N3",
+            "status": "done",
+            "elapsedMs": 219,
+            "details": {
+              "active_rules": [],
+              "unresolved": [],
+              "activated_recovery_rules": [
+                {
+                  "id": "CARD_LOCALIZED_TITLE",
+                  "kind": "literal",
+                  "table": "foreign_data",
+                  "column": "name",
+                  "values": [
+                    "A Pedra Fellwar"
+                  ],
+                  "guidance": "A title used to find a foreign language can live in foreign_data.name. When the base title has zero matches and the same explicit title is verified in foreign_data.name, use the localized title column.",
+                  "refuted_binding": {
+                    "table": "cards",
+                    "column": "name",
+                    "value": "A Pedra Fellwar"
+                  }
+                }
+              ],
+              "memory_enabled": true
+            },
+            "runId": "029bc813-9fc5-4d6b-82df-62bfe649f3a6"
+          },
+          "N4": {
+            "stage": "N4",
+            "status": "done",
+            "elapsedMs": 31,
+            "details": {
+              "sql": "SELECT DISTINCT fd.language FROM foreign_data fd WHERE fd.name = 'A Pedra Fellwar'",
+              "outputs": [
+                "language"
+              ],
+              "findings": [
+                {
+                  "code": "N1_JOIN_NOT_LOCATED",
+                  "severity": "review",
+                  "detail": [
+                    [
+                      "cards.uuid",
+                      "foreign_data.uuid"
+                    ]
+                  ]
+                }
+              ],
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "model_status": "response",
+                  "finish_reason": "stop",
+                  "usage": null,
+                  "sql": "SELECT DISTINCT fd.language FROM foreign_data fd WHERE fd.name = 'A Pedra Fellwar'",
+                  "outputs": [
+                    "language"
+                  ],
+                  "findings": [
+                    {
+                      "code": "N1_JOIN_NOT_LOCATED",
+                      "severity": "review",
+                      "detail": [
+                        [
+                          "cards.uuid",
+                          "foreign_data.uuid"
+                        ]
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "activated_recovery_rule_ids": [
+                "CARD_LOCALIZED_TITLE"
+              ],
+              "responder_mode": "archived_model_replay"
+            },
+            "runId": "029bc813-9fc5-4d6b-82df-62bfe649f3a6"
+          },
+          "N5": {
+            "stage": "N5",
+            "status": "done",
+            "elapsedMs": 359,
+            "details": {
+              "columns": [
+                "language"
+              ],
+              "rows": [
+                [
+                  "Portuguese (Brazil)"
+                ]
+              ]
+            },
+            "runId": "029bc813-9fc5-4d6b-82df-62bfe649f3a6"
+          },
+          "N6": {
+            "stage": "N6",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "outcome": "delivered",
+              "row_count": 1,
+              "sql": "SELECT DISTINCT fd.language FROM foreign_data fd WHERE fd.name = 'A Pedra Fellwar'"
+            },
+            "runId": "029bc813-9fc5-4d6b-82df-62bfe649f3a6"
+          }
+        }
+      },
+      "off": {
+        "runId": "546625d6-5d9f-480a-8a95-c86899f3c115",
+        "caseId": "D24-0440",
+        "memoryEnabled": false,
+        "flowId": "@cn.edu.whu/FLOW_RSI_N1_N6",
+        "mode": "archived_model_replay",
+        "status": "delivered",
+        "benchmark": {
+          "metric": "BIRD SQLite exact-set EX",
+          "ex": 0,
+          "goldError": null,
+          "executionError": null,
+          "seconds": 0.672
+        },
+        "stages": {
+          "N1": {
+            "stage": "N1",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "plan": {
+                "tables": [
+                  {
+                    "table": "cards"
+                  },
+                  {
+                    "table": "foreign_data"
+                  }
+                ],
+                "columns": [
+                  {
+                    "table": "cards",
+                    "column": "name",
+                    "roles": [
+                      "filter"
+                    ]
+                  },
+                  {
+                    "table": "cards",
+                    "column": "uuid",
+                    "roles": [
+                      "join"
+                    ]
+                  },
+                  {
+                    "table": "foreign_data",
+                    "column": "uuid",
+                    "roles": [
+                      "join"
+                    ]
+                  },
+                  {
+                    "table": "foreign_data",
+                    "column": "language",
+                    "roles": [
+                      "select"
+                    ]
+                  }
+                ],
+                "filters": [
+                  {
+                    "table": "cards",
+                    "column": "name",
+                    "operator": "eq",
+                    "values": [
+                      "A Pedra Fellwar"
+                    ]
+                  }
+                ],
+                "joins": [
+                  {
+                    "edge_id": "j1",
+                    "left_table": "foreign_data",
+                    "left_column": "uuid",
+                    "right_table": "cards",
+                    "right_column": "uuid"
+                  }
+                ],
+                "pending": []
+              },
+              "n1_sha256": "427927ffc39fe9082a2b1978463eee22dbfa72d249017c4bd016a4618fc8f05b",
+              "source": "frozen_n1_v3",
+              "question": "Which foreign language used by \"A Pedra Fellwar\"?",
+              "db_id": "card_games"
+            },
+            "runId": "546625d6-5d9f-480a-8a95-c86899f3c115"
+          },
+          "N2": {
+            "stage": "N2",
+            "status": "done",
+            "elapsedMs": 281,
+            "details": {
+              "filters": [
+                {
+                  "binding_id": "filter:0",
+                  "proposed": {
+                    "table": "cards",
+                    "column": "name",
+                    "operator": "eq",
+                    "values": [
+                      "A Pedra Fellwar"
+                    ]
+                  },
+                  "status": "no_match",
+                  "values": [
+                    {
+                      "proposed_value": "A Pedra Fellwar",
+                      "exact_count": 0,
+                      "status": "no_match",
+                      "reason": "EXACT_VALUE_ABSENT",
+                      "distinct_probe": {
+                        "values": [],
+                        "truncated": false,
+                        "status": "ok",
+                        "search": "A Pedra Fellwar"
+                      },
+                      "candidates": []
+                    }
+                  ]
+                }
+              ],
+              "joins": [
+                {
+                  "binding_id": "join:j1",
+                  "proposed": [
+                    {
+                      "edge_id": "j1",
+                      "left_table": "foreign_data",
+                      "left_column": "uuid",
+                      "right_table": "cards",
+                      "right_column": "uuid"
+                    }
+                  ],
+                  "status": "overlap_observed",
+                  "physical_status": "overlap_observed",
+                  "declared_key": "declared_single",
+                  "semantic_status": "unverified",
+                  "left_rows": 229186,
+                  "right_rows": 56822,
+                  "left_nonnull_keys": 229186,
+                  "right_nonnull_keys": 56822,
+                  "left_matched_rows": 229170,
+                  "right_matched_rows": 34053,
+                  "left_max_per_matching_key": 10,
+                  "right_max_per_matching_key": 1,
+                  "observed_cardinality": "n-1"
+                }
+              ],
+              "notices": [],
+              "pending_from_n1": [],
+              "sqlite_probes": 3,
+              "snapshot_sha256": "c98bdb57fe7474da798b407785544b9af0daaad5d61fd21e2a73309493bc1227",
+              "n1_sha256": "427927ffc39fe9082a2b1978463eee22dbfa72d249017c4bd016a4618fc8f05b",
+              "source": "shared_frozen_bindings"
+            },
+            "runId": "546625d6-5d9f-480a-8a95-c86899f3c115"
+          },
+          "N3": {
+            "stage": "N3",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "active_rules": [],
+              "activated_recovery_rules": [],
+              "unresolved": [],
+              "memory_enabled": false
+            },
+            "runId": "546625d6-5d9f-480a-8a95-c86899f3c115"
+          },
+          "N4": {
+            "stage": "N4",
+            "status": "done",
+            "elapsedMs": 31,
+            "details": {
+              "sql": "SELECT DISTINCT fd.language FROM cards c JOIN foreign_data fd ON fd.uuid = c.uuid WHERE c.name = 'A Pedra Fellwar'",
+              "outputs": [
+                "language"
+              ],
+              "findings": [
+                {
+                  "code": "ZERO_HIT_LITERAL_REUSED",
+                  "severity": "review",
+                  "detail": "cards.name: 'A Pedra Fellwar' had zero exact matches."
+                }
+              ],
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "model_status": "response",
+                  "finish_reason": "stop",
+                  "usage": null,
+                  "sql": "SELECT DISTINCT fd.language FROM cards c JOIN foreign_data fd ON fd.uuid = c.uuid WHERE c.name = 'A Pedra Fellwar'",
+                  "outputs": [
+                    "language"
+                  ],
+                  "findings": [
+                    {
+                      "code": "ZERO_HIT_LITERAL_REUSED",
+                      "severity": "review",
+                      "detail": "cards.name: 'A Pedra Fellwar' had zero exact matches."
+                    }
+                  ]
+                }
+              ],
+              "activated_recovery_rule_ids": [],
+              "responder_mode": "archived_model_replay"
+            },
+            "runId": "546625d6-5d9f-480a-8a95-c86899f3c115"
+          },
+          "N5": {
+            "stage": "N5",
+            "status": "done",
+            "elapsedMs": 782,
+            "details": {
+              "columns": [
+                "language"
+              ],
+              "rows": []
+            },
+            "runId": "546625d6-5d9f-480a-8a95-c86899f3c115"
+          },
+          "N6": {
+            "stage": "N6",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "outcome": "delivered",
+              "row_count": 0,
+              "sql": "SELECT DISTINCT fd.language FROM cards c JOIN foreign_data fd ON fd.uuid = c.uuid WHERE c.name = 'A Pedra Fellwar'"
+            },
+            "runId": "546625d6-5d9f-480a-8a95-c86899f3c115"
+          }
+        }
+      }
+    },
+    "D24-1475": {
+      "on": {
+        "runId": "1e7fa2fd-4b24-4c03-8040-9cb80756fea2",
+        "caseId": "D24-1475",
+        "memoryEnabled": true,
+        "flowId": "@cn.edu.whu/FLOW_RSI_N1_N6",
+        "mode": "archived_model_replay",
+        "status": "delivered",
+        "benchmark": {
+          "metric": "BIRD SQLite exact-set EX",
+          "ex": 1,
+          "goldError": null,
+          "executionError": null,
+          "seconds": 0.125
+        },
+        "stages": {
+          "N1": {
+            "stage": "N1",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "plan": {
+                "tables": [
+                  {
+                    "table": "yearmonth"
+                  },
+                  {
+                    "table": "customers"
+                  }
+                ],
+                "columns": [
+                  {
+                    "table": "yearmonth",
+                    "column": "CustomerID",
+                    "roles": [
+                      "join",
+                      "group"
+                    ]
+                  },
+                  {
+                    "table": "yearmonth",
+                    "column": "Date",
+                    "roles": [
+                      "filter"
+                    ]
+                  },
+                  {
+                    "table": "yearmonth",
+                    "column": "Consumption",
+                    "roles": [
+                      "filter"
+                    ]
+                  },
+                  {
+                    "table": "customers",
+                    "column": "CustomerID",
+                    "roles": [
+                      "join"
+                    ]
+                  },
+                  {
+                    "table": "customers",
+                    "column": "Segment",
+                    "roles": [
+                      "filter"
+                    ]
+                  }
+                ],
+                "filters": [
+                  {
+                    "table": "yearmonth",
+                    "column": "Date",
+                    "operator": "between",
+                    "values": [
+                      "201201",
+                      "201212"
+                    ]
+                  },
+                  {
+                    "table": "yearmonth",
+                    "column": "Consumption",
+                    "operator": "lt",
+                    "values": [
+                      "30000"
+                    ]
+                  },
+                  {
+                    "table": "customers",
+                    "column": "Segment",
+                    "operator": "eq",
+                    "values": [
+                      "KAM"
+                    ]
+                  }
+                ],
+                "joins": [
+                  {
+                    "edge_id": "j1",
+                    "left_table": "yearmonth",
+                    "left_column": "CustomerID",
+                    "right_table": "customers",
+                    "right_column": "CustomerID"
+                  }
+                ],
+                "pending": []
+              },
+              "n1_sha256": "308f40f5daa77db2576f187cad45fe0fe5e10cd63821e48d5ccfa656c635190e",
+              "source": "frozen_n1_v3",
+              "question": "How many customers in KAM had a consumption of less than 30,000 for the year 2012?",
+              "db_id": "debit_card_specializing"
+            },
+            "runId": "1e7fa2fd-4b24-4c03-8040-9cb80756fea2"
+          },
+          "N2": {
+            "stage": "N2",
+            "status": "done",
+            "elapsedMs": 78,
+            "details": {
+              "filters": [
+                {
+                  "binding_id": "filter:0",
+                  "proposed": {
+                    "table": "yearmonth",
+                    "column": "Date",
+                    "operator": "between",
+                    "values": [
+                      "201201",
+                      "201212"
+                    ]
+                  },
+                  "status": "needs_review",
+                  "reason": "PREDICATE_REQUIRES_SEPARATE_VALIDATION"
+                },
+                {
+                  "binding_id": "filter:1",
+                  "proposed": {
+                    "table": "yearmonth",
+                    "column": "Consumption",
+                    "operator": "lt",
+                    "values": [
+                      "30000"
+                    ]
+                  },
+                  "status": "needs_review",
+                  "reason": "PREDICATE_REQUIRES_SEPARATE_VALIDATION"
+                },
+                {
+                  "binding_id": "filter:2",
+                  "proposed": {
+                    "table": "customers",
+                    "column": "Segment",
+                    "operator": "eq",
+                    "values": [
+                      "KAM"
+                    ]
+                  },
+                  "status": "observed",
+                  "values": [
+                    {
+                      "proposed_value": "KAM",
+                      "exact_count": 2040,
+                      "status": "present_in_column",
+                      "stored_value": "KAM"
+                    }
+                  ]
+                }
+              ],
+              "joins": [
+                {
+                  "binding_id": "join:j1",
+                  "proposed": [
+                    {
+                      "edge_id": "j1",
+                      "left_table": "yearmonth",
+                      "left_column": "CustomerID",
+                      "right_table": "customers",
+                      "right_column": "CustomerID"
+                    }
+                  ],
+                  "status": "overlap_observed",
+                  "physical_status": "overlap_observed",
+                  "declared_key": "declared_single",
+                  "semantic_status": "unverified",
+                  "left_rows": 383282,
+                  "right_rows": 32461,
+                  "left_nonnull_keys": 383282,
+                  "right_nonnull_keys": 32461,
+                  "left_matched_rows": 383282,
+                  "right_matched_rows": 30566,
+                  "left_max_per_matching_key": 20,
+                  "right_max_per_matching_key": 1,
+                  "observed_cardinality": "n-1"
+                }
+              ],
+              "notices": [],
+              "pending_from_n1": [],
+              "sqlite_probes": 2,
+              "snapshot_sha256": "b3d149ad05746dbbe5116e229e17e18f09c39db43cf117d9ef3441753608b691",
+              "n1_sha256": "308f40f5daa77db2576f187cad45fe0fe5e10cd63821e48d5ccfa656c635190e",
+              "source": "shared_frozen_bindings"
+            },
+            "runId": "1e7fa2fd-4b24-4c03-8040-9cb80756fea2"
+          },
+          "N3": {
+            "stage": "N3",
+            "status": "done",
+            "elapsedMs": 125,
+            "details": {
+              "active_rules": [],
+              "unresolved": [],
+              "activated_recovery_rules": [
+                {
+                  "id": "DEBIT_YEARLY_CUSTOMER_GRAIN",
+                  "kind": "annual_customer",
+                  "years": [
+                    "2012"
+                  ],
+                  "compare_years": false,
+                  "guidance": "yearmonth rows are customer-month records. A named year uses YYYYMM or its year prefix. Aggregate Consumption for all covered months per customer before thresholding or ranking customers. For a specified single customer and year-to-year consumption rate, separately sum each year before the ratio."
+                }
+              ],
+              "memory_enabled": true
+            },
+            "runId": "1e7fa2fd-4b24-4c03-8040-9cb80756fea2"
+          },
+          "N4": {
+            "stage": "N4",
+            "status": "done",
+            "elapsedMs": 31,
+            "details": {
+              "sql": "SELECT COUNT(*) FROM (SELECT ym.CustomerID FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' GROUP BY ym.CustomerID HAVING SUM(ym.Consumption) < 30000)",
+              "outputs": [
+                "count"
+              ],
+              "findings": [],
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "model_status": "response",
+                  "finish_reason": "stop",
+                  "usage": null,
+                  "sql": "SELECT COUNT(*) FROM (SELECT ym.CustomerID FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' GROUP BY ym.CustomerID HAVING SUM(ym.Consumption) < 30000)",
+                  "outputs": [
+                    "count"
+                  ],
+                  "findings": []
+                }
+              ],
+              "activated_recovery_rule_ids": [
+                "DEBIT_YEARLY_CUSTOMER_GRAIN"
+              ],
+              "responder_mode": "archived_model_replay"
+            },
+            "runId": "1e7fa2fd-4b24-4c03-8040-9cb80756fea2"
+          },
+          "N5": {
+            "stage": "N5",
+            "status": "done",
+            "elapsedMs": 188,
+            "details": {
+              "columns": [
+                "COUNT(*)"
+              ],
+              "rows": [
+                [
+                  1123
+                ]
+              ]
+            },
+            "runId": "1e7fa2fd-4b24-4c03-8040-9cb80756fea2"
+          },
+          "N6": {
+            "stage": "N6",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "outcome": "delivered",
+              "row_count": 1,
+              "sql": "SELECT COUNT(*) FROM (SELECT ym.CustomerID FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' GROUP BY ym.CustomerID HAVING SUM(ym.Consumption) < 30000)"
+            },
+            "runId": "1e7fa2fd-4b24-4c03-8040-9cb80756fea2"
+          }
+        }
+      },
+      "off": {
+        "runId": "a29967ec-094e-4a5a-98e7-d0b97b31dc84",
+        "caseId": "D24-1475",
+        "memoryEnabled": false,
+        "flowId": "@cn.edu.whu/FLOW_RSI_N1_N6",
+        "mode": "archived_model_replay",
+        "status": "delivered",
+        "benchmark": {
+          "metric": "BIRD SQLite exact-set EX",
+          "ex": 0,
+          "goldError": null,
+          "executionError": null,
+          "seconds": 0.265
+        },
+        "stages": {
+          "N1": {
+            "stage": "N1",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "plan": {
+                "tables": [
+                  {
+                    "table": "yearmonth"
+                  },
+                  {
+                    "table": "customers"
+                  }
+                ],
+                "columns": [
+                  {
+                    "table": "yearmonth",
+                    "column": "CustomerID",
+                    "roles": [
+                      "join",
+                      "group"
+                    ]
+                  },
+                  {
+                    "table": "yearmonth",
+                    "column": "Date",
+                    "roles": [
+                      "filter"
+                    ]
+                  },
+                  {
+                    "table": "yearmonth",
+                    "column": "Consumption",
+                    "roles": [
+                      "filter"
+                    ]
+                  },
+                  {
+                    "table": "customers",
+                    "column": "CustomerID",
+                    "roles": [
+                      "join"
+                    ]
+                  },
+                  {
+                    "table": "customers",
+                    "column": "Segment",
+                    "roles": [
+                      "filter"
+                    ]
+                  }
+                ],
+                "filters": [
+                  {
+                    "table": "yearmonth",
+                    "column": "Date",
+                    "operator": "between",
+                    "values": [
+                      "201201",
+                      "201212"
+                    ]
+                  },
+                  {
+                    "table": "yearmonth",
+                    "column": "Consumption",
+                    "operator": "lt",
+                    "values": [
+                      "30000"
+                    ]
+                  },
+                  {
+                    "table": "customers",
+                    "column": "Segment",
+                    "operator": "eq",
+                    "values": [
+                      "KAM"
+                    ]
+                  }
+                ],
+                "joins": [
+                  {
+                    "edge_id": "j1",
+                    "left_table": "yearmonth",
+                    "left_column": "CustomerID",
+                    "right_table": "customers",
+                    "right_column": "CustomerID"
+                  }
+                ],
+                "pending": []
+              },
+              "n1_sha256": "308f40f5daa77db2576f187cad45fe0fe5e10cd63821e48d5ccfa656c635190e",
+              "source": "frozen_n1_v3",
+              "question": "How many customers in KAM had a consumption of less than 30,000 for the year 2012?",
+              "db_id": "debit_card_specializing"
+            },
+            "runId": "a29967ec-094e-4a5a-98e7-d0b97b31dc84"
+          },
+          "N2": {
+            "stage": "N2",
+            "status": "done",
+            "elapsedMs": 78,
+            "details": {
+              "filters": [
+                {
+                  "binding_id": "filter:0",
+                  "proposed": {
+                    "table": "yearmonth",
+                    "column": "Date",
+                    "operator": "between",
+                    "values": [
+                      "201201",
+                      "201212"
+                    ]
+                  },
+                  "status": "needs_review",
+                  "reason": "PREDICATE_REQUIRES_SEPARATE_VALIDATION"
+                },
+                {
+                  "binding_id": "filter:1",
+                  "proposed": {
+                    "table": "yearmonth",
+                    "column": "Consumption",
+                    "operator": "lt",
+                    "values": [
+                      "30000"
+                    ]
+                  },
+                  "status": "needs_review",
+                  "reason": "PREDICATE_REQUIRES_SEPARATE_VALIDATION"
+                },
+                {
+                  "binding_id": "filter:2",
+                  "proposed": {
+                    "table": "customers",
+                    "column": "Segment",
+                    "operator": "eq",
+                    "values": [
+                      "KAM"
+                    ]
+                  },
+                  "status": "observed",
+                  "values": [
+                    {
+                      "proposed_value": "KAM",
+                      "exact_count": 2040,
+                      "status": "present_in_column",
+                      "stored_value": "KAM"
+                    }
+                  ]
+                }
+              ],
+              "joins": [
+                {
+                  "binding_id": "join:j1",
+                  "proposed": [
+                    {
+                      "edge_id": "j1",
+                      "left_table": "yearmonth",
+                      "left_column": "CustomerID",
+                      "right_table": "customers",
+                      "right_column": "CustomerID"
+                    }
+                  ],
+                  "status": "overlap_observed",
+                  "physical_status": "overlap_observed",
+                  "declared_key": "declared_single",
+                  "semantic_status": "unverified",
+                  "left_rows": 383282,
+                  "right_rows": 32461,
+                  "left_nonnull_keys": 383282,
+                  "right_nonnull_keys": 32461,
+                  "left_matched_rows": 383282,
+                  "right_matched_rows": 30566,
+                  "left_max_per_matching_key": 20,
+                  "right_max_per_matching_key": 1,
+                  "observed_cardinality": "n-1"
+                }
+              ],
+              "notices": [],
+              "pending_from_n1": [],
+              "sqlite_probes": 2,
+              "snapshot_sha256": "b3d149ad05746dbbe5116e229e17e18f09c39db43cf117d9ef3441753608b691",
+              "n1_sha256": "308f40f5daa77db2576f187cad45fe0fe5e10cd63821e48d5ccfa656c635190e",
+              "source": "shared_frozen_bindings"
+            },
+            "runId": "a29967ec-094e-4a5a-98e7-d0b97b31dc84"
+          },
+          "N3": {
+            "stage": "N3",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "active_rules": [],
+              "activated_recovery_rules": [],
+              "unresolved": [],
+              "memory_enabled": false
+            },
+            "runId": "a29967ec-094e-4a5a-98e7-d0b97b31dc84"
+          },
+          "N4": {
+            "stage": "N4",
+            "status": "done",
+            "elapsedMs": 16,
+            "details": {
+              "sql": "SELECT COUNT(DISTINCT ym.CustomerID) FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' AND ym.Consumption < 30000",
+              "outputs": [
+                "count"
+              ],
+              "findings": [],
+              "attempts": [
+                {
+                  "attempt": 1,
+                  "model_status": "response",
+                  "finish_reason": "stop",
+                  "usage": null,
+                  "sql": "SELECT COUNT(DISTINCT ym.CustomerID) FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' AND ym.Consumption < 30000",
+                  "outputs": [
+                    "count"
+                  ],
+                  "findings": []
+                }
+              ],
+              "activated_recovery_rule_ids": [],
+              "responder_mode": "archived_model_replay"
+            },
+            "runId": "a29967ec-094e-4a5a-98e7-d0b97b31dc84"
+          },
+          "N5": {
+            "stage": "N5",
+            "status": "done",
+            "elapsedMs": 328,
+            "details": {
+              "columns": [
+                "COUNT(DISTINCT ym.CustomerID)"
+              ],
+              "rows": [
+                [
+                  1746
+                ]
+              ]
+            },
+            "runId": "a29967ec-094e-4a5a-98e7-d0b97b31dc84"
+          },
+          "N6": {
+            "stage": "N6",
+            "status": "done",
+            "elapsedMs": 0,
+            "details": {
+              "outcome": "delivered",
+              "row_count": 1,
+              "sql": "SELECT COUNT(DISTINCT ym.CustomerID) FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' AND ym.Consumption < 30000"
+            },
+            "runId": "a29967ec-094e-4a5a-98e7-d0b97b31dc84"
+          }
+        }
+      }
+    }
+  },
+  "requestMethods": [
+    "POST /rsi-spring/bird-workflow/runs",
+    "POST /rsi-spring/bird-workflow/runs",
+    "GET /rsi-spring/bird-workflow/runs/029bc813-9fc5-4d6b-82df-62bfe649f3a6",
+    "GET /rsi-spring/bird-workflow/runs/546625d6-5d9f-480a-8a95-c86899f3c115",
+    "GET /rsi-spring/bird-workflow/runs/029bc813-9fc5-4d6b-82df-62bfe649f3a6",
+    "GET /rsi-spring/bird-workflow/runs/546625d6-5d9f-480a-8a95-c86899f3c115",
+    "GET /rsi-spring/bird-workflow/runs/029bc813-9fc5-4d6b-82df-62bfe649f3a6",
+    "GET /rsi-spring/bird-workflow/runs/546625d6-5d9f-480a-8a95-c86899f3c115",
+    "GET /rsi-spring/bird-workflow/runs/029bc813-9fc5-4d6b-82df-62bfe649f3a6",
+    "GET /rsi-spring/bird-workflow/runs/546625d6-5d9f-480a-8a95-c86899f3c115",
+    "GET /rsi-spring/bird-workflow/runs/546625d6-5d9f-480a-8a95-c86899f3c115",
+    "GET /rsi-spring/bird-workflow/runs/546625d6-5d9f-480a-8a95-c86899f3c115",
+    "POST /rsi-spring/bird-workflow/runs",
+    "POST /rsi-spring/bird-workflow/runs",
+    "GET /rsi-spring/bird-workflow/runs/1e7fa2fd-4b24-4c03-8040-9cb80756fea2",
+    "GET /rsi-spring/bird-workflow/runs/a29967ec-094e-4a5a-98e7-d0b97b31dc84",
+    "GET /rsi-spring/bird-workflow/runs/1e7fa2fd-4b24-4c03-8040-9cb80756fea2",
+    "GET /rsi-spring/bird-workflow/runs/a29967ec-094e-4a5a-98e7-d0b97b31dc84",
+    "GET /rsi-spring/bird-workflow/runs/a29967ec-094e-4a5a-98e7-d0b97b31dc84"
+  ],
+  "checks": {
+    "idempotentReplay": true,
+    "whitelist": true,
+    "sameOriginOnly": true,
+    "browserErrorCount": 0,
+    "sidecarCalls": {
+      "D24-0440:on": [
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "N5",
+        "N6"
+      ],
+      "D24-0440:off": [
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "N5",
+        "N6"
+      ],
+      "D24-1475:on": [
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "N5",
+        "N6"
+      ],
+      "D24-1475:off": [
+        "N1",
+        "N2",
+        "N3",
+        "N4",
+        "N5",
+        "N6"
+      ]
+    },
+    "existingLinksReadOnly": true
+  },
+  "branch": "dev_examples",
+  "links": {
+    "D24-0440": "http://127.0.0.1:3019/dev-examples-bird?caseId=D24-0440&off=546625d6-5d9f-480a-8a95-c86899f3c115&on=029bc813-9fc5-4d6b-82df-62bfe649f3a6",
+    "D24-1475": "http://127.0.0.1:3019/dev-examples-bird?caseId=D24-1475&off=a29967ec-094e-4a5a-98e7-d0b97b31dc84&on=1e7fa2fd-4b24-4c03-8040-9cb80756fea2"
+  }
+}

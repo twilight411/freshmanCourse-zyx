@@ -1,0 +1,81 @@
+{
+  "id": "rsi.n3-query-memory.dev-replay.v1",
+  "title": "RSI N3 查询记忆离线对照回放 (N1→N6)",
+  "type": "flow",
+  "platform": "frontend",
+  "async": true,
+  "engine": "@horsecoder/flow",
+  "description": "Fixed manual orchestration graph shared by the Node @horsecoder/flow driver and /query-memory-lab UI. N1 and N2 are shared verbatim from the frozen baseline; N3 through N6 branch into legacy_n3 vs bm25_n3 under identical N4/N5/SQLite conditions.",
+  "params": [
+    { "name": "book", "type": "string" },
+    { "name": "arm", "type": "string" }
+  ],
+  "results": [
+    { "name": "last", "type": "any" }
+  ],
+  "arms": [
+    {
+      "id": "legacy_n3",
+      "label": "旧 N3 对照臂",
+      "description": "沿用基线记录中的旧 N3 规则，在同一 DeepSeek Flash thinking 与 N4 通用校验下重新生成 SQL。"
+    },
+    {
+      "id": "bm25_n3",
+      "label": "BM25 N3 影子实验臂",
+      "description": "读取不可变 FTS5 影子发布版本，经 exact db_id 门禁、BM25 升序与 N2 依赖核验后注入建议。"
+    }
+  ],
+  "stages": [
+    {
+      "id": "N1",
+      "title": "N1 · 理解题意",
+      "subtitle": "冻结基线计划（逐字复用，保留失败）",
+      "icon": "◎",
+      "shared": true
+    },
+    {
+      "id": "N2",
+      "title": "N2 · 查库证据",
+      "subtitle": "冻结基线探针（逐字复用，含待核）",
+      "icon": "⊞",
+      "shared": true
+    },
+    {
+      "id": "N3",
+      "title": "N3 · 查询记忆",
+      "subtitle": "旧 N3 vs BM25 FTS5 影子检索",
+      "icon": "◇",
+      "shared": false
+    },
+    {
+      "id": "N4",
+      "title": "N4 · 生成 SQL",
+      "subtitle": "同模型 / 同模板 / 同通用校验",
+      "icon": "⌘",
+      "shared": false
+    },
+    {
+      "id": "N5",
+      "title": "N5 · 只读执行",
+      "subtitle": "同一 SQLite 快照只读执行",
+      "icon": "▷",
+      "shared": false
+    },
+    {
+      "id": "N6",
+      "title": "N6 · 交付记录",
+      "subtitle": "无反馈闭环交付（评分在本地独立侧）",
+      "icon": "✓",
+      "shared": false
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "N1" },
+    { "source": "N1", "target": "N2" },
+    { "source": "N2", "target": "N3" },
+    { "source": "N3", "target": "N4" },
+    { "source": "N4", "target": "N5" },
+    { "source": "N5", "target": "N6" },
+    { "source": "N6", "target": "end" }
+  ]
+}

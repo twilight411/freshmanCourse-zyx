@@ -1,0 +1,146 @@
+{
+  "schema_version": "rsi.n3.memory.v1",
+  "bundle_version": "bird-sqlite-n3-1.0.0",
+  "dialect": "sqlite",
+  "rules": [
+    {
+      "rule_id": "G01_FLOAT_DIVISION",
+      "category": "Analytical & Structural",
+      "scope": {},
+      "operation": "division",
+      "required_plan": {
+        "result_kind": "fractional_ratio"
+      },
+      "required_evidence": [
+        "integer_operands_at_division_verified"
+      ],
+      "exceptions": [
+        {
+          "when": {"result_kind": "integer_quotient"},
+          "reason": "题目要求整数商或整数分桶。"
+        },
+        {
+          "when": {"division_already_real": true},
+          "reason": "当前除法已有浮点操作数，无需重复转换。"
+        }
+      ],
+      "guidance": "当两侧求值都是 INTEGER 且题目要求保留小数时，在除法发生前把一侧转为 REAL，例如 CAST(分子 AS REAL) / 分母。比例换算、舍入和分母为零的处理遵循题目计划。",
+      "verification": "检查目标除法发生前已有 REAL 操作数，保留分子、分母的范围和截断前的度量。合成正例为 1 除以 2 应保留 0.5，反例为题目要求得到整数商。",
+      "provenance": [
+        {"source": "global_rules.yaml", "locator": "G01_FLOAT_DIVISION"},
+        {"source": "RSI/audit/Memory编排研究.md", "locator": "0027 整数除法独立回放", "observation": "相同金额先整数相除后乘得到 0%，浮点百分比约 32.338971%。"}
+      ]
+    },
+    {
+      "rule_id": "G04_PRE_AGGREGATE_MULTI_1N",
+      "category": "Analytical & Structural",
+      "scope": {},
+      "operation": "multi_detail_aggregation",
+      "required_plan": {
+        "output_grain": "parent",
+        "measure_scope": "independent_children"
+      },
+      "required_evidence": [
+        "shared_parent_join_key_verified",
+        "two_or_more_independent_one_to_many_edges_verified",
+        "join_fanout_at_measure_grain_verified"
+      ],
+      "exceptions": [
+        {
+          "when": {"output_grain": "detail_pair"},
+          "reason": "题目度量以明细配对为粒度。"
+        },
+        {
+          "when": {"measure_scope": "linked_children"},
+          "reason": "一条明细的筛选或度量依赖另一条明细的真实配对。"
+        },
+        {
+          "when": {"children_already_at_parent_grain": true},
+          "reason": "各明细已经在共同主体键上汇总，未引入重复度量。"
+        }
+      ],
+      "guidance": "将每项独立明细度量在其真实输入粒度计算，并在合并多路明细前各自按完整主体键汇总。保留各路筛选、合格主体范围和未匹配主体的处理。",
+      "verification": "在汇总点核对每路聚合输入的业务键和主体键。对比合并前后度量明细的总行数、唯一键数，以及各主体独立基准汇总。已有 CTE 或 SUM(DISTINCT amount) 均不能作为保留粒度的证据。两笔同金额交易应各计一次。",
+      "provenance": [
+        {"source": "global_rules.yaml", "locator": "G04_PRE_AGGREGATE_MULTI_1N"},
+        {"source": "RSI/audit/sql_controlled_replays.jsonl", "locator": "0027 double-detail replay", "observation": "联接从 9,115 条交易扩到 10,641 行，唯一交易仍为 9,115。"}
+      ]
+    },
+    {
+      "rule_id": "L_CA_FRPM_FRACTION_SCALE",
+      "category": "Predicate",
+      "scope": {
+        "db_id": "california_schools",
+        "snapshot_sha256": "986817d793479801ed55133e55aa27e335422c0cd3866b54a3d6317b7c5f09c1",
+        "columns": [
+          "frpm.Percent (%) Eligible FRPM (K-12)",
+          "frpm.Percent (%) Eligible Free (K-12)"
+        ]
+      },
+      "operation": "frpm_value",
+      "required_plan": {
+        "requested_unit": "percent_0_100",
+        "role": ["comparison", "projection"]
+      },
+      "required_evidence": [
+        "bound_frpm_column_stores_fraction_verified"
+      ],
+      "exceptions": [
+        {
+          "when": {"requested_unit": "fraction_0_1"},
+          "reason": "题目要求保留 0–1 比例。"
+        },
+        {
+          "when": {"role": "comparison", "threshold_already_in_storage_unit": true},
+          "reason": "比较阈值已经按 0–1 比例归一。"
+        },
+        {
+          "when": {"role": "projection", "output_already_scaled": true},
+          "reason": "输出已换算为百分数，无需再乘 100。"
+        }
+      ],
+      "guidance": "对于这两列，按 0–1 比例存储。比较 75% 时用同标度阈值 0.75，保留题目原有边界运算符。仅在题目要求输出 0–100 百分数时对输出表达式乘 100。年龄段或 FRPM/Free 口径由计划选择。",
+      "verification": "对已绑定列核对样本值或与同一年龄段的已知分子分母对读。静态复核比较与输出各自在正确的标度，验证边界、NULL 和小数精度。存储值 0.75 对应百分数 75。",
+      "provenance": [
+        {"source": "local_db_memory.yaml", "locator": "california_schools.value_format_and_case_notes"},
+        {"source": "data/bird-dev/dev_databases/california_schools/database_description/frpm.csv", "locator": "K-12 FRPM 和 Free 两列"},
+        {"source": "RSI/audit/gold_pred_audit.jsonl", "locator": "0020 FRPM 标度", "observation": "以 75/50/25 直接比较 0–1 列会落入错误等级。"}
+      ]
+    },
+    {
+      "rule_id": "L_DEBIT_TRANSACTION_UNIT_PRICE",
+      "category": "Schema Linking",
+      "scope": {
+        "db_id": "debit_card_specializing",
+        "snapshot_sha256": "b3d149ad05746dbbe5116e229e17e18f09c39db43cf117d9ef3441753608b691",
+        "columns": [
+          "transactions_1k.Price"
+        ]
+      },
+      "operation": "transaction_amount",
+      "required_plan": {
+        "measure": "total_transaction_amount"
+      },
+      "required_evidence": [
+        "transaction_price_and_quantity_binding_verified"
+      ],
+      "exceptions": [
+        {
+          "when": {"measure": "unit_price"},
+          "reason": "题目询问单价、平均单价或按单价筛选。"
+        },
+        {
+          "when": {"amount_already_extended": true},
+          "reason": "所绑定的表达式已在逐笔交易粒度计算金额，避免再次乘数量。"
+        }
+      ],
+      "guidance": "在这个快照中，transactions_1k.Price 表示单价。以同笔交易的 Amount × Price 作为实付金额，再对逐笔金额求和、求平均或筛选。保留题目指定的时间范围与缺失值处理。直接询问单价时使用 Price。",
+      "verification": "检查目标度量或谓词用同一交易行的 Amount 与 Price，先逐笔乘，再汇总或比较。正例为数量 3、单价 4 的交易金额为 12。反例为询问单价时保留 4。",
+      "provenance": [
+        {"source": "local_db_memory.yaml", "locator": "debit_card_specializing.semantic_column_traps", "observation": "源条目将 Price 写为总价，已在发布卡中纠正。"},
+        {"source": "data/bird-dev/dev_databases/debit_card_specializing/database_description/transactions_1k.csv", "locator": "Price，第 10–12 行", "observation": "数据字典明示总价为 Amount × Price。"},
+        {"source": "RSI/audit/gold_pred_audit.jsonl", "locator": "0018、0161、0165", "observation": "既有判例确认单价与逐笔实付是不同度量。"}
+      ]
+    }
+  ]
+}

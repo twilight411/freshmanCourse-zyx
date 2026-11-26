@@ -1,0 +1,4182 @@
+{
+  "summary": {
+    "all:n": 115,
+    "all:direct": 49,
+    "all:n3_off": 8,
+    "all:n3_on": 23,
+    "n3_inactive_in_treatment:n": 72,
+    "n3_inactive_in_treatment:direct": 33,
+    "n3_inactive_in_treatment:n3_off": 5,
+    "n3_inactive_in_treatment:n3_on": 6,
+    "without_gold_pending:n": 102,
+    "without_gold_pending:direct": 44,
+    "without_gold_pending:n3_off": 8,
+    "without_gold_pending:n3_on": 21,
+    "n3_off_model_calls": 115,
+    "n3_off_accepted_sql": 115,
+    "n3_active_in_treatment:n": 43,
+    "n3_active_in_treatment:direct": 16,
+    "n3_active_in_treatment:n3_off": 3,
+    "n3_active_in_treatment:n3_on": 17,
+    "scoped_rule_active_in_treatment:n": 19,
+    "scoped_rule_active_in_treatment:direct": 6,
+    "scoped_rule_active_in_treatment:n3_off": 1,
+    "scoped_rule_active_in_treatment:n3_on": 15
+  },
+  "paired_off_to_on": {
+    "all:off_0_on_0": 90,
+    "n3_inactive_in_treatment:off_0_on_0": 66,
+    "without_gold_pending:off_0_on_0": 79,
+    "all:off_0_on_1": 17,
+    "n3_active_in_treatment:off_0_on_1": 16,
+    "without_gold_pending:off_0_on_1": 15,
+    "scoped_rule_active_in_treatment:off_0_on_1": 14,
+    "n3_active_in_treatment:off_0_on_0": 24,
+    "all:off_1_on_1": 6,
+    "n3_inactive_in_treatment:off_1_on_1": 5,
+    "without_gold_pending:off_1_on_1": 6,
+    "all:off_1_on_0": 2,
+    "n3_active_in_treatment:off_1_on_0": 2,
+    "without_gold_pending:off_1_on_0": 2,
+    "scoped_rule_active_in_treatment:off_0_on_0": 4,
+    "n3_active_in_treatment:off_1_on_1": 1,
+    "scoped_rule_active_in_treatment:off_1_on_1": 1,
+    "n3_inactive_in_treatment:off_0_on_1": 1
+  },
+  "stored_score_differences": [],
+  "cases": {
+    "D24-0004": {
+      "db_id": "california_schools",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.032,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.031
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-0009": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.047
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.047
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-0021": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.047
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.047
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.031
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0024": {
+      "db_id": "california_schools",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": "SQLITE_ERROR",
+          "result_group": null,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.078
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.062
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0030": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.063,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 2,
+          "ex": 0,
+          "seconds": 0.031
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0031": {
+      "db_id": "california_schools",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0032": {
+      "db_id": "california_schools",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.046,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.047
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.047
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.047
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0039": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.047,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.031
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.031
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.047
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0042": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0043": {
+      "db_id": "california_schools",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0046": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.031,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.032
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.046
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.032
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0048": {
+      "db_id": "california_schools",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.031,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.047
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.031
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.032
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-0050": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0072": {
+      "db_id": "california_schools",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.047,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.046
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.047
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.032
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0076": {
+      "db_id": "california_schools",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.032,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.046
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.032
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0082": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.031,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.016
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.031
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 1,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0088": {
+      "db_id": "california_schools",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0091": {
+      "db_id": "financial",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 2,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0098": {
+      "db_id": "financial",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0099": {
+      "db_id": "financial",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0114": {
+      "db_id": "financial",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0176": {
+      "db_id": "financial",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0199": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.015,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-0201": {
+      "db_id": "toxicology",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.078,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.032
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.031
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0216": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.062
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.032
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.031
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0270": {
+      "db_id": "toxicology",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0288": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 1,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0305": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.047,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.094
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.078
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.094
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0306": {
+      "db_id": "toxicology",
+      "difficulty": "challenging",
+      "gold_error": null,
+      "gold_seconds": 0.031,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.016
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0319": {
+      "db_id": "toxicology",
+      "difficulty": "challenging",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0321": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0333": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0366": {
+      "db_id": "card_games",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 1.687,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.891
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.891
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.859
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0390": {
+      "db_id": "card_games",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 1.063,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 1.125
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0407": {
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 1.094,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 1.187
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 1.172
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 1.11
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0412": {
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.797,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 1.156
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 1.125
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 1.156
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0413": {
+      "db_id": "card_games",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.14,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.141
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.156
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.141
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0423": {
+      "db_id": "card_games",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.313,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.265
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.266
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.297
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0440": {
+      "db_id": "card_games",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.375,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 1.5
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 1.484
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.391
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-0459": {
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.312,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.032
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.328
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.297
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0527": {
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.859,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.891
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.734
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.469
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0531": {
+      "db_id": "codebase_community",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.047,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.031
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.032
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0536": {
+      "db_id": "codebase_community",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.047,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.031
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0597": {
+      "db_id": "codebase_community",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.031,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.047
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.031
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.032
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0598": {
+      "db_id": "codebase_community",
+      "difficulty": "challenging",
+      "gold_error": null,
+      "gold_seconds": 0.032,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.046
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.032
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.015
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0599": {
+      "db_id": "codebase_community",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.625,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.641
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.703
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.703
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0662": {
+      "db_id": "codebase_community",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0708": {
+      "db_id": "codebase_community",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.375,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.343
+        },
+        "n3_off": {
+          "execution_error": "SQLITE_INTERRUPT",
+          "result_group": null,
+          "ex": 0,
+          "seconds": 30.0
+        },
+        "n3_on": {
+          "execution_error": "SQLITE_INTERRUPT",
+          "result_group": null,
+          "ex": 0,
+          "seconds": 30.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0743": {
+      "db_id": "superhero",
+      "difficulty": "challenging",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0763": {
+      "db_id": "superhero",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0767": {
+      "db_id": "superhero",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 1,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0799": {
+      "db_id": "superhero",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0812": {
+      "db_id": "superhero",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0846": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0852": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.015,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0858": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0863": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 1,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0868": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-0872": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0881": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0882": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-0892": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.047,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0897": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.046
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0904": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.5,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.109
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0906": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 1,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0911": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 1,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0949": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.031
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.032
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0950": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0962": {
+      "db_id": "formula_1",
+      "difficulty": "challenging",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.172
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.187
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0981": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.015
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-0983": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1003": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 1,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1005": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1007": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.015
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1009": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1013": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1015": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 3.14,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1016": {
+      "db_id": "formula_1",
+      "difficulty": "challenging",
+      "gold_error": null,
+      "gold_seconds": 3.156,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.079
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.031
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1017": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.078,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1040": {
+      "db_id": "european_football_2",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.5,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.547
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.547
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.515
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 1,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1068": {
+      "db_id": "european_football_2",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.562,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.578
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.453
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.469
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1075": {
+      "db_id": "european_football_2",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.203,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.375
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.36
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 2,
+          "ex": 1,
+          "seconds": 0.343
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1078": {
+      "db_id": "european_football_2",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1080": {
+      "db_id": "european_football_2",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.187,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.203
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.453
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.25
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1134": {
+      "db_id": "european_football_2",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.516,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.484
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.407
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1145": {
+      "db_id": "european_football_2",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.359,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.25
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.188
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.203
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1146": {
+      "db_id": "european_football_2",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.266,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.203
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.234
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.203
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1157": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1159": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.031,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1187": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.015
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1195": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1198": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1201": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1209": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1212": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1221": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1228": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.016
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1238": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1258": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1259": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1309": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.015,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1321": {
+      "db_id": "student_club",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1325": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1342": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1406": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1422": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1437": {
+      "db_id": "student_club",
+      "difficulty": "challenging",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1442": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": "SQLITE_ERROR",
+          "result_group": null,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1472": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.375,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.469
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.406
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.5
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1474": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.0,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1475": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.718,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.454
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.39
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 2,
+          "ex": 1,
+          "seconds": 0.172
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1477": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.359,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1486": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple",
+      "gold_error": null,
+      "gold_seconds": 0.016,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 1,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": false
+    },
+    "D24-1487": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "moderate",
+      "gold_error": null,
+      "gold_seconds": 0.047,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.015
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 0
+      },
+      "gold_pending": false,
+      "n3_guidance_active_in_treatment": false,
+      "scoped_rule_active_in_treatment": true
+    },
+    "D24-1526": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "challenging",
+      "gold_error": null,
+      "gold_seconds": 0.094,
+      "archive_verdicts": {},
+      "memory_hit": false,
+      "candidates": {
+        "direct": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "n3_on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 1,
+          "seconds": 0.14
+        }
+      },
+      "ex": {
+        "direct": 0,
+        "n3_off": 0,
+        "n3_on": 1
+      },
+      "gold_pending": true,
+      "n3_guidance_active_in_treatment": true,
+      "scoped_rule_active_in_treatment": true
+    }
+  },
+  "metric": "BIRD SQLite exact set EX",
+  "timeout_seconds": 30,
+  "version": "rsi.dev2024.n3-memory-off-control.v1",
+  "n3_off_trace_sha256": "e1061e30dcf1f4f55f0cf1889b8ae68d6025856ad3c37b94fc7c524829e25020",
+  "with_memory_trace_sha256": "7188e08e56f0a5125e073893087973878209b0503a841c96a88ab71081f96dde"
+}

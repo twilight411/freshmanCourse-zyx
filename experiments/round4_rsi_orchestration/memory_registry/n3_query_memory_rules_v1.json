@@ -1,0 +1,275 @@
+{
+  "schema_version": "n3.rules.v2",
+  "authoring_version": "n3-qm-rules-2026-r2",
+  "db_version": "bird-dev-2024-sqlite-v1",
+  "normalizer_dict_version": "norm-v1",
+  "tokenizer_version": "unicode61-v1",
+  "description": "Offline authored abstract runtime candidates for RSI N3 query memory. Contains no Gold SQL, no raw historical questions, and no fixed instance thresholds.",
+  "rules": [
+    {
+      "entry_id": "exp-dcs-annual-consumption-grain",
+      "version": "v0.2.0",
+      "record_type": "experience",
+      "status": "shadow_only",
+      "priority": 10,
+      "scope": {
+        "level": "db",
+        "db_id": "debit_card_specializing",
+        "db_version": "bird-dev-2024-sqlite-v1"
+      },
+      "failure_mode": "Monthly customer consumption table yearmonth is filtered at row grain with WHERE Consumption against an annual threshold, or grouped by both CustomerID and Date instead of aggregating monthly rows per customer over the requested year first.",
+      "correction": "Filter yearmonth.Date to the requested year window (YYYYMM range or 4-digit year prefix), group strictly by CustomerID (not Date), and apply the requested annual consumption threshold direction and value on the aggregated SUM(Consumption) via HAVING or an outer WHERE over a grouped CTE or derived table.",
+      "applies_when": [
+        "Question asks for annual or yearly customer consumption threshold, count, or ranking",
+        "Query involves yearmonth.Consumption and customer-level grain"
+      ],
+      "exceptions": [
+        "Question explicitly asks for a single-month or per-month consumption threshold",
+        "Question explicitly requires zero-filling missing months or complete 12-month coverage"
+      ],
+      "search_terms": [
+        "yearmonth",
+        "consumption",
+        "annual",
+        "yearly",
+        "year",
+        "customer",
+        "customerid",
+        "threshold",
+        "less than",
+        "more than",
+        "sum",
+        "group by",
+        "having",
+        "yyyymm",
+        "debit_card_specializing"
+      ],
+      "evidence_deps": {
+        "requires_question_any": [
+          "\\bconsumption\\b"
+        ],
+        "requires_year_token": true,
+        "excludes_question_any": [
+          "\\b(?:per month|monthly|single month|each month|every month)\\b",
+          "\\b(?:zero[- ]?fill|all 12 months|complete 12 months)\\b"
+        ],
+        "requires_yearmonth_layout": true,
+        "binding_columns": [
+          "yearmonth.consumption",
+          "yearmonth.date",
+          "yearmonth.customerid"
+        ],
+        "requires_cross_column_rebind": false
+      },
+      "verifiable_target": {
+        "target_kind": "annual_customer_threshold",
+        "expected_grain": "customer",
+        "expected_aggregate": "SUM(yearmonth.Consumption)",
+        "date_format": "YYYYMM"
+      },
+      "ast_guard_id": "dcs_annual_customer_threshold_v2"
+    },
+    {
+      "entry_id": "exp-cs-ratio-shared-population-scope",
+      "version": "v0.1.0",
+      "record_type": "experience",
+      "status": "shadow_only",
+      "priority": 20,
+      "scope": {
+        "level": "db",
+        "db_id": "california_schools",
+        "db_version": "bird-dev-2024-sqlite-v1"
+      },
+      "failure_mode": "In ratio queries comparing two school subsets under shared status and geographic qualifiers, the shared qualifiers are applied to the numerator branch but omitted from the denominator branch.",
+      "correction": "Apply shared population qualifiers (such as schools.StatusType and schools.County) consistently to both numerator and denominator scopes, unless the question explicitly contrasts different regions or statuses.",
+      "applies_when": [
+        "Question asks for a ratio or proportion between two school categories",
+        "Question specifies a shared school status or geographic qualifier"
+      ],
+      "exceptions": [
+        "Question explicitly asks for a cross-region or cross-status ratio where denominator spans all regions",
+        "Question negates the status qualifier (e.g. not merged)"
+      ],
+      "search_terms": [
+        "ratio",
+        "proportion",
+        "merged",
+        "statustype",
+        "county",
+        "schools",
+        "district",
+        "doc",
+        "numerator",
+        "denominator",
+        "california_schools"
+      ],
+      "evidence_deps": {
+        "requires_question_any": [
+          "\\b(?:ratio|proportion)\\b"
+        ],
+        "requires_secondary_any": [
+          "\\b(?:merged|active|closed|pending|county)\\b"
+        ],
+        "excludes_question_any": [
+          "\\b(?:not|never|non)[ -]merged\\b",
+          "\\b(?:across all counties|all california|statewide)\\b"
+        ],
+        "binding_columns": [
+          "schools.statustype",
+          "schools.county"
+        ],
+        "requires_cross_column_rebind": false
+      },
+      "verifiable_target": {
+        "target_kind": "ratio_shared_scope",
+        "shared_qualifier_columns": [
+          "schools.statustype",
+          "schools.county"
+        ]
+      },
+      "ast_guard_id": "ratio_shared_scope_check_v1"
+    },
+    {
+      "entry_id": "exp-f1-named-event-race-scope",
+      "version": "v0.2.0",
+      "record_type": "experience",
+      "status": "shadow_only",
+      "priority": 25,
+      "scope": {
+        "level": "db",
+        "db_id": "formula_1",
+        "db_version": "bird-dev-2024-sqlite-v1"
+      },
+      "failure_mode": "A named Grand Prix event is bound to circuits.name instead of races.name.",
+      "correction": "Filter explicitly named Grand Prix events on races.name (joining circuits on circuitId when circuit attributes are needed). This rule governs event-name binding only and does not specify output column selection.",
+      "applies_when": [
+        "Question references a named Grand Prix or GP event",
+        "Query involves races and optionally circuits attributes"
+      ],
+      "exceptions": [
+        "Question explicitly asks to filter by circuit or venue name rather than Grand Prix event name"
+      ],
+      "search_terms": [
+        "grand prix",
+        "gp",
+        "races",
+        "circuits",
+        "circuitid",
+        "event",
+        "formula_1"
+      ],
+      "evidence_deps": {
+        "requires_question_any": [
+          "\\b(?:grand prix|gp)\\b"
+        ],
+        "excludes_question_any": [
+          "\\bcircuit name\\b"
+        ],
+        "binding_columns": [
+          "races.name"
+        ],
+        "requires_cross_column_rebind": false
+      },
+      "verifiable_target": {
+        "target_kind": "f1_named_event_scope",
+        "event_column": "races.name",
+        "venue_column": "circuits.name"
+      },
+      "ast_guard_id": "f1_named_event_scope_v1"
+    },
+    {
+      "entry_id": "exp-cg-localized-card-title-rebind",
+      "version": "v0.1.0",
+      "record_type": "experience",
+      "status": "shadow_only",
+      "priority": 30,
+      "scope": {
+        "level": "db",
+        "db_id": "card_games",
+        "db_version": "bird-dev-2024-sqlite-v1"
+      },
+      "failure_mode": "A localized or foreign-language card title is queried only against cards.name where it has zero matches, overlooking foreign_data.name.",
+      "correction": "When the question asks about a foreign language or translated card title and N2 shows zero exact matches on cards.name, verify whether the title exists in foreign_data.name before filtering; if cross-column verification is unavailable, keep the rebind pending rather than guessing.",
+      "applies_when": [
+        "Question asks about foreign language or translation of a named card",
+        "N2 reports zero exact matches for the literal on cards.name"
+      ],
+      "exceptions": [
+        "Question explicitly targets English canonical card names in cards.name"
+      ],
+      "search_terms": [
+        "foreign",
+        "language",
+        "translation",
+        "translated",
+        "foreign_data",
+        "cards",
+        "card",
+        "name",
+        "card_games"
+      ],
+      "evidence_deps": {
+        "requires_question_any": [
+          "\\b(?:foreign|language|translat\\w*)\\b"
+        ],
+        "excludes_question_any": [
+          "\\benglish only\\b"
+        ],
+        "binding_columns": [
+          "cards.name",
+          "foreign_data.name"
+        ],
+        "requires_cross_column_rebind": true,
+        "source_binding_column": "cards.name",
+        "target_binding_column": "foreign_data.name"
+      },
+      "verifiable_target": {
+        "target_kind": "cross_column_rebind",
+        "source_column": "cards.name",
+        "target_column": "foreign_data.name"
+      },
+      "ast_guard_id": null
+    },
+    {
+      "entry_id": "pend-explicit-formula-over-avg",
+      "version": "v0.1.0-draft",
+      "record_type": "pending_review",
+      "status": "quarantined",
+      "priority": 50,
+      "scope": {
+        "level": "global",
+        "db_id": null,
+        "db_version": "bird-dev-2024-sqlite-v1"
+      },
+      "failure_mode": "Default AVG non-null denominator guidance overrides an explicit arithmetic ratio formula supplied in question evidence.",
+      "correction": "When question evidence explicitly specifies an arithmetic formula such as SUM(x)/COUNT(y), follow the explicit formula rather than substituting default AVG(x). Held in quarantine pending independent evaluation.",
+      "applies_when": [
+        "Question asks for an average and evidence_text provides an explicit SUM/COUNT formula"
+      ],
+      "exceptions": [
+        "Question explicitly requests AVG ignoring NULL rows"
+      ],
+      "search_terms": [
+        "average",
+        "mean",
+        "avg",
+        "sum",
+        "count",
+        "denominator",
+        "formula"
+      ],
+      "evidence_deps": {
+        "requires_question_any": [
+          "\\b(?:average|mean)\\b"
+        ],
+        "excludes_question_any": [],
+        "binding_columns": [],
+        "requires_cross_column_rebind": false
+      },
+      "verifiable_target": {
+        "target_kind": "explicit_formula_override"
+      },
+      "ast_guard_id": null
+    }
+  ]
+}

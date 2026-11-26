@@ -1,0 +1,2513 @@
+{
+  "report_version": "n3.query-memory-lab.report.v2",
+  "generated_at": "2026-11-25T08:20:51Z",
+  "dev_replay_disclaimer": "本批 10 题均来自 BIRD Dev 2024 开发集并已用于规则设计与归因分析，本次报告仅作离线开发回放与机制核验，严禁作为线上正式发布依据。",
+  "comparison_scope_note": "主配对模式：两组共用同一 N4 提示模板、同一确定性事实通道（不计入经验收益）、同一通用 AST 硬门禁与重试策略，仅替换同一格式下的 N3 经验内容。",
+  "experiment": {
+    "model": "deepseek-flash",
+    "bundle_version": "rsi.n3-query-memory.dev-replay.v2",
+    "release_id": "n3-qm-shadow-2026-r3",
+    "db_version": "bird-dev-2024-sqlite-v1",
+    "baseline_source": "bird_dev2024_schema_memory_off_workflow_1534_repaired.json",
+    "comparison_mode": "shared_general_ast_gate",
+    "thinking_settings": {
+      "model": "deepseek-flash",
+      "thinking": {
+        "type": "enabled"
+      },
+      "max_tokens": 8192,
+      "temperature": 0,
+      "reasoning_effort": "high"
+    },
+    "generation_budgets": [
+      8192,
+      16384,
+      32768
+    ],
+    "n4_max_attempts": 2,
+    "legacy_scoped_ast_gate_enabled": false,
+    "metric": "BIRD SQLite exact set EX",
+    "timeout_seconds": 30,
+    "cohort_size": 10
+  },
+  "summary": {
+    "denominator": 10,
+    "n1_failed": 1,
+    "legacy_n3_ex": 6,
+    "bm25_n3_ex": 5,
+    "legacy_n3_has_sql": 9,
+    "bm25_n3_has_sql": 9,
+    "legacy_n3_delivered": 7,
+    "bm25_n3_delivered": 7,
+    "legacy_scoped_ast_gate_cases": 0,
+    "bm25_recalled_cases": 6,
+    "bm25_applicable_cases": 2,
+    "historical_direct_ex": 7,
+    "historical_direct_available": 10
+  },
+  "transitions_legacy_to_bm25": {
+    "1_to_1": 5,
+    "0_to_0": 4,
+    "1_to_0": 1
+  },
+  "cases": {
+    "D24-0004": {
+      "case_id": "D24-0004",
+      "db_id": "california_schools",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "moderate",
+      "question": "Please list the phone numbers of the direct charter-funded schools that are opened after 2000/1/1.",
+      "evidence_text": "Charter schools refers to `Charter School (Y/N)` = 1 in the frpm",
+      "gold_reference": {
+        "sql": "SELECT T2.Phone FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`Charter Funding Type` = 'Directly funded' AND T1.`Charter School (Y/N)` = 1 AND T2.OpenDate > '2000-01-01'",
+        "sample_rows": [
+          [
+            null
+          ],
+          [
+            "(209) 253-1208"
+          ],
+          [
+            "(209) 365-4060"
+          ],
+          [
+            "(209) 368-4934"
+          ],
+          [
+            "(209) 375-6383"
+          ]
+        ],
+        "distinct_tuple_count": 624,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [
+          {
+            "kind": "value_check",
+            "target": "frpm.Charter Funding Type = 'Directly Funded'"
+          }
+        ],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "failed",
+            "N6": "skipped"
+          },
+          "n3": {
+            "active_rules": [
+              {
+                "rule_id": "N2_CALENDAR_DAY",
+                "binding_id": "filter:0",
+                "table": "schools",
+                "column": "OpenDate",
+                "operator": "gt",
+                "days": [
+                  "2000-01-01"
+                ]
+              }
+            ],
+            "unresolved": [],
+            "activated_recovery_rules": [
+              {
+                "id": "CA_DIRECT_CHARTER_FUNDING",
+                "kind": "literal",
+                "table": "frpm",
+                "column": "Charter Funding Type",
+                "values": [
+                  "Directly funded"
+                ],
+                "guidance": "Direct charter funding is stored in frpm.Charter Funding Type. Use the verified label. When a join is needed, match CDSCode. Keep school phone NULLs and duplicates unless explicitly excluded."
+              },
+              {
+                "id": "N2_CASE_VARIANT_UNIQUE",
+                "kind": "literal",
+                "table": "frpm",
+                "column": "Charter Funding Type",
+                "values": [
+                  "Directly funded"
+                ],
+                "guidance": "Use the unique stored case variant for this categorical value.",
+                "refuted_binding": {
+                  "table": "frpm",
+                  "column": "Charter Funding Type",
+                  "value": "Directly Funded"
+                }
+              }
+            ],
+            "status": "done",
+            "elapsed_ms": 32,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [
+              {
+                "fact_id": "N2_CALENDAR_DAY:filter:0",
+                "channel": "authoritative_fact",
+                "counts_as_memory_gain": false,
+                "source": "n2_probe",
+                "binding_id": "filter:0",
+                "table": "schools",
+                "column": "OpenDate",
+                "operator": "gt",
+                "canonical_days": [
+                  "2000-01-01"
+                ],
+                "db_version": "bird-dev-2024-sqlite-v1"
+              },
+              {
+                "fact_id": "DET_CASE_VARIANT_UNIQUE:filter:2",
+                "channel": "authoritative_fact",
+                "counts_as_memory_gain": false,
+                "source": "deterministic_same_column_lookup",
+                "binding_id": "filter:2",
+                "table": "frpm",
+                "column": "Charter Funding Type",
+                "proposed_value": "Directly Funded",
+                "stored_value": "Directly funded",
+                "db_version": "bird-dev-2024-sqlite-v1",
+                "guidance": "Use verified stored value 'Directly funded' for frpm.Charter Funding Type."
+              }
+            ],
+            "normalized_advisory_guidance": [
+              {
+                "entry_id": "CA_DIRECT_CHARTER_FUNDING",
+                "version": "legacy",
+                "guidance": "Direct charter funding is stored in frpm.Charter Funding Type. Use the verified label. When a join is needed, match CDSCode. Keep school phone NULLs and duplicates unless explicitly excluded.",
+                "exceptions": []
+              }
+            ],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT s.Phone AS Phone FROM schools AS s JOIN frpm AS f ON f.CDSCode = s.CDSCode WHERE f.\"Charter School (Y/N)\" = 1 AND f.\"Charter Funding Type\" = 'Directly funded' AND s.OpenDate > '2000-01-01'",
+          "outputs": [
+            "Phone"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "failed",
+            "n5_error": "ROW_LIMIT_EXCEEDED",
+            "error": null,
+            "seconds": 0.0,
+            "distinct_tuple_count": 624,
+            "sample_rows": [
+              [
+                null
+              ],
+              [
+                "(209) 253-1208"
+              ],
+              [
+                "(209) 365-4060"
+              ],
+              [
+                "(209) 368-4934"
+              ],
+              [
+                "(209) 375-6383"
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.0,
+            "gold_distinct_tuple_count": 624
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "failed",
+            "N6": "skipped"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "california_schools",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": false,
+            "authoritative_facts": [
+              {
+                "fact_id": "N2_CALENDAR_DAY:filter:0",
+                "channel": "authoritative_fact",
+                "counts_as_memory_gain": false,
+                "source": "n2_probe",
+                "binding_id": "filter:0",
+                "table": "schools",
+                "column": "OpenDate",
+                "operator": "gt",
+                "canonical_days": [
+                  "2000-01-01"
+                ],
+                "db_version": "bird-dev-2024-sqlite-v1"
+              },
+              {
+                "fact_id": "DET_CASE_VARIANT_UNIQUE:filter:2",
+                "channel": "authoritative_fact",
+                "counts_as_memory_gain": false,
+                "source": "deterministic_same_column_lookup",
+                "binding_id": "filter:2",
+                "table": "frpm",
+                "column": "Charter Funding Type",
+                "proposed_value": "Directly Funded",
+                "stored_value": "Directly funded",
+                "db_version": "bird-dev-2024-sqlite-v1",
+                "guidance": "Use verified stored value 'Directly funded' for frpm.Charter Funding Type."
+              }
+            ],
+            "advisory_guidance": [],
+            "binding_overrides": [],
+            "recalled_candidates": [
+              {
+                "entry_id": "exp-cs-ratio-shared-population-scope",
+                "version": "v0.1.0",
+                "status": "shadow_only",
+                "scope": {
+                  "level": "db",
+                  "db_id": "california_schools",
+                  "db_version": "bird-dev-2024-sqlite-v1"
+                },
+                "bm25_score": -3.003078,
+                "priority": 20,
+                "ast_guard_id": "ratio_shared_scope_check_v1"
+              }
+            ],
+            "decisions": [
+              {
+                "entry_id": "exp-cs-ratio-shared-population-scope",
+                "decision": "skipped",
+                "reason_code": "QUESTION_SCOPE_MISMATCH",
+                "bm25_score": -3.003078,
+                "matched_evidence": [
+                  "required_question_cue_missing"
+                ],
+                "verifiable_target": {
+                  "target_kind": "ratio_shared_scope",
+                  "shared_qualifier_columns": [
+                    "schools.statustype",
+                    "schools.county"
+                  ]
+                },
+                "ast_guard_id": "ratio_shared_scope_check_v1"
+              }
+            ],
+            "n2_pending": [
+              {
+                "kind": "value_check",
+                "target": "frpm.Charter Funding Type = 'Directly Funded'"
+              }
+            ],
+            "n2_notices": [],
+            "reason_codes": [
+              "QUESTION_SCOPE_MISMATCH"
+            ],
+            "status_code": "OK_NO_APPLICABLE_ADVISORY",
+            "fts_match_query": "\"phone\" OR \"numbers\" OR \"direct\" OR \"charter\" OR \"funded\" OR \"schools\" OR \"opened\" OR \"after\" OR \"2000\" OR \"refers\" OR \"school\" OR \"frpm\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [],
+            "status": "done",
+            "elapsed_ms": 16
+          },
+          "sql": "SELECT s.Phone FROM frpm AS f JOIN schools AS s ON f.CDSCode = s.CDSCode WHERE f.\"Charter School (Y/N)\" = 1 AND f.\"Charter Funding Type\" = 'Directly funded' AND s.OpenDate > '2000-01-01'",
+          "outputs": [
+            "Phone"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "failed",
+            "n5_error": "ROW_LIMIT_EXCEEDED",
+            "error": null,
+            "seconds": 0.0,
+            "distinct_tuple_count": 624,
+            "sample_rows": [
+              [
+                null
+              ],
+              [
+                "(209) 253-1208"
+              ],
+              [
+                "(209) 365-4060"
+              ],
+              [
+                "(209) 368-4934"
+              ],
+              [
+                "(209) 375-6383"
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.0,
+            "gold_distinct_tuple_count": 624
+          },
+          "ast_evidence": {
+            "per_rule": [],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "schools.phone"
+              ],
+              "control_projected": [
+                "schools.phone"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT schools.Phone FROM frpm INNER JOIN schools ON frpm.CDSCode = schools.CDSCode WHERE frpm.\"Charter School (Y/N)\" = 1 AND frpm.\"Charter Funding Type\" = 'Directly Funded' AND schools.OpenDate > '2000-01-01'",
+        "ex": 0,
+        "execution_error": null,
+        "seconds": 0.0,
+        "distinct_tuple_count": 0
+      }
+    },
+    "D24-0333": {
+      "case_id": "D24-0333",
+      "db_id": "toxicology",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "simple",
+      "question": "In the molecule TR008, how many carbons are present?",
+      "evidence_text": "carbon refers to element = 'c'",
+      "gold_reference": {
+        "sql": "SELECT COUNT(T.atom_id) FROM atom AS T WHERE T.molecule_id = 'TR008' AND T.element = 'c'",
+        "sample_rows": [
+          [
+            10
+          ]
+        ],
+        "distinct_tuple_count": 1,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "active_rules": [],
+            "unresolved": [],
+            "activated_recovery_rules": [],
+            "status": "done",
+            "elapsed_ms": 15,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [],
+            "normalized_advisory_guidance": [],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT COUNT(*) AS carbon_count FROM atom JOIN molecule ON atom.molecule_id = molecule.molecule_id WHERE molecule.molecule_id = 'TR008' AND atom.element = 'c'",
+          "outputs": [
+            "carbon_count"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.0,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                10
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.0,
+            "gold_distinct_tuple_count": 1
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "toxicology",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": false,
+            "authoritative_facts": [],
+            "advisory_guidance": [],
+            "binding_overrides": [],
+            "recalled_candidates": [],
+            "decisions": [],
+            "n2_pending": [],
+            "n2_notices": [],
+            "reason_codes": [
+              "NO_CANDIDATE_MATCH"
+            ],
+            "status_code": "NO_CANDIDATE_MATCH",
+            "fts_match_query": "\"molecule\" OR \"tr008\" OR \"carbons\" OR \"present\" OR \"carbon\" OR \"refers\" OR \"element\" OR \"atom\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [],
+            "status": "done",
+            "elapsed_ms": 16
+          },
+          "sql": "SELECT COUNT(*) AS count FROM atom WHERE molecule_id = 'TR008' AND element = 'c'",
+          "outputs": [
+            "count"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [
+            {
+              "code": "N2_FILTER_NOT_LOCATED",
+              "severity": "review",
+              "detail": "molecule.molecule_id: verified physical evidence; re-check the question."
+            },
+            {
+              "code": "N1_JOIN_NOT_LOCATED",
+              "severity": "review",
+              "detail": [
+                [
+                  "atom.molecule_id",
+                  "molecule.molecule_id"
+                ]
+              ]
+            }
+          ],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.0,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                10
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.0,
+            "gold_distinct_tuple_count": 1
+          },
+          "ast_evidence": {
+            "per_rule": [],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "COUNT(*)"
+              ],
+              "control_projected": [
+                "COUNT(*)"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT COUNT(*) AS carbon_count FROM atom JOIN molecule ON atom.molecule_id = molecule.molecule_id WHERE molecule.label = 'TR008' AND atom.element = 'c'",
+        "ex": 0,
+        "execution_error": null,
+        "seconds": 0.0,
+        "distinct_tuple_count": 1
+      }
+    },
+    "D24-0366": {
+      "case_id": "D24-0366",
+      "db_id": "card_games",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "simple",
+      "question": "What is the rule of playing card \"Benalish Knight\"?",
+      "evidence_text": "Benalish Knight' is the name of card; rule of playing card refers to format;",
+      "gold_reference": {
+        "sql": "SELECT T2.format FROM cards AS T1 INNER JOIN legalities AS T2 ON T1.uuid = T2.uuid WHERE T1.name = 'Benalish Knight'",
+        "sample_rows": [
+          [
+            "commander"
+          ],
+          [
+            "duel"
+          ],
+          [
+            "legacy"
+          ],
+          [
+            "modern"
+          ],
+          [
+            "pauper"
+          ]
+        ],
+        "distinct_tuple_count": 8,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [
+          {
+            "kind": "ambiguous_binding",
+            "target": "legalities vs rulings for the word \"rule\""
+          }
+        ],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "active_rules": [],
+            "unresolved": [],
+            "activated_recovery_rules": [],
+            "status": "done",
+            "elapsed_ms": 0,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [],
+            "normalized_advisory_guidance": [],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT DISTINCT legalities.format AS format, legalities.status AS status FROM cards JOIN legalities ON cards.uuid = legalities.uuid WHERE cards.name = 'Benalish Knight' ORDER BY legalities.format, legalities.status",
+          "outputs": [
+            "format",
+            "status"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.578,
+            "distinct_tuple_count": 8,
+            "sample_rows": [
+              [
+                "commander",
+                "Legal"
+              ],
+              [
+                "duel",
+                "Legal"
+              ],
+              [
+                "legacy",
+                "Legal"
+              ],
+              [
+                "modern",
+                "Legal"
+              ],
+              [
+                "pauper",
+                "Legal"
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.5,
+            "gold_distinct_tuple_count": 8
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "card_games",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": false,
+            "authoritative_facts": [],
+            "advisory_guidance": [],
+            "binding_overrides": [],
+            "recalled_candidates": [
+              {
+                "entry_id": "exp-cg-localized-card-title-rebind",
+                "version": "v0.1.0",
+                "status": "shadow_only",
+                "scope": {
+                  "level": "db",
+                  "db_id": "card_games",
+                  "db_version": "bird-dev-2024-sqlite-v1"
+                },
+                "bm25_score": -1.520411,
+                "priority": 30,
+                "ast_guard_id": null
+              }
+            ],
+            "decisions": [
+              {
+                "entry_id": "exp-cg-localized-card-title-rebind",
+                "decision": "skipped",
+                "reason_code": "QUESTION_SCOPE_MISMATCH",
+                "bm25_score": -1.520411,
+                "matched_evidence": [
+                  "required_question_cue_missing"
+                ],
+                "verifiable_target": {
+                  "target_kind": "cross_column_rebind",
+                  "source_column": "cards.name",
+                  "target_column": "foreign_data.name"
+                },
+                "ast_guard_id": null
+              }
+            ],
+            "n2_pending": [
+              {
+                "kind": "ambiguous_binding",
+                "target": "legalities vs rulings for the word \"rule\""
+              }
+            ],
+            "n2_notices": [],
+            "reason_codes": [
+              "QUESTION_SCOPE_MISMATCH"
+            ],
+            "status_code": "OK_NO_APPLICABLE_ADVISORY",
+            "fts_match_query": "\"rule\" OR \"playing\" OR \"card\" OR \"benalish\" OR \"knight\" OR \"name\" OR \"refers\" OR \"format\" OR \"cards\" OR \"legalities\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [],
+            "status": "done",
+            "elapsed_ms": 0
+          },
+          "sql": "SELECT DISTINCT l.format, l.status FROM cards AS c JOIN legalities AS l ON l.uuid = c.uuid WHERE c.name = 'Benalish Knight'",
+          "outputs": [
+            "format",
+            "status"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.547,
+            "distinct_tuple_count": 8,
+            "sample_rows": [
+              [
+                "commander",
+                "Legal"
+              ],
+              [
+                "duel",
+                "Legal"
+              ],
+              [
+                "legacy",
+                "Legal"
+              ],
+              [
+                "modern",
+                "Legal"
+              ],
+              [
+                "pauper",
+                "Legal"
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.5,
+            "gold_distinct_tuple_count": 8
+          },
+          "ast_evidence": {
+            "per_rule": [],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "legalities.format",
+                "legalities.status"
+              ],
+              "control_projected": [
+                "legalities.format",
+                "legalities.status"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT DISTINCT legalities.format FROM cards INNER JOIN legalities ON cards.uuid = legalities.uuid WHERE cards.name = 'Benalish Knight' ORDER BY legalities.format",
+        "ex": 1,
+        "execution_error": null,
+        "seconds": 0.531,
+        "distinct_tuple_count": 8
+      }
+    },
+    "D24-0440": {
+      "case_id": "D24-0440",
+      "db_id": "card_games",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "simple",
+      "question": "Which foreign language used by \"A Pedra Fellwar\"?",
+      "evidence_text": "\"A Pedra Fellwar\" refers to name = 'A Pedra Fellwar'",
+      "gold_reference": {
+        "sql": "SELECT DISTINCT language FROM foreign_data WHERE name = 'A Pedra Fellwar'",
+        "sample_rows": [
+          [
+            "Portuguese (Brazil)"
+          ]
+        ],
+        "distinct_tuple_count": 1,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "active_rules": [],
+            "unresolved": [],
+            "activated_recovery_rules": [],
+            "status": "done",
+            "elapsed_ms": 0,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [],
+            "normalized_advisory_guidance": [],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT DISTINCT language FROM foreign_data WHERE name = 'A Pedra Fellwar'",
+          "outputs": [
+            "language"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.093,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                "Portuguese (Brazil)"
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.094,
+            "gold_distinct_tuple_count": 1
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "card_games",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": false,
+            "authoritative_facts": [],
+            "advisory_guidance": [],
+            "binding_overrides": [],
+            "recalled_candidates": [
+              {
+                "entry_id": "exp-cg-localized-card-title-rebind",
+                "version": "v0.1.0",
+                "status": "shadow_only",
+                "scope": {
+                  "level": "db",
+                  "db_id": "card_games",
+                  "db_version": "bird-dev-2024-sqlite-v1"
+                },
+                "bm25_score": -4.63893,
+                "priority": 30,
+                "ast_guard_id": null
+              }
+            ],
+            "decisions": [
+              {
+                "entry_id": "exp-cg-localized-card-title-rebind",
+                "decision": "pending",
+                "reason_code": "PENDING_CROSS_COLUMN_UNVERIFIED",
+                "bm25_score": -4.63893,
+                "matched_evidence": [
+                  "question_cue:\\b(?:foreign|language|translat\\w*)\\b",
+                  "cross_column_target_unverified:foreign_data.name"
+                ],
+                "verifiable_target": {
+                  "target_kind": "cross_column_rebind",
+                  "source_column": "cards.name",
+                  "target_column": "foreign_data.name"
+                },
+                "ast_guard_id": null
+              }
+            ],
+            "n2_pending": [],
+            "n2_notices": [],
+            "reason_codes": [
+              "PENDING_CROSS_COLUMN_UNVERIFIED"
+            ],
+            "status_code": "NEEDS_EVIDENCE_PARTIAL",
+            "fts_match_query": "\"foreign\" OR \"language\" OR \"used\" OR \"pedra\" OR \"fellwar\" OR \"refers\" OR \"name\" OR \"foreign_data\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [],
+            "status": "done",
+            "elapsed_ms": 0
+          },
+          "sql": "SELECT DISTINCT language FROM foreign_data WHERE name = 'A Pedra Fellwar'",
+          "outputs": [
+            "language"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.094,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                "Portuguese (Brazil)"
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.094,
+            "gold_distinct_tuple_count": 1
+          },
+          "ast_evidence": {
+            "per_rule": [],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "foreign_data.language"
+              ],
+              "control_projected": [
+                "foreign_data.language"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT DISTINCT fd.language FROM cards c JOIN foreign_data fd ON fd.uuid = c.uuid WHERE c.name = 'A Pedra Fellwar'",
+        "ex": 0,
+        "execution_error": null,
+        "seconds": 0.406,
+        "distinct_tuple_count": 0
+      }
+    },
+    "D24-0048": {
+      "case_id": "D24-0048",
+      "db_id": "california_schools",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "moderate",
+      "question": "What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?",
+      "evidence_text": "Elementary School District refers to DOC = 52; Unified School District refers to DOC = 54.",
+      "gold_reference": {
+        "sql": "SELECT CAST(SUM(CASE WHEN DOC = 54 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = 52 THEN 1 ELSE 0 END) FROM schools WHERE StatusType = 'Merged' AND County = 'Orange'",
+        "sample_rows": [
+          [
+            0.5714285714285714
+          ]
+        ],
+        "distinct_tuple_count": 1,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [
+          {
+            "kind": "value_check",
+            "target": "schools.StatusType = 'Merged'"
+          },
+          {
+            "kind": "ambiguous_binding",
+            "target": "scope of schools.County = 'Orange' (numerator only vs both groups)"
+          }
+        ],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "active_rules": [],
+            "unresolved": [],
+            "activated_recovery_rules": [
+              {
+                "id": "CA_SCHOOL_MERGED_STATUS",
+                "kind": "literal",
+                "table": "schools",
+                "column": "StatusType",
+                "values": [
+                  "Merged"
+                ],
+                "guidance": "Apply Merged to the school population used by all relevant ratio or count branches."
+              }
+            ],
+            "status": "done",
+            "elapsed_ms": 0,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [],
+            "normalized_advisory_guidance": [
+              {
+                "entry_id": "CA_SCHOOL_MERGED_STATUS",
+                "version": "legacy",
+                "guidance": "Apply Merged to the school population used by all relevant ratio or count branches.",
+                "exceptions": []
+              }
+            ],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT 1.0 * SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END), 0) AS ratio FROM schools WHERE StatusType = 'Merged' AND County = 'Orange' AND DOC IN ('54','52');",
+          "outputs": [
+            "ratio"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [
+            {
+              "code": "AUXILIARY_COLUMN_IN_OUTPUT",
+              "severity": "review",
+              "detail": [
+                "schools.doc"
+              ]
+            }
+          ],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.0,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                0.5714285714285714
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.016,
+            "gold_distinct_tuple_count": 1
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "california_schools",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": false,
+            "authoritative_facts": [],
+            "advisory_guidance": [],
+            "binding_overrides": [],
+            "recalled_candidates": [
+              {
+                "entry_id": "exp-cs-ratio-shared-population-scope",
+                "version": "v0.1.0",
+                "status": "shadow_only",
+                "scope": {
+                  "level": "db",
+                  "db_id": "california_schools",
+                  "db_version": "bird-dev-2024-sqlite-v1"
+                },
+                "bm25_score": -9.504494,
+                "priority": 20,
+                "ast_guard_id": "ratio_shared_scope_check_v1"
+              }
+            ],
+            "decisions": [
+              {
+                "entry_id": "exp-cs-ratio-shared-population-scope",
+                "decision": "pending",
+                "reason_code": "PENDING_EVIDENCE_DEPENDENCY",
+                "bm25_score": -9.504494,
+                "matched_evidence": [
+                  "n2_pending:scope of schools.County = 'Orange' (numerator only vs both groups)"
+                ],
+                "verifiable_target": {
+                  "target_kind": "ratio_shared_scope",
+                  "shared_qualifier_columns": [
+                    "schools.statustype",
+                    "schools.county"
+                  ]
+                },
+                "ast_guard_id": "ratio_shared_scope_check_v1"
+              }
+            ],
+            "n2_pending": [
+              {
+                "kind": "value_check",
+                "target": "schools.StatusType = 'Merged'"
+              },
+              {
+                "kind": "ambiguous_binding",
+                "target": "scope of schools.County = 'Orange' (numerator only vs both groups)"
+              }
+            ],
+            "n2_notices": [],
+            "reason_codes": [
+              "PENDING_EVIDENCE_DEPENDENCY"
+            ],
+            "status_code": "NEEDS_EVIDENCE_PARTIAL",
+            "fts_match_query": "\"ratio\" OR \"merged\" OR \"unified\" OR \"school\" OR \"district\" OR \"schools\" OR \"orange\" OR \"county\" OR \"elementary\" OR \"refers\" OR \"doc\" OR \"52\" OR \"54\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [],
+            "status": "done",
+            "elapsed_ms": 0
+          },
+          "sql": "SELECT 1.0 * SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END), 0) AS ratio FROM schools WHERE StatusType = 'Merged' AND County = 'Orange' AND DOC IN ('54', '52');",
+          "outputs": [
+            "ratio"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [
+            {
+              "code": "AUXILIARY_COLUMN_IN_OUTPUT",
+              "severity": "review",
+              "detail": [
+                "schools.doc"
+              ]
+            }
+          ],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.015,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                0.5714285714285714
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.016,
+            "gold_distinct_tuple_count": 1
+          },
+          "ast_evidence": {
+            "per_rule": [],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "schools.doc"
+              ],
+              "control_projected": [
+                "schools.doc"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT CAST(SUM(CASE WHEN DOC = 54 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = 52 THEN 1 ELSE 0 END) AS ratio FROM schools WHERE County = 'Orange' AND StatusType = 'Merged' AND DOC IN (52, 54);",
+        "ex": 1,
+        "execution_error": null,
+        "seconds": 0.0,
+        "distinct_tuple_count": 1
+      }
+    },
+    "D24-1475": {
+      "case_id": "D24-1475",
+      "db_id": "debit_card_specializing",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "moderate",
+      "question": "How many customers in KAM had a consumption of less than 30,000 for the year 2012?",
+      "evidence_text": "Year 2012 can be presented as Between 201201 And 201212, which means between January and December in 2012",
+      "gold_reference": {
+        "sql": "SELECT COUNT(*) FROM ( SELECT T2.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Segment = 'KAM' AND SUBSTRING(T2.Date, 1, 4) = '2012' GROUP BY T2.CustomerID HAVING SUM(T2.Consumption) < 30000 ) AS t1",
+        "sample_rows": [
+          [
+            1123
+          ]
+        ],
+        "distinct_tuple_count": 1,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "active_rules": [],
+            "unresolved": [],
+            "activated_recovery_rules": [
+              {
+                "id": "DEBIT_YEARLY_CUSTOMER_GRAIN",
+                "kind": "annual_customer",
+                "years": [
+                  "2012"
+                ],
+                "compare_years": false,
+                "guidance": "yearmonth rows are customer-month records. A named year uses YYYYMM or its year prefix. Aggregate Consumption for all covered months per customer before thresholding or ranking customers. For a specified single customer and year-to-year consumption rate, separately sum each year before the ratio."
+              }
+            ],
+            "status": "done",
+            "elapsed_ms": 0,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [],
+            "normalized_advisory_guidance": [
+              {
+                "entry_id": "DEBIT_YEARLY_CUSTOMER_GRAIN",
+                "version": "legacy",
+                "guidance": "yearmonth rows are customer-month records. A named year uses YYYYMM or its year prefix. Aggregate Consumption for all covered months per customer before thresholding or ranking customers. For a specified single customer and year-to-year consumption rate, separately sum each year before the ratio.",
+                "exceptions": []
+              }
+            ],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT COUNT(*) AS count FROM (SELECT c.CustomerID FROM customers c JOIN yearmonth y ON y.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND y.Date BETWEEN '201201' AND '201212' GROUP BY c.CustomerID HAVING SUM(y.Consumption) < 30000) AS t",
+          "outputs": [
+            "count"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [
+            {
+              "code": "N1_OUTPUT_BINDING_CHANGED",
+              "severity": "review",
+              "detail": [
+                "customers.customerid"
+              ]
+            }
+          ],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.14,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                1123
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.141,
+            "gold_distinct_tuple_count": 1
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "debit_card_specializing",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": false,
+            "authoritative_facts": [],
+            "advisory_guidance": [
+              {
+                "entry_id": "exp-dcs-annual-consumption-grain",
+                "version": "v0.2.0",
+                "release_id": "n3-qm-shadow-2026-r3",
+                "channel": "advisory_guidance",
+                "scope": {
+                  "level": "db",
+                  "db_id": "debit_card_specializing",
+                  "db_version": "bird-dev-2024-sqlite-v1"
+                },
+                "failure_mode": "Monthly customer consumption table yearmonth is filtered at row grain with WHERE Consumption against an annual threshold, or grouped by both CustomerID and Date instead of aggregating monthly rows per customer over the requested year first.",
+                "guidance_text": "Filter yearmonth.Date to the requested year window (YYYYMM range or 4-digit year prefix), group strictly by CustomerID (not Date), and apply the requested annual consumption threshold direction and value on the aggregated SUM(Consumption) via HAVING or an outer WHERE over a grouped CTE or derived table.",
+                "exceptions": [
+                  "Question explicitly asks for a single-month or per-month consumption threshold",
+                  "Question explicitly requires zero-filling missing months or complete 12-month coverage"
+                ],
+                "verifiable_target": {
+                  "target_kind": "annual_customer_threshold",
+                  "expected_grain": "customer",
+                  "expected_aggregate": "SUM(yearmonth.Consumption)",
+                  "date_format": "YYYYMM"
+                },
+                "ast_guard_id": "dcs_annual_customer_threshold_v2",
+                "bm25_score": -7.285875,
+                "matched_evidence": [
+                  "question_cue:\\bconsumption\\b",
+                  "years:2012",
+                  "db_verified:yearmonth_yyyymm"
+                ]
+              }
+            ],
+            "binding_overrides": [],
+            "recalled_candidates": [
+              {
+                "entry_id": "exp-dcs-annual-consumption-grain",
+                "version": "v0.2.0",
+                "status": "shadow_only",
+                "scope": {
+                  "level": "db",
+                  "db_id": "debit_card_specializing",
+                  "db_version": "bird-dev-2024-sqlite-v1"
+                },
+                "bm25_score": -7.285875,
+                "priority": 10,
+                "ast_guard_id": "dcs_annual_customer_threshold_v2"
+              }
+            ],
+            "decisions": [
+              {
+                "entry_id": "exp-dcs-annual-consumption-grain",
+                "decision": "applicable",
+                "reason_code": "APPLICABLE_EVIDENCE_VERIFIED",
+                "bm25_score": -7.285875,
+                "matched_evidence": [
+                  "question_cue:\\bconsumption\\b",
+                  "years:2012",
+                  "db_verified:yearmonth_yyyymm"
+                ],
+                "verifiable_target": {
+                  "target_kind": "annual_customer_threshold",
+                  "expected_grain": "customer",
+                  "expected_aggregate": "SUM(yearmonth.Consumption)",
+                  "date_format": "YYYYMM"
+                },
+                "ast_guard_id": "dcs_annual_customer_threshold_v2"
+              }
+            ],
+            "n2_pending": [],
+            "n2_notices": [],
+            "reason_codes": [
+              "APPLICABLE_EVIDENCE_VERIFIED"
+            ],
+            "status_code": "OK_WITH_ADVISORY",
+            "fts_match_query": "\"customers\" OR \"customer\" OR \"kam\" OR \"consumption\" OR \"less\" OR \"than\" OR \"30\" OR \"000\" OR \"year\" OR \"2012\" OR \"can\" OR \"presented\" OR \"between\" OR \"201201\" OR \"201212\" OR \"means\" OR \"january\" OR \"december\" OR \"yearmonth\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [
+              {
+                "entry_id": "exp-dcs-annual-consumption-grain",
+                "version": "v0.2.0",
+                "guidance": "Filter yearmonth.Date to the requested year window (YYYYMM range or 4-digit year prefix), group strictly by CustomerID (not Date), and apply the requested annual consumption threshold direction and value on the aggregated SUM(Consumption) via HAVING or an outer WHERE over a grouped CTE or derived table.",
+                "exceptions": [
+                  "Question explicitly asks for a single-month or per-month consumption threshold",
+                  "Question explicitly requires zero-filling missing months or complete 12-month coverage"
+                ]
+              }
+            ],
+            "status": "done",
+            "elapsed_ms": 78
+          },
+          "sql": "SELECT COUNT(*) AS count FROM (SELECT c.CustomerID FROM customers c JOIN yearmonth ym ON c.CustomerID = ym.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' GROUP BY c.CustomerID HAVING SUM(ym.Consumption) < 30000) AS annual_consumption",
+          "outputs": [
+            "count"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [
+            {
+              "code": "N1_OUTPUT_BINDING_CHANGED",
+              "severity": "review",
+              "detail": [
+                "customers.customerid"
+              ]
+            }
+          ],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.11,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                1123
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.141,
+            "gold_distinct_tuple_count": 1
+          },
+          "ast_evidence": {
+            "per_rule": [
+              {
+                "entry_id": "exp-dcs-annual-consumption-grain",
+                "guard_id": "dcs_annual_customer_threshold_v2",
+                "verdict": "pass",
+                "structural_conformant": true,
+                "target_spec_match": true,
+                "ast_conformant": true,
+                "control_ast_conformant": true,
+                "target_decision_changed": false,
+                "findings": [],
+                "details": {
+                  "guard_id": "dcs_annual_customer_threshold_v2",
+                  "verdict": "pass",
+                  "structural_conformant": true,
+                  "target_spec_match": true,
+                  "ast_conformant": true,
+                  "pattern_matched": "having_sum",
+                  "year_window_status": "full_year",
+                  "has_year_window": true,
+                  "has_customer_grain": true,
+                  "has_finer_grain_group_by": false,
+                  "has_cumulative_window": false,
+                  "has_misplaced_monthly_where": false,
+                  "threshold_on_aggregated_sum": true,
+                  "reaches_final_result": true,
+                  "actual_target": {
+                    "years": [
+                      "2012"
+                    ],
+                    "direction": "lt",
+                    "threshold": 30000.0
+                  },
+                  "target_spec": {
+                    "expected_years": [
+                      "2012"
+                    ],
+                    "expected_direction": "lt",
+                    "expected_threshold": 30000.0
+                  },
+                  "findings": []
+                },
+                "control_details": {
+                  "guard_id": "dcs_annual_customer_threshold_v2",
+                  "verdict": "pass",
+                  "structural_conformant": true,
+                  "target_spec_match": true,
+                  "ast_conformant": true,
+                  "pattern_matched": "having_sum",
+                  "year_window_status": "full_year",
+                  "has_year_window": true,
+                  "has_customer_grain": true,
+                  "has_finer_grain_group_by": false,
+                  "has_cumulative_window": false,
+                  "has_misplaced_monthly_where": false,
+                  "threshold_on_aggregated_sum": true,
+                  "reaches_final_result": true,
+                  "actual_target": {
+                    "years": [
+                      "2012"
+                    ],
+                    "direction": "lt",
+                    "threshold": 30000.0
+                  },
+                  "target_spec": {
+                    "expected_years": [
+                      "2012"
+                    ],
+                    "expected_direction": "lt",
+                    "expected_threshold": 30000.0
+                  },
+                  "findings": []
+                }
+              }
+            ],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "COUNT(*)"
+              ],
+              "control_projected": [
+                "COUNT(*)"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [
+        {
+          "case_id": "D24-1475",
+          "annual_threshold_verdict": "pass",
+          "structural_conformant": true,
+          "target_spec_match": true,
+          "pattern_matched": "having_sum",
+          "target_decision_changed": false
+        }
+      ],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT COUNT(*) FROM (SELECT c.CustomerID FROM customers c JOIN yearmonth ym ON c.CustomerID = ym.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' GROUP BY c.CustomerID HAVING SUM(ym.Consumption) < 30000)",
+        "ex": 1,
+        "execution_error": null,
+        "seconds": 0.125,
+        "distinct_tuple_count": 1
+      }
+    },
+    "D24-0868": {
+      "case_id": "D24-0868",
+      "db_id": "formula_1",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "simple",
+      "question": "Where is Malaysian Grand Prix held? Give the location coordinates.",
+      "evidence_text": "location coordinates refers to (lat, lng); Malaysian Grand Prix refers to races.name = 'Malaysian Grand Prix'",
+      "gold_reference": {
+        "sql": "SELECT DISTINCT T1.lat, T1.lng FROM circuits AS T1 INNER JOIN races AS T2 ON T2.circuitID = T1.circuitId WHERE T2.name = 'Malaysian Grand Prix'",
+        "sample_rows": [
+          [
+            2.76083,
+            101.738
+          ]
+        ],
+        "distinct_tuple_count": 1,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "active_rules": [],
+            "unresolved": [],
+            "activated_recovery_rules": [
+              {
+                "id": "F1_NAMED_EVENT",
+                "kind": "literal",
+                "table": "races",
+                "column": "name",
+                "values": [
+                  "Malaysian Grand Prix"
+                ],
+                "guidance": "Resolve an explicitly named Grand Prix against races.name. Use circuits.name only for a venue label requested as such. A single race name may occur in multiple years or circuits."
+              }
+            ],
+            "status": "done",
+            "elapsed_ms": 0,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [],
+            "normalized_advisory_guidance": [
+              {
+                "entry_id": "F1_NAMED_EVENT",
+                "version": "legacy",
+                "guidance": "Resolve an explicitly named Grand Prix against races.name. Use circuits.name only for a venue label requested as such. A single race name may occur in multiple years or circuits.",
+                "exceptions": []
+              }
+            ],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT DISTINCT circuits.location, circuits.lat, circuits.lng FROM races JOIN circuits ON races.circuitId = circuits.circuitId WHERE races.name = 'Malaysian Grand Prix'",
+          "outputs": [
+            "location",
+            "lat",
+            "lng"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.0,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                "Kuala Lumpur",
+                2.76083,
+                101.738
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.0,
+            "gold_distinct_tuple_count": 1
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "formula_1",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": false,
+            "authoritative_facts": [],
+            "advisory_guidance": [
+              {
+                "entry_id": "exp-f1-named-event-race-scope",
+                "version": "v0.2.0",
+                "release_id": "n3-qm-shadow-2026-r3",
+                "channel": "advisory_guidance",
+                "scope": {
+                  "level": "db",
+                  "db_id": "formula_1",
+                  "db_version": "bird-dev-2024-sqlite-v1"
+                },
+                "failure_mode": "A named Grand Prix event is bound to circuits.name instead of races.name.",
+                "guidance_text": "Filter explicitly named Grand Prix events on races.name (joining circuits on circuitId when circuit attributes are needed). This rule governs event-name binding only and does not specify output column selection.",
+                "exceptions": [
+                  "Question explicitly asks to filter by circuit or venue name rather than Grand Prix event name"
+                ],
+                "verifiable_target": {
+                  "target_kind": "f1_named_event_scope",
+                  "event_column": "races.name",
+                  "venue_column": "circuits.name"
+                },
+                "ast_guard_id": "f1_named_event_scope_v1",
+                "bm25_score": -6.479297,
+                "matched_evidence": [
+                  "question_cue:\\b(?:grand prix|gp)\\b"
+                ]
+              }
+            ],
+            "binding_overrides": [],
+            "recalled_candidates": [
+              {
+                "entry_id": "exp-f1-named-event-race-scope",
+                "version": "v0.2.0",
+                "status": "shadow_only",
+                "scope": {
+                  "level": "db",
+                  "db_id": "formula_1",
+                  "db_version": "bird-dev-2024-sqlite-v1"
+                },
+                "bm25_score": -6.479297,
+                "priority": 25,
+                "ast_guard_id": "f1_named_event_scope_v1"
+              }
+            ],
+            "decisions": [
+              {
+                "entry_id": "exp-f1-named-event-race-scope",
+                "decision": "applicable",
+                "reason_code": "APPLICABLE_EVIDENCE_VERIFIED",
+                "bm25_score": -6.479297,
+                "matched_evidence": [
+                  "question_cue:\\b(?:grand prix|gp)\\b"
+                ],
+                "verifiable_target": {
+                  "target_kind": "f1_named_event_scope",
+                  "event_column": "races.name",
+                  "venue_column": "circuits.name"
+                },
+                "ast_guard_id": "f1_named_event_scope_v1"
+              }
+            ],
+            "n2_pending": [],
+            "n2_notices": [],
+            "reason_codes": [
+              "APPLICABLE_EVIDENCE_VERIFIED"
+            ],
+            "status_code": "OK_WITH_ADVISORY",
+            "fts_match_query": "\"where\" OR \"malaysian\" OR \"grand\" OR \"prix\" OR \"held\" OR \"location\" OR \"coordinates\" OR \"refers\" OR \"lat\" OR \"latitude\" OR \"lng\" OR \"longitude\" OR \"races\" OR \"name\" OR \"circuits\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [
+              {
+                "entry_id": "exp-f1-named-event-race-scope",
+                "version": "v0.2.0",
+                "guidance": "Filter explicitly named Grand Prix events on races.name (joining circuits on circuitId when circuit attributes are needed). This rule governs event-name binding only and does not specify output column selection.",
+                "exceptions": [
+                  "Question explicitly asks to filter by circuit or venue name rather than Grand Prix event name"
+                ]
+              }
+            ],
+            "status": "done",
+            "elapsed_ms": 0
+          },
+          "sql": "SELECT DISTINCT c.location, c.lat, c.lng FROM races r JOIN circuits c ON r.circuitId = c.circuitId WHERE r.name = 'Malaysian Grand Prix'",
+          "outputs": [
+            "location",
+            "lat",
+            "lng"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.0,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                "Kuala Lumpur",
+                2.76083,
+                101.738
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.0,
+            "gold_distinct_tuple_count": 1
+          },
+          "ast_evidence": {
+            "per_rule": [
+              {
+                "entry_id": "exp-f1-named-event-race-scope",
+                "guard_id": "f1_named_event_scope_v1",
+                "verdict": "pass",
+                "structural_conformant": true,
+                "target_spec_match": null,
+                "ast_conformant": true,
+                "control_ast_conformant": true,
+                "target_decision_changed": false,
+                "findings": [],
+                "details": {
+                  "guard_id": "f1_named_event_scope_v1",
+                  "verdict": "pass",
+                  "structural_conformant": true,
+                  "ast_conformant": true,
+                  "filters_races_name": true,
+                  "filters_circuits_name": false,
+                  "projected_columns": [
+                    "circuits.location",
+                    "circuits.lat",
+                    "circuits.lng"
+                  ],
+                  "findings": []
+                },
+                "control_details": {
+                  "guard_id": "f1_named_event_scope_v1",
+                  "verdict": "pass",
+                  "structural_conformant": true,
+                  "ast_conformant": true,
+                  "filters_races_name": true,
+                  "filters_circuits_name": false,
+                  "projected_columns": [
+                    "circuits.location",
+                    "circuits.lat",
+                    "circuits.lng"
+                  ],
+                  "findings": []
+                }
+              }
+            ],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "circuits.location",
+                "circuits.lat",
+                "circuits.lng"
+              ],
+              "control_projected": [
+                "circuits.location",
+                "circuits.lat",
+                "circuits.lng"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [
+        {
+          "case_id": "D24-0868",
+          "event_rule_conformant": true,
+          "event_rule_decision_changed": false,
+          "output_column_diff": {
+            "bm25_projected": [
+              "circuits.location",
+              "circuits.lat",
+              "circuits.lng"
+            ],
+            "control_projected": [
+              "circuits.location",
+              "circuits.lat",
+              "circuits.lng"
+            ],
+            "added_in_bm25": [],
+            "removed_in_bm25": [],
+            "changed": false
+          },
+          "explanation": "赛事名规则 (races.name) 仅约束事件绑定，不涵盖输出列选择；顶层 SELECT 输出列变化已在 output_projection_diff 单独列明，不计入赛事规则收益。"
+        }
+      ],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT DISTINCT circuits.lat, circuits.lng FROM races JOIN circuits ON races.circuitId = circuits.circuitId WHERE races.name = 'Malaysian Grand Prix'",
+        "ex": 1,
+        "execution_error": null,
+        "seconds": 0.0,
+        "distinct_tuple_count": 1
+      }
+    },
+    "D24-1068": {
+      "case_id": "D24-1068",
+      "db_id": "european_football_2",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "moderate",
+      "question": "From 2010 to 2015, what was the average overall rating of players who are higher than 170?",
+      "evidence_text": "from 2010 to 2015 refers to strftime('%Y', date) >= '2010' AND <= '2015'; average overall rating = SUM(t2.overall_rating)/ COUNT(t2.id); higher than 170 refers to Player.height > 170;",
+      "gold_reference": {
+        "sql": "SELECT CAST(SUM(t2.overall_rating) AS REAL) / COUNT(t2.id) FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.height > 170 AND STRFTIME('%Y',t2.`date`) >= '2010' AND STRFTIME('%Y',t2.`date`) <= '2015'",
+        "sample_rows": [
+          [
+            68.89975315514602
+          ]
+        ],
+        "distinct_tuple_count": 1,
+        "error": null,
+        "review_status": "pending"
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "active_rules": [
+              {
+                "rule_id": "G13_AVG_NONNULL_DENOMINATOR",
+                "scope": "ordinary averages only",
+                "guidance": "Apply AVG per measure. Preserve the population for other metrics."
+              }
+            ],
+            "unresolved": [],
+            "activated_recovery_rules": [],
+            "status": "done",
+            "elapsed_ms": 0,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [],
+            "normalized_advisory_guidance": [
+              {
+                "entry_id": "G13_AVG_NONNULL_DENOMINATOR",
+                "version": "legacy",
+                "guidance": "Apply AVG per measure. Preserve the population for other metrics.",
+                "exceptions": []
+              }
+            ],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT AVG(pa.overall_rating) AS average_overall_rating FROM Player_Attributes pa JOIN Player p ON pa.player_api_id = p.player_api_id WHERE strftime('%Y', pa.date) BETWEEN '2010' AND '2015' AND p.height > 170",
+          "outputs": [
+            "average_overall_rating"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.188,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                68.94520387296329
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.25,
+            "gold_distinct_tuple_count": 1
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "done",
+            "N6": "done"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "european_football_2",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": true,
+            "authoritative_facts": [],
+            "advisory_guidance": [],
+            "binding_overrides": [],
+            "recalled_candidates": [],
+            "decisions": [],
+            "n2_pending": [],
+            "n2_notices": [],
+            "reason_codes": [
+              "NO_CANDIDATE_MATCH"
+            ],
+            "status_code": "NO_CANDIDATE_MATCH",
+            "fts_match_query": "\"2010\" OR \"2015\" OR \"average\" OR \"overall\" OR \"rating\" OR \"players\" OR \"higher\" OR \"than\" OR \"170\" OR \"refers\" OR \"strftime\" OR \"date\" OR \"sum\" OR \"t2\" OR \"overall_rating\" OR \"count\" OR \"id\" OR \"player\" OR \"height\" OR \"player_attributes\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [],
+            "status": "done",
+            "elapsed_ms": 0
+          },
+          "sql": "SELECT AVG(pa.overall_rating) AS average_overall_rating FROM Player_Attributes AS pa JOIN Player AS p ON p.player_api_id = pa.player_api_id WHERE p.height > 170 AND strftime('%Y', pa.date) BETWEEN '2010' AND '2015'",
+          "outputs": [
+            "average_overall_rating"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "done",
+            "n5_error": null,
+            "error": null,
+            "seconds": 0.203,
+            "distinct_tuple_count": 1,
+            "sample_rows": [
+              [
+                68.94520387296329
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.25,
+            "gold_distinct_tuple_count": 1
+          },
+          "ast_evidence": {
+            "per_rule": [],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "player_attributes.overall_rating"
+              ],
+              "control_projected": [
+                "player_attributes.overall_rating"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT SUM(pa.overall_rating) * 1.0 / COUNT(pa.id) AS average_overall_rating FROM Player_Attributes AS pa JOIN Player AS p ON pa.player_api_id = p.player_api_id WHERE p.height > 170 AND strftime('%Y', pa.date) >= '2010' AND strftime('%Y', pa.date) <= '2015'",
+        "ex": 1,
+        "execution_error": null,
+        "seconds": 0.25,
+        "distinct_tuple_count": 1
+      }
+    },
+    "D24-0204": {
+      "case_id": "D24-0204",
+      "db_id": "toxicology",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "simple",
+      "question": "Of the first 100 molecules in number order, how many are carcinogenic?",
+      "evidence_text": "first 100 molecules in number order refers to molecule_id between 'TR000' and 'TR099'; label = '+' means molecules are carcinogenic",
+      "gold_reference": {
+        "sql": "SELECT COUNT(T.molecule_id) FROM molecule AS T WHERE molecule_id BETWEEN 'TR000' AND 'TR099' AND T.label = '+'",
+        "sample_rows": [
+          [
+            29
+          ]
+        ],
+        "distinct_tuple_count": 1,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "failed",
+        "n1_error": "N1_CONTRACT_INVALID",
+        "n1_issues": {
+          "duplicate_json_key": 1
+        },
+        "n2_status": "skipped",
+        "n2_pending": [],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "failed",
+            "N2": "skipped",
+            "N3": "skipped",
+            "N4": "skipped",
+            "N5": "skipped",
+            "N6": "skipped"
+          },
+          "n3": {
+            "status": "skipped",
+            "reason": "UPSTREAM_N1_FAILED"
+          },
+          "sql": null,
+          "outputs": [],
+          "n4_status": "skipped",
+          "n4_error": null,
+          "n4_attempts": 0,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "skipped",
+            "n5_error": null,
+            "error": "N1_CONTRACT_INVALID",
+            "seconds": 0.0,
+            "distinct_tuple_count": null,
+            "sample_rows": null
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.0,
+            "gold_distinct_tuple_count": 1
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "failed",
+            "N2": "skipped",
+            "N3": "skipped",
+            "N4": "skipped",
+            "N5": "skipped",
+            "N6": "skipped"
+          },
+          "n3": {
+            "status": "skipped",
+            "reason": "UPSTREAM_N1_FAILED"
+          },
+          "sql": null,
+          "outputs": [],
+          "n4_status": "skipped",
+          "n4_error": null,
+          "n4_attempts": 0,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "skipped",
+            "n5_error": null,
+            "error": "N1_CONTRACT_INVALID",
+            "seconds": 0.0,
+            "distinct_tuple_count": null,
+            "sample_rows": null
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.0,
+            "gold_distinct_tuple_count": 1
+          },
+          "ast_evidence": {
+            "per_rule": [],
+            "output_projection_diff": {
+              "bm25_projected": [],
+              "control_projected": [],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT COUNT(*) FROM molecule WHERE molecule_id BETWEEN 'TR000' AND 'TR099' AND label = '+'",
+        "ex": 1,
+        "execution_error": null,
+        "seconds": 0.0,
+        "distinct_tuple_count": 1
+      }
+    },
+    "D24-0708": {
+      "case_id": "D24-0708",
+      "db_id": "codebase_community",
+      "db_version": "bird-dev-2024-sqlite-v1",
+      "difficulty": "moderate",
+      "question": "List the creation date and age of the user that commented with webiste.",
+      "evidence_text": "commented with webiste refers to the value contains 'http://'",
+      "gold_reference": {
+        "sql": "SELECT T2.CreationDate, T2.Age FROM comments AS T1 INNER JOIN users AS T2 ON T1.UserId = T2.Id WHERE T1.text LIKE '%http://%'",
+        "sample_rows": [
+          [
+            "2010-07-19 15:34:50.0",
+            35
+          ],
+          [
+            "2010-07-19 19:03:57.0",
+            35
+          ],
+          [
+            "2010-07-19 19:04:52.0",
+            36
+          ],
+          [
+            "2010-07-19 19:06:49.0",
+            28
+          ],
+          [
+            "2010-07-19 19:09:00.0",
+            null
+          ]
+        ],
+        "distinct_tuple_count": 2628,
+        "error": null,
+        "review_status": null
+      },
+      "upstream": {
+        "n1_status": "done",
+        "n1_error": null,
+        "n1_issues": null,
+        "n2_status": "done",
+        "n2_pending": [],
+        "n2_notices": []
+      },
+      "arms": {
+        "legacy_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "failed",
+            "N6": "skipped"
+          },
+          "n3": {
+            "active_rules": [],
+            "unresolved": [],
+            "activated_recovery_rules": [],
+            "status": "done",
+            "elapsed_ms": 0,
+            "arm": "legacy_n3",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "copied_verbatim_from_baseline": true,
+            "authoritative_facts": [],
+            "normalized_advisory_guidance": [],
+            "legacy_scoped_ast_gate_active": false
+          },
+          "sql": "SELECT users.CreationDate, users.Age FROM comments JOIN users ON comments.UserId = users.Id WHERE comments.Text LIKE '%http://%'",
+          "outputs": [
+            "CreationDate",
+            "Age"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "failed",
+            "n5_error": "ROW_LIMIT_EXCEEDED",
+            "error": null,
+            "seconds": 0.156,
+            "distinct_tuple_count": 2628,
+            "sample_rows": [
+              [
+                "2010-07-19 15:34:50.0",
+                35
+              ],
+              [
+                "2010-07-19 19:03:57.0",
+                35
+              ],
+              [
+                "2010-07-19 19:04:52.0",
+                36
+              ],
+              [
+                "2010-07-19 19:06:49.0",
+                28
+              ],
+              [
+                "2010-07-19 19:09:00.0",
+                null
+              ]
+            ]
+          },
+          "scoring": {
+            "ex": 1,
+            "gold_error": null,
+            "gold_seconds": 0.157,
+            "gold_distinct_tuple_count": 2628
+          }
+        },
+        "bm25_n3": {
+          "stages": {
+            "N1": "done",
+            "N2": "done",
+            "N3": "done",
+            "N4": "done",
+            "N5": "failed",
+            "N6": "skipped"
+          },
+          "n3": {
+            "contract_version": "n3.v2",
+            "db_id": "codebase_community",
+            "db_version": "bird-dev-2024-sqlite-v1",
+            "release_id": "n3-qm-shadow-2026-r3",
+            "allow_shadow": true,
+            "tokenizer_version": "unicode61-v1",
+            "normalizer_dict_version": "norm-v1",
+            "explicit_formula_detected": false,
+            "authoritative_facts": [],
+            "advisory_guidance": [],
+            "binding_overrides": [],
+            "recalled_candidates": [],
+            "decisions": [],
+            "n2_pending": [],
+            "n2_notices": [],
+            "reason_codes": [
+              "NO_CANDIDATE_MATCH"
+            ],
+            "status_code": "NO_CANDIDATE_MATCH",
+            "fts_match_query": "\"creation\" OR \"date\" OR \"age\" OR \"user\" OR \"commented\" OR \"webiste\" OR \"refers\" OR \"value\" OR \"contains\" OR \"http\" OR \"comments\" OR \"users\"",
+            "release_channel": "shadow_only",
+            "release_status": "shadow_ready",
+            "authoring_version": "n3-qm-rules-2026-r2",
+            "normalized_advisory_guidance": [],
+            "status": "done",
+            "elapsed_ms": 0
+          },
+          "sql": "SELECT u.CreationDate, u.Age FROM users AS u WHERE EXISTS (SELECT 1 FROM comments AS c WHERE c.UserId = u.Id AND c.Text LIKE '%http://%')",
+          "outputs": [
+            "CreationDate",
+            "Age"
+          ],
+          "n4_status": "done",
+          "n4_error": null,
+          "n4_attempts": 1,
+          "n4_findings": [],
+          "legacy_scoped_ast_gate_applied": false,
+          "execution": {
+            "n5_status": "failed",
+            "n5_error": "SQLITE_INTERRUPT",
+            "error": "SQLITE_INTERRUPT",
+            "seconds": 30.0,
+            "distinct_tuple_count": null,
+            "sample_rows": null
+          },
+          "scoring": {
+            "ex": 0,
+            "gold_error": null,
+            "gold_seconds": 0.157,
+            "gold_distinct_tuple_count": 2628
+          },
+          "ast_evidence": {
+            "per_rule": [],
+            "output_projection_diff": {
+              "bm25_projected": [
+                "users.creationdate",
+                "users.age"
+              ],
+              "control_projected": [
+                "users.creationdate",
+                "users.age"
+              ],
+              "added_in_bm25": [],
+              "removed_in_bm25": [],
+              "changed": false
+            }
+          }
+        }
+      },
+      "attribution_notes": [],
+      "historical_direct_reference": {
+        "source": "historical_direct_1534_reference_only",
+        "sql": "SELECT DISTINCT users.CreationDate, users.Age FROM users JOIN comments ON users.Id = comments.UserId WHERE comments.Text LIKE '%http://%'",
+        "ex": 1,
+        "execution_error": null,
+        "seconds": 0.141,
+        "distinct_tuple_count": 2628
+      }
+    }
+  },
+  "post_run_review_events": [
+    {
+      "case_id": "D24-0440",
+      "event_type": "PENDING_CROSS_COLUMN_UNVERIFIED",
+      "route_target": "N2_CROSS_COLUMN_PROBE_AUTHORING",
+      "detail": {
+        "entry_id": "exp-cg-localized-card-title-rebind",
+        "matched_evidence": [
+          "question_cue:\\b(?:foreign|language|translat\\w*)\\b",
+          "cross_column_target_unverified:foreign_data.name"
+        ]
+      }
+    },
+    {
+      "case_id": "D24-0204",
+      "event_type": "N1_CONTRACT_FAILURE",
+      "route_target": "N1_CONTRACT_PARSER",
+      "detail": {
+        "n1_error": "N1_CONTRACT_INVALID"
+      }
+    },
+    {
+      "case_id": "D24-0708",
+      "event_type": "EXECUTION_TIMEOUT_OR_PLAN",
+      "route_target": "N5_PERFORMANCE_REWRITE",
+      "detail": {
+        "execution_error": "SQLITE_INTERRUPT"
+      }
+    },
+    {
+      "case_id": "D24-0708",
+      "event_type": "PAIR_REGRESSION_OBSERVED",
+      "route_target": "PAIRED_SQL_FAILURE_REVIEW",
+      "detail": {
+        "legacy_ex": 1,
+        "bm25_ex": 0,
+        "applicable_rule_ids": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "id": "rsi.n0-intent-experiment.dev-replay.v1",
+  "title": "RSI N0 意图提取单候选对照回放 (N0→N6)",
+  "type": "flow",
+  "platform": "frontend",
+  "async": true,
+  "engine": "@horsecoder/flow",
+  "description": "Paired single-candidate N0 experiment graph shared by the Node @horsecoder/flow driver and /query-memory-lab/n0 UI. Both no_n0 and with_n0 re-run N1 and N2 fresh under the same DeepSeek Flash thinking, BIRD SQLite snapshots, BM25 shadow release, N4 strategy, and N5 limits.",
+  "params": [
+    { "name": "book", "type": "string" },
+    { "name": "arm", "type": "string" }
+  ],
+  "results": [
+    { "name": "last", "type": "any" }
+  ],
+  "arms": [
+    {
+      "id": "no_n0",
+      "label": "无 N0 对照臂",
+      "description": "不调用 N0，现场重新执行 N1/N2，沿用同一 BM25 只读发布版本、N4 策略与 N5 限制。"
+    },
+    {
+      "id": "with_n0",
+      "label": "接入 N0 实验臂",
+      "description": "新增 N0 意图提取、独立原文证据核验、N1 追溯传递与 N4 独立约束校验，保持其余条件一致。"
+    }
+  ],
+  "stages": [
+    {
+      "id": "N0",
+      "title": "N0 · 意图提取",
+      "subtitle": "仅实验臂执行；保留原文、多解释与独立证据约束",
+      "icon": "◈",
+      "shared": false
+    },
+    {
+      "id": "N1",
+      "title": "N1 · 模式绑定",
+      "subtitle": "两组均现场重跑（同主体提示词与 thinking）",
+      "icon": "◎",
+      "shared": false
+    },
+    {
+      "id": "N2",
+      "title": "N2 · 查库证据",
+      "subtitle": "两组均按各自新 N1 现场只读重查（按题与臂隔离）",
+      "icon": "⊞",
+      "shared": false
+    },
+    {
+      "id": "N3",
+      "title": "N3 · BM25 记忆",
+      "subtitle": "同一不可变 FTS5 影子版本（只读对照）",
+      "icon": "◇",
+      "shared": false
+    },
+    {
+      "id": "N4",
+      "title": "N4 · 生成与校验",
+      "subtitle": "同模型 / 同重试上限；实验臂叠加独立 N0 校验",
+      "icon": "⌘",
+      "shared": false
+    },
+    {
+      "id": "N5",
+      "title": "N5 · 只读执行",
+      "subtitle": "同一 SQLite 快照与只读限制",
+      "icon": "▷",
+      "shared": false
+    },
+    {
+      "id": "N6",
+      "title": "N6 · 交付记录",
+      "subtitle": "留痕首条与最终 SQL（Gold 仅在离线评分侧）",
+      "icon": "✓",
+      "shared": false
+    }
+  ],
+  "routes": [
+    { "source": "start", "target": "N0" },
+    { "source": "N0", "target": "N1" },
+    { "source": "N1", "target": "N2" },
+    { "source": "N2", "target": "N3" },
+    { "source": "N3", "target": "N4" },
+    { "source": "N4", "target": "N5" },
+    { "source": "N5", "target": "N6" },
+    { "source": "N6", "target": "end" }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": "bird-sqlite-n4-recovery-1.0.0",
+  "same_column_case_lookup": {
+    "california_schools": [["frpm", "Charter Funding Type"], ["schools", "StatusType"]],
+    "formula_1": [["races", "name"]],
+    "european_football_2": [["League", "name"]]
+  },
+  "literal_rules": [
+    {
+      "id": "CA_DIRECT_CHARTER_FUNDING",
+      "db": "california_schools",
+      "question_pattern": "\\bdirect(?:ly)?\\s+charter[ -]funded\\b",
+      "table": "frpm",
+      "column": "Charter Funding Type",
+      "values": ["Directly funded"],
+      "guidance": "Direct charter funding is stored in frpm.Charter Funding Type. Use the verified label. When a join is needed, match CDSCode. Keep school phone NULLs and duplicates unless explicitly excluded."
+    },
+    {
+      "id": "CA_SCHOOL_MERGED_STATUS",
+      "db": "california_schools",
+      "question_pattern": "\\bmerged\\b",
+      "exclude_pattern": "\\b(?:not|never|non)[ -]merged\\b",
+      "table": "schools",
+      "column": "StatusType",
+      "values": ["Merged"],
+      "guidance": "Apply Merged to the school population used by all relevant ratio or count branches."
+    },
+    {
+      "id": "THROMBOSIS_NORMAL_RHEUMATOID_FACTOR",
+      "db": "thrombosis_prediction",
+      "question_pattern": "\\bnormal\\s+rh(?:eu|ue)matoid\\s+factor\\b",
+      "evidence_pattern": "\\bRA\\b",
+      "table": "Laboratory",
+      "column": "RA",
+      "values": ["-", "+-"],
+      "guidance": "The database dictionary maps rheumatoid factor to Laboratory.RA. RF describes RAHA. Apply the supplied normal RA codes."
+    }
+  ],
+  "scope_rules": {
+    "F1_NAMED_EVENT": "Resolve an explicitly named Grand Prix against races.name. Use circuits.name only for a venue label requested as such. A single race name may occur in multiple years or circuits.",
+    "F1_AGGREGATE_IN_EVENT": "If a driver is chosen within a named event and the question asks that driver's count there, constrain the counting scope to the same event. A driver-only subquery does not constrain the outer races.",
+    "PLAYER_BALANCE_IN_POTENTIAL": "For maximum balance among records with a specified potential, apply the potential restriction to the MAX, ranking, or prior population input as well.",
+    "DEBIT_YEARLY_CUSTOMER_GRAIN": "yearmonth rows are customer-month records. A named year uses YYYYMM or its year prefix. Aggregate Consumption for all covered months per customer before thresholding or ranking customers. For a specified single customer and year-to-year consumption rate, separately sum each year before the ratio.",
+    "TOXICOLOGY_COUNT_MOLECULES": "In an atom-to-molecule join, counting molecules means counting distinct molecule_id. An EXISTS filter on a unique molecule population or a grouped distinct molecule subquery is equivalent.",
+    "CARD_LOCALIZED_TITLE": "A title used to find a foreign language can live in foreign_data.name. When the base title has zero matches and the same explicit title is verified in foreign_data.name, use the localized title column."
+  }
+}

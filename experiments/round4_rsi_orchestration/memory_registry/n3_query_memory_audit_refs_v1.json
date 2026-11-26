@@ -1,0 +1,94 @@
+{
+  "schema_version": "n3.audit_refs.v1",
+  "audit_bundle_version": "n3-qm-audit-2026-r1",
+  "isolation_policy": "Audit-only provenance store. Compiled into a physically separate audit SQLite database and never readable by runtime N3 retrieval or shadow runtime release tables.",
+  "dev_design_cohort": [
+    "D24-0004",
+    "D24-0333",
+    "D24-0366",
+    "D24-0440",
+    "D24-0048",
+    "D24-1475",
+    "D24-0868",
+    "D24-1068",
+    "D24-0204",
+    "D24-0708"
+  ],
+  "records": [
+    {
+      "entry_id": "exp-dcs-annual-consumption-grain",
+      "source_case_ids": ["D24-1475"],
+      "question_family": "dcs_annual_customer_sum_threshold",
+      "historical_question_ref": "RSI/audit/n3-query-memory/01-典型错题与证据.md#D24-1475",
+      "failed_sql_summary": "Row-level WHERE yearmonth.Consumption < 30000 on monthly table returned 1746 instead of 1123.",
+      "corrected_sql_summary": "Grouped by CustomerID within 201201..201212 and thresholded SUM(Consumption) < 30000.",
+      "failure_reason": "Monthly customer grain conflated with annual customer aggregate threshold; prior AST check could be bypassed by decorative SUM+GROUP BY with row-level WHERE.",
+      "offline_observation": "KAM customers in snapshot have 1-9 observed months; single-case observation only.",
+      "eval_exclusion_note": "D24-1475 and near-duplicate annual customer sum threshold variants must be excluded from any future independent promotion eval set."
+    },
+    {
+      "entry_id": "exp-cs-ratio-shared-population-scope",
+      "source_case_ids": ["D24-0048"],
+      "question_family": "cs_merged_school_ratio_scope",
+      "historical_question_ref": "RSI/audit/n3-query-memory/01-典型错题与证据.md#D24-0048",
+      "failed_sql_summary": "N3-off denominator subquery omitted County = 'Orange', producing 0.0084 instead of 0.5714.",
+      "corrected_sql_summary": "Shared WHERE StatusType = 'Merged' AND County = 'Orange' across numerator and denominator branches.",
+      "failure_reason": "Shared geographic/status qualifier dropped in denominator subquery.",
+      "offline_observation": "Keep cross-region ratio exceptions to prevent over-constraining unrelated ratio questions.",
+      "eval_exclusion_note": "D24-0048 and same-template ratio variants must be excluded from independent promotion eval."
+    },
+    {
+      "entry_id": "exp-f1-named-event-race-scope",
+      "source_case_ids": ["D24-0868"],
+      "question_family": "f1_named_grand_prix_event",
+      "historical_question_ref": "RSI/audit/n3-query-memory/01-典型错题与证据.md#D24-0868",
+      "failed_sql_summary": "Control arm selected extra column circuits.location alongside lat, lng; both arms already filtered races.name identically.",
+      "corrected_sql_summary": "Event rule governs races.name binding only; top-level output projection (lat, lng without extra location) is tracked separately as an output-role difference.",
+      "failure_reason": "Demonstrates strict separation between event-binding rule conformance (races.name) and top-level output projection difference (extra location column).",
+      "offline_observation": "Must record ast_conformant separately from target_decision_changed and output_projection_diff so projection differences are not misattributed to event rule gain.",
+      "eval_exclusion_note": "D24-0868 used for attribution design and dev replay only."
+    },
+    {
+      "entry_id": "exp-cg-localized-card-title-rebind",
+      "source_case_ids": ["D24-0440"],
+      "question_family": "card_games_foreign_title_rebind",
+      "historical_question_ref": "RSI/audit/n3-query-memory/01-典型错题与证据.md#D24-0440",
+      "failed_sql_summary": "Direct generation queried cards.name = 'A Pedra Fellwar' (0 rows) instead of foreign_data.name (6 rows).",
+      "corrected_sql_summary": "SELECT DISTINCT language FROM foreign_data WHERE name = 'A Pedra Fellwar'.",
+      "failure_reason": "Localized card title exists in foreign_data.name while cards.name has zero matches.",
+      "offline_observation": "Without online cross-column verification, runtime marks this candidate as pending rather than auto-rebinding.",
+      "eval_exclusion_note": "D24-0440 used for cross-column pending design and dev replay only."
+    },
+    {
+      "entry_id": "pend-explicit-formula-over-avg",
+      "source_case_ids": ["D24-1068"],
+      "question_family": "explicit_formula_vs_default_avg",
+      "historical_question_ref": "RSI/audit/n3-query-memory/01-典型错题与证据.md#D24-1068",
+      "failed_sql_summary": "Workflow arms used AVG(overall_rating) while evidence_text gave SUM(t2.overall_rating)/COUNT(t2.id).",
+      "corrected_sql_summary": "Follow explicit formula in evidence_text; kept quarantined until independent eval and Gold review complete.",
+      "failure_reason": "Gold pending review (AVG non-null denominator vs explicit COUNT(id) denominator); held in quarantine.",
+      "offline_observation": "Quarantined status prevents injection in both production and shadow releases.",
+      "eval_exclusion_note": "D24-1068 Gold status is pending review; never promote automatically."
+    }
+  ],
+  "routed_out_incidents": [
+    {
+      "incident_id": "inc-d24-0004-deterministic-fact",
+      "source_case_ids": ["D24-0004"],
+      "route_target": "N2_DETERMINISTIC_FACT_CHANNEL",
+      "reason": "Same-column case variant ('Directly Funded' -> 'Directly funded') is a deterministic database fact bound to snapshot_sha256, not BM25 experience gain."
+    },
+    {
+      "incident_id": "inc-d24-0204-n1-duplicate-json-key",
+      "source_case_ids": ["D24-0204"],
+      "route_target": "N1_CONTRACT_PARSER",
+      "reason": "Frozen N1 failed with duplicate JSON key; preserved in fixed 10-case denominator and routed out of N3 memory."
+    },
+    {
+      "incident_id": "inc-d24-0708-correlated-exists-timeout",
+      "source_case_ids": ["D24-0708"],
+      "route_target": "N5_PERFORMANCE_REWRITE",
+      "reason": "Earlier correlated EXISTS timed out at 30s and passed in 0.156s after IN rewrite; runtime performance issue, not semantic memory."
+    }
+  ]
+}

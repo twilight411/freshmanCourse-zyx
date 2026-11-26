@@ -1,0 +1,224 @@
+{
+  "id": "@cn.edu.whu/FLOW_RSI_N1_N6",
+  "name": "FLOW_RSI_N1_N6",
+  "type": "flow",
+  "title": "BIRD N1–N6 pilot",
+  "description": "Java advances the workflow; local Python executes each stage.",
+  "params": [
+    {
+      "title": "Run ID",
+      "name": "runId",
+      "type": "String",
+      "notnull": true
+    }
+  ],
+  "results": [
+    {
+      "title": "Delivery status",
+      "name": "finalStatus",
+      "type": "String",
+      "notnull": true
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "type": "event",
+      "title": "Schema linking",
+      "reference": "FLOW_CODE_RSI_N1",
+      "params": [
+        {
+          "title": "Run ID",
+          "name": "runId",
+          "type": "String",
+          "notnull": true
+        }
+      ],
+      "results": [
+        {
+          "title": "Stage status",
+          "name": "n1Status",
+          "type": "String",
+          "notnull": true
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "type": "event",
+      "title": "Binding evidence",
+      "reference": "FLOW_CODE_RSI_N2",
+      "params": [
+        {
+          "title": "Run ID",
+          "name": "runId",
+          "type": "String",
+          "notnull": true
+        },
+        {
+          "title": "Previous status",
+          "name": "n1Status",
+          "type": "String",
+          "notnull": true
+        }
+      ],
+      "results": [
+        {
+          "title": "Stage status",
+          "name": "n2Status",
+          "type": "String",
+          "notnull": true
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "type": "event",
+      "title": "Memory selection",
+      "reference": "FLOW_CODE_RSI_N3",
+      "params": [
+        {
+          "title": "Run ID",
+          "name": "runId",
+          "type": "String",
+          "notnull": true
+        },
+        {
+          "title": "Previous status",
+          "name": "n2Status",
+          "type": "String",
+          "notnull": true
+        }
+      ],
+      "results": [
+        {
+          "title": "Stage status",
+          "name": "n3Status",
+          "type": "String",
+          "notnull": true
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "type": "event",
+      "title": "SQL and AST checks",
+      "reference": "FLOW_CODE_RSI_N4",
+      "params": [
+        {
+          "title": "Run ID",
+          "name": "runId",
+          "type": "String",
+          "notnull": true
+        },
+        {
+          "title": "Previous status",
+          "name": "n3Status",
+          "type": "String",
+          "notnull": true
+        }
+      ],
+      "results": [
+        {
+          "title": "Stage status",
+          "name": "n4Status",
+          "type": "String",
+          "notnull": true
+        }
+      ]
+    },
+    {
+      "id": "N5",
+      "type": "event",
+      "title": "Read-only execution",
+      "reference": "FLOW_CODE_RSI_N5",
+      "params": [
+        {
+          "title": "Run ID",
+          "name": "runId",
+          "type": "String",
+          "notnull": true
+        },
+        {
+          "title": "Previous status",
+          "name": "n4Status",
+          "type": "String",
+          "notnull": true
+        }
+      ],
+      "results": [
+        {
+          "title": "Stage status",
+          "name": "n5Status",
+          "type": "String",
+          "notnull": true
+        }
+      ]
+    },
+    {
+      "id": "N6",
+      "type": "event",
+      "title": "Delivery",
+      "reference": "FLOW_CODE_RSI_N6",
+      "params": [
+        {
+          "title": "Run ID",
+          "name": "runId",
+          "type": "String",
+          "notnull": true
+        },
+        {
+          "title": "Previous status",
+          "name": "n5Status",
+          "type": "String",
+          "notnull": true
+        }
+      ],
+      "results": [
+        {
+          "title": "Stage status",
+          "name": "finalStatus",
+          "type": "String",
+          "notnull": true
+        }
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "source": "start",
+      "target": "N1",
+      "condition": "true"
+    },
+    {
+      "source": "N1",
+      "target": "N2",
+      "condition": "true"
+    },
+    {
+      "source": "N2",
+      "target": "N3",
+      "condition": "true"
+    },
+    {
+      "source": "N3",
+      "target": "N4",
+      "condition": "true"
+    },
+    {
+      "source": "N4",
+      "target": "N5",
+      "condition": "true"
+    },
+    {
+      "source": "N5",
+      "target": "N6",
+      "condition": "true"
+    },
+    {
+      "source": "N6",
+      "target": "end",
+      "condition": "true"
+    }
+  ]
+}
