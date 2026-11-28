@@ -41,7 +41,17 @@
 
 ### 源码与启动说明
 
-- **独立仓库**　[Spring Boot 与案例服务](https://github.com/twilight411/rsi-data-spring-boot) · [Next.js 前端](https://github.com/twilight411/rsi-data-platform) · [前端编排画布](https://github.com/twilight411/rsi-data-visual) · [Java 流程编排](https://github.com/twilight411/rsi-flow)
+#### 分仓库提交
+
+- **我的后端项目**　[rsi-data-spring-boot](https://github.com/twilight411/rsi-data-spring-boot)
+- **我的前端项目**　[rsi-data-platform](https://github.com/twilight411/rsi-data-platform)
+- **我的前端编排框架**　[rsi-data-visual](https://github.com/twilight411/rsi-data-visual)
+- **我的后端 RSI 编排框架**　[rsi-flow](https://github.com/twilight411/rsi-flow)
+
+前端编排框架适配了 Memory 流程加载、画布快照和平台通信。后端编排框架加入长输入路由、证据抽取和 Java 引擎测试。每个分仓库的首页都有本地运行或构建验证命令。
+
+#### 运行与复现
+
 - **前端实况**　[运行截图与工作流源码](docs/第4轮前端实况与工作流源码.md)
 - **复现与目录**　[实验源码与复现说明](experiments/round4_rsi_orchestration/README.md) · [阶段主报告](experiments/round4_rsi_orchestration/汇总.md)
 
