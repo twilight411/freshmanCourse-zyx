@@ -64,6 +64,34 @@ python ./scripts/verify_case_workflows.py --base-url http://127.0.0.1:3001
 | case35 | D24-1314 | 专业部门使用完整枚举名 | [JSON](bird/case35/frontend.json) | [JSON](bird/case35/backend.json) | [0 → 1](bird/case35/result.json) | [说明](bird/case35/reason.md) |
 | case36 | D24-1464 | 统一日期格式并保留已出席成员 | [JSON](bird/case36/frontend.json) | [JSON](bird/case36/backend.json) | [0 → 1](bird/case36/result.json) | [说明](bird/case36/reason.md) |
 
+## BIRD 逐题复盘总结
+
+以下 10 点来自对这批错题的人工归纳。
+
+1. 列出某个字段时，默认该字段不包括空。 [D24-0357](bird/case16/reason.md)、[D24-0359](bird/case17/reason.md)、[D24-0500](bird/case22/reason.md)
+
+2. 非空字段返回空了，那就得重新审视所有可能的候选字段了。 [D24-0075](bird/case4/reason.md)、[D24-0653](bird/case23/reason.md)
+
+3. 列出套牌（不知道实际含义是名称）。Please list top two sets of cards with their IDs that have Italian-language cards and are located in the Shadowmoor block in alphabetical order.
+
+   中文题干：请按字母顺序列出包含意大利语卡牌且位于 Shadowmoor 系列块中的前两个套牌及其 ID。多意图不会正确理解。 [D24-0430](bird/case20/reason.md)
+
+4. EVIDENCE 的否定不会写。 [D24-0393](bird/case19/reason.md)
+
+5. LEFT JOIN 和 INNER JOIN 不会用。 [D24-0245](bird/case14/reason.md)、[D24-0255](bird/case15/reason.md)
+
+6. 特定知识（双向链接）。 [D24-0223](bird/case12/reason.md)
+
+7. 输出数字的时候跑去用 printf 了而没再转为数值类型。 [D24-0227](bird/case13/reason.md)、[D24-0255](bird/case15/reason.md)
+
+8. 正确的多指标写法也应该是「横向子查询」。 [D24-0698](bird/case24/reason.md)
+
+9. 意大利甲级联赛和意大利且甲级联赛的区别。 [D24-1142](bird/case29/reason.md)、[D24-1143](bird/case30/reason.md)
+
+10. 某个事件 A 有最多的特点 B 的内容是 NULL，因为没过滤没填特点的。比如考生最多的学校，系统性红斑狼疮的最多症状。 [D24-0022](bird/case2/reason.md)、[D24-1196](bird/case32/reason.md)
+
+补充核查。空值处理取决于题意和输出口径。套牌题的英文要求字母顺序，参考 SQL 用 ID 排序，按名称的实跑见该题说明。同一行的两个指标也可以直接来自同一条记录，评论数与回答数的案例就是这样。
+
 ## BEAVER 的 10 题
 
 | 编号 | 原始题号 | 调整内容 | 前端 | 后端 | 实跑 | 原因 |
@@ -78,3 +106,27 @@ python ./scripts/verify_case_workflows.py --base-url http://127.0.0.1:3001
 | case8 | neutron_550 | 同 MTU 的 peer 组会改变 running sum | [JSON](beaver/case8/frontend.json) | [JSON](beaver/case8/backend.json) | [0 → 1](beaver/case8/result.json) | [说明](beaver/case8/reason.md) |
 | case9 | nova_395 | 状态总计要跨状态把用户再次去重 | [JSON](beaver/case9/frontend.json) | [JSON](beaver/case9/backend.json) | [0 → 1](beaver/case9/result.json) | [说明](beaver/case9/reason.md) |
 | case10 | nova_240 | 空 JSON 数组的文本表示有两个字符 | [JSON](beaver/case10/frontend.json) | [JSON](beaver/case10/backend.json) | [0 → 1](beaver/case10/result.json) | [说明](beaver/case10/reason.md) |
+
+## BEAVER 逐题复盘总结
+
+以下 10 点基于本地逐题审计与三路 SQL 的实库对照。
+
+1. **区分学年目录表与学期快照表的覆盖范围**　在数据仓库中，按学期汇总的快照表（如 subject_summary）与直接按学年记录的课程目录表（如 course_catalog_subject_offered）在部门和课程覆盖上存在显著差异，按学年统计前应先核对不同表族的实体覆盖。 [dw_19](beaver/case4/reason.md)、[dw_5181](beaver/case5/reason.md)
+
+2. **将抽象业务量词映射到具体列并核查 NULL 影响**　面对“材料量”“最多楼层”等抽象措辞，不能凭直觉套用 COUNT(*) 或单一房间表计数，需结合关联目录/维度表的具体字段（如非空 catalog_isbn 或 LEVEL_ID 跨度）确认指标定义与 NULL 过滤语义。 [dw_real_2](beaver/case1/reason.md)、[dw_real_116](beaver/case3/reason.md)
+
+3. **资格条件优先用 EXISTS 或 HAVING 防止连接膨胀**　当题面要求“至少有一条路由”“至少有一条元数据”或“至少有一门课超过 9 学分”时，这类条件本质是实体资格而非展开维度，直接多表 JOIN 容易放大行数并扭曲 COUNT、SUM 或均值/方差统计。 [neutron_480](beaver/case7/reason.md)、[dw_19](beaver/case4/reason.md)、[nova_395](beaver/case9/reason.md)
+
+4. **行数一致不代表聚合粒度正确**　同一查询在“活动×学期”预聚合回连与“6 列输出明细”直接 GROUP BY 下都返回 797 行，但总场次数数值完全不同；必须逐项核对聚合指标所依附的分组粒度。 [dw_real_24](beaver/case2/reason.md)
+
+5. **分组键可仅参与计算而不进入最终投影**　当题面要求按主键对计算指标但只输出名称与标题并去重时，应先在主键粒度完成聚合或窗口计算，再在外层对指定输出列执行 DISTINCT，避免把输出列与计算键混为一谈。 [dw_real_2](beaver/case1/reason.md)
+
+6. **严格核对窗口编号与阈值过滤的先后顺序**　在同时存在均值阈值筛选与 ROW_NUMBER() 编号的查询中，先过滤再编号会改变保留记录的序号；需明确窗口计算发生在全量集合还是过滤后子集。 [neutron_258](beaver/case6/reason.md)
+
+7. **窗口排序存在并列值时须警惕 ROWS 与 RANGE 差异**　MySQL 在带 ORDER BY 的窗口函数中省略框架时默认使用 RANGE，会将排序键相同的 peer 行合并累计；若数据存在重复排序键，显式写 ROWS 会与默认 RANGE 产生不同 running sum。 [neutron_550](beaver/case8/reason.md)
+
+8. **ROLLUP 总计行须用 GROUPING() 区分真实 NULL 并对齐标签**　WITH ROLLUP 生成的汇总行默认在分组列填 NULL，既可能与真实 NULL 混淆，也可能不符合参考 SQL 指定的展示标签（如 'TOTAL'），应使用 GROUPING() 显式识别并转换。 [nova_395](beaver/case9/reason.md)
+
+9. **判空不能忽视字符串化的空集合表示**　实际业务表中“空值”常以空 JSON 数组 '[]' 等非零长度字符串存储，仅用 IS NOT NULL 或 TRIM 过滤会漏掉大量无效记录，编写过滤谓词前应检查列的实际取值分布。 [nova_240](beaver/case10/reason.md)
+
+10. **复盘时区分一般 SQL 错误与参考口径或标注缺陷**　并非所有与参考不一致的结果都源于 SQL 逻辑错误：部分差异来自题面未写死的指标/粒度/标签口径，甚至来自参考 SQL 本身的连接膨胀，复盘与修订时需明确区分“纠错”与“对齐参考”。 [dw_real_2](beaver/case1/reason.md)、[dw_real_24](beaver/case2/reason.md)、[dw_real_116](beaver/case3/reason.md)、[neutron_480](beaver/case7/reason.md)、[nova_395](beaver/case9/reason.md)
