@@ -27,6 +27,7 @@ def run_readonly(
     timeout=8,
     row_limit=400,
     parameters=(),
+    allow_recursive=False,
 ):
     """Return a result or a structured rejection from a fresh connection."""
     try:
@@ -57,7 +58,7 @@ def run_readonly(
 
             def authorizer(action, table, column, db_name, _source):
                 nonlocal denied
-                if action == sqlite3.SQLITE_SELECT:
+                if action == sqlite3.SQLITE_SELECT or (allow_recursive and action == sqlite3.SQLITE_RECURSIVE):
                     return sqlite3.SQLITE_OK
                 if action == sqlite3.SQLITE_FUNCTION and (column or "").casefold() in functions:
                     return sqlite3.SQLITE_OK

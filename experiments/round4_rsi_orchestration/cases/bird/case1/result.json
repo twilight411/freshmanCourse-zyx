@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 1,
   "case_id": "D24-0001",
-  "time": "2026-11-28T17:43:10.312+08:00",
+  "time": "2026-11-28T18:08:43.412+08:00",
   "database": "california_schools",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -51,7 +51,7 @@
         "row_count": 0,
         "distinct_rows": 0,
         "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "elapsed_ms": 16,
+        "elapsed_ms": 187,
         "sample": []
       },
       "adjusted": {
@@ -62,7 +62,7 @@
         "row_count": 3,
         "distinct_rows": 3,
         "row_set_sha256": "d3c0bf96cccce3520ae769b8556b84b8dbcfffaebd6f8d7e7a94e1c023307153",
-        "elapsed_ms": 31,
+        "elapsed_ms": 63,
         "sample": [
           [
             0.043478260869565216
@@ -83,7 +83,7 @@
         "row_count": 3,
         "distinct_rows": 3,
         "row_set_sha256": "d3c0bf96cccce3520ae769b8556b84b8dbcfffaebd6f8d7e7a94e1c023307153",
-        "elapsed_ms": 16,
+        "elapsed_ms": 31,
         "sample": [
           [
             0.043478260869565216

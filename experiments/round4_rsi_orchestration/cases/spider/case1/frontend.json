@@ -1,0 +1,76 @@
+{
+  "dataset": "spider",
+  "number": 1,
+  "case_id": "local163",
+  "database": "education_business",
+  "question": "Which university faculty members' salaries are closest to the average salary for their respective ranks? Please provide the ranks, first names, last names, and salaries.university",
+  "adjustment": {
+    "title": "保留每个职级薪资差值并列最小的教员",
+    "reason": "沿用职级均值和绝对差分组，将 ROW_NUMBER 换为 RANK，让同差值的教员共同进入第一名。",
+    "source": "DeepSeek Flash · 思考 high",
+    "source_run": "deepseek_thinking",
+    "source_primary_error": "Analytical & Structural"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Which university faculty members' salaries are closest to the average salary for their respective ranks? Please provide the ranks, first names, last names, and salaries.university"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "university_faculty"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "沿用职级均值和绝对差分组，将 ROW_NUMBER 换为 RANK，让同差值的教员共同进入第一名。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "WITH rank_avg AS (\n    SELECT FacRank, AVG(FacSalary) AS avg_salary\n    FROM university_faculty\n    GROUP BY FacRank\n),\nclosest AS (\n    SELECT\n        f.FacRank,\n        f.FacFirstName,\n        f.FacLastName,\n        f.FacSalary,\n        RANK() OVER (\n            PARTITION BY f.FacRank\n            ORDER BY ABS(f.FacSalary - r.avg_salary)\n        ) AS rn\n    FROM university_faculty f\n    JOIN rank_avg r\n        ON f.FacRank = r.FacRank\n)\nSELECT\n    FacRank,\n    FacFirstName,\n    FacLastName,\n    FacSalary\nFROM closest\nWHERE rn = 1;"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "对 Spider 本地 SQLite 只读执行原 SQL、修订 SQL 和存档参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较列数和精确结果集合，忽略行序及重复行。"
+    }
+  ]
+}

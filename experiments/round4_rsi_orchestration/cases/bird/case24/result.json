@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 24,
   "case_id": "D24-0698",
-  "time": "2026-11-28T17:43:24.588+08:00",
+  "time": "2026-11-28T18:09:02.493+08:00",
   "database": "codebase_community",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -52,7 +52,7 @@
         "row_count": 2,
         "distinct_rows": 2,
         "row_set_sha256": "794c994a13ccadb6f8e13eba3a5b8939aae9673fafe03ba5ae4845263575bbec",
-        "elapsed_ms": 656,
+        "elapsed_ms": 515,
         "sample": [
           [
             6
@@ -71,7 +71,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "8032d683c44c0094a69ef08c29c63b23b8bcd4238b4a4ad34f5018dfaec5c557",
-        "elapsed_ms": 328,
+        "elapsed_ms": 297,
         "sample": [
           [
             6,
@@ -88,7 +88,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "8032d683c44c0094a69ef08c29c63b23b8bcd4238b4a4ad34f5018dfaec5c557",
-        "elapsed_ms": 313,
+        "elapsed_ms": 297,
         "sample": [
           [
             6,

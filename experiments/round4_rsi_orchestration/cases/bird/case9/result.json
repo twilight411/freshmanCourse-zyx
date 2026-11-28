@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 9,
   "case_id": "D24-0173",
-  "time": "2026-11-28T17:43:13.001+08:00",
+  "time": "2026-11-28T18:08:49.883+08:00",
   "database": "financial",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -54,7 +54,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "61a9f77f02d633cd0c69644ec16192a7362ac782d2bef4054c3bb5dc09b4ad49",
-        "elapsed_ms": 329,
+        "elapsed_ms": 3063,
         "sample": [
           [
             13,
@@ -88,7 +88,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "695689596990fd8d1629ca25ceb238dd939689901685e2cf909d3cd6e721dbc0",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": [
           [
             "POPLATEK MESICNE",

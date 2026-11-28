@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-type Dataset = "bird" | "beaver";
+type Dataset = "spider" | "bird" | "beaver";
 type CaseRow = { dataset: Dataset; number: number; case_id: string; title: string };
 type FrontendCase = {
   dataset: Dataset;
@@ -33,7 +33,7 @@ type CaseView = { frontend: FrontendCase; result: Run | null };
 
 const api = "/rsi-case-api";
 const roles = { baseline: "原 SQL", adjusted: "调整后 SQL", reference: "参考 SQL" } as const;
-const labels = { bird: "BIRD · SQLite", beaver: "BEAVER · MySQL" } as const;
+const labels = { spider: "Spider 2.0-Lite · SQLite", bird: "BIRD · SQLite", beaver: "BEAVER · MySQL" } as const;
 const metric = (value: boolean | null) => value === null ? "待核验" : String(Number(value));
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
@@ -106,7 +106,7 @@ export default function CaseWorkflows() {
       <div className="mx-auto max-w-6xl">
         <header className="mb-6">
           <a href="/" className="text-sm font-medium text-teal-800 underline">RSI 数据平台</a>
-          <h1 className="mt-2 text-3xl font-semibold">BIRD 与 BEAVER 工作流案例</h1>
+          <h1 className="mt-2 text-3xl font-semibold">Spider、BIRD 与 BEAVER 工作流案例</h1>
         </header>
         <div className="grid gap-5 lg:grid-cols-[17rem_1fr]">
           <aside aria-label="案例目录" className="rounded-xl border border-slate-200 bg-white p-4 lg:max-h-[80vh] lg:overflow-auto">
@@ -114,6 +114,7 @@ export default function CaseWorkflows() {
             <select id="dataset" value={dataset} disabled={running}
               onChange={(event) => select(event.target.value as Dataset, 1)}
               className="mt-2 w-full rounded border border-slate-300 p-2">
+              <option value="spider">{labels.spider}</option>
               <option value="bird">{labels.bird}</option>
               <option value="beaver">{labels.beaver}</option>
             </select>

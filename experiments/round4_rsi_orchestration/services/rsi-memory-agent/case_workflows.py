@@ -1,4 +1,4 @@
-"""Run the curated BIRD and BEAVER acceptance cases against local databases."""
+"""Run the curated Spider, BIRD, and BEAVER acceptance cases against local databases."""
 
 import argparse
 from contextlib import closing
@@ -21,8 +21,8 @@ from sqlite_scoring import DEFAULT_FUNCTIONS, run_readonly
 
 
 CASE_ROOT = Path(__file__).resolve().parents[2] / "cases"
-CASE_COUNTS = {"bird": 36, "beaver": 10}
-CASE_PATH = re.compile(r"/(bird|beaver)/case([1-9][0-9]?)")
+CASE_COUNTS = {"spider": 3, "bird": 36, "beaver": 10}
+CASE_PATH = re.compile(r"/(spider|bird|beaver)/case([1-9][0-9]?)")
 CHAIN = ["start", "N1", "N2", "N3", "N4", "N5", "N6", "end"]
 EDGES = [{"source": left, "target": right} for left, right in zip(CHAIN, CHAIN[1:])]
 SQL_ROLES = ("baseline", "adjusted", "reference")
@@ -127,9 +127,15 @@ def mysql_answers(config, case):
 
 
 def sqlite_answers(config, case):
-    db = config.bird_db_root / case["database"] / f'{case["database"]}.sqlite'
+    name = case["database"]
+    if case["dataset"] == "spider":
+        if config.spider_db_root is None:
+            raise ValueError("Supply --spider-db-root to run Spider cases")
+        db = config.spider_db_root / f"{name}.sqlite"
+    else:
+        db = config.bird_db_root / name / f"{name}.sqlite"
     if not db.is_file():
-        raise FileNotFoundError(f'Missing BIRD SQLite database for {case["database"]}')
+        raise FileNotFoundError(f'Missing {case["dataset"]} SQLite database for {name}')
     answers = {}
     for role in SQL_ROLES:
         start = monotonic()
@@ -137,6 +143,7 @@ def sqlite_answers(config, case):
             db, case["sql"][role], tables=case["tables"],
             functions=DEFAULT_FUNCTIONS | {"max", "min", "cast", "lower", "upper"},
             row_limit=ROW_LIMIT, timeout=TIMEOUT,
+            allow_recursive=case["dataset"] == "spider",
         )
         answers[role]["elapsed_ms"] = round((monotonic() - start) * 1000)
     return answers
@@ -202,7 +209,7 @@ def execute(config, folder, edges):
         for role in SQL_ROLES
     }
     dataset = case["dataset"]
-    answers = sqlite_answers(config, case) if dataset == "bird" else mysql_answers(config, case)
+    answers = mysql_answers(config, case) if dataset == "beaver" else sqlite_answers(config, case)
     summaries = {role: summarize(value, dataset) for role, value in answers.items()}
     ex = {role: matches(answers[role], answers["reference"], dataset)
           for role in ("baseline", "adjusted")}
@@ -211,7 +218,11 @@ def execute(config, folder, edges):
         "time": datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="milliseconds"),
         "database": case["database"], "dialect": case["dialect"],
         "execution": "fresh_local_sql_replay",
-        "metric": "BIRD SQLite exact-set EX" if dataset == "bird" else "BEAVER local MySQL exact-set EX (NULL preserved)",
+        "metric": {
+            "spider": "Spider 2.0-Lite local SQLite exact-set replay",
+            "bird": "BIRD SQLite exact-set EX",
+            "beaver": "BEAVER local MySQL exact-set EX (NULL preserved)",
+        }[dataset],
         "files_sha256": {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
                          for p in (frontend_path, backend_path)},
         "stages": {
@@ -277,6 +288,7 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bird-db-root", required=True, type=Path)
+    parser.add_argument("--spider-db-root", type=Path, help="Folder containing Spider SQLite files")
     parser.add_argument("--mysql-password-file", type=Path)
     parser.add_argument("--mysql-port", type=int, default=33306)
     parser.add_argument("--mysql-user", default="root")

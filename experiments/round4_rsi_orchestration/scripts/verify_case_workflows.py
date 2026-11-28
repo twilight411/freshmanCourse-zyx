@@ -1,4 +1,4 @@
-"""Click through all BIRD and BEAVER cases in Next.js and verify the backend receipts."""
+"""Click through all Spider, BIRD, and BEAVER cases in Next.js and verify the backend receipts."""
 
 import argparse
 import asyncio
@@ -9,7 +9,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright, expect
 
 CASE_ROOT = Path(__file__).resolve().parents[1] / "cases"
-CASE_COUNTS = {"bird": 36, "beaver": 10}
+CASE_COUNTS = {"spider": 3, "bird": 36, "beaver": 10}
 
 
 async def check_dataset(browser, base_url, dataset):
@@ -59,7 +59,7 @@ async def check_dataset(browser, base_url, dataset):
 async def main(base_url, channel):
     async with async_playwright() as playwright:
         browser = await playwright.chromium.launch(channel=channel, headless=True)
-        await asyncio.gather(*(check_dataset(browser, base_url, name) for name in ("bird", "beaver")))
+        await asyncio.gather(*(check_dataset(browser, base_url, name) for name in CASE_COUNTS))
         await browser.close()
 
 

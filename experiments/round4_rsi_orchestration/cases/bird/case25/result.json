@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 25,
   "case_id": "D24-0866",
-  "time": "2026-11-28T17:43:24.783+08:00",
+  "time": "2026-11-28T18:09:02.763+08:00",
   "database": "formula_1",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -54,7 +54,7 @@
         "row_count": 9,
         "distinct_rows": 9,
         "row_set_sha256": "c500fe0263f412de2b39025637463bba4ea644d4c944775a69f0aa478bb29ffc",
-        "elapsed_ms": 15,
+        "elapsed_ms": 16,
         "sample": [
           [
             "http://en.wikipedia.org/wiki/David_Coulthard"
@@ -83,7 +83,7 @@
         "row_count": 9,
         "distinct_rows": 9,
         "row_set_sha256": "db051c978ee2a3d8e675814617f62cf0aedcc02e72cf7e560c120be97b65104f",
-        "elapsed_ms": 0,
+        "elapsed_ms": 31,
         "sample": [
           [
             "David",

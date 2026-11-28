@@ -1,0 +1,76 @@
+{
+  "dataset": "spider",
+  "number": 3,
+  "case_id": "local065",
+  "database": "modern_data",
+  "question": "Calculate the total income from Meat Lovers pizzas priced at $12 and Vegetarian pizzas at $10. Include any extra toppings charged at $1 each. Ensure that canceled orders are filtered out. How much money has Pizza Runner earned in total?",
+  "adjustment": {
+    "title": "用库内实际披萨名称计价",
+    "reason": "在 pizza_names 确认 ID 1 对应 Meatlovers，修订 CASE 的文本匹配，保留取消订单过滤及配料计数。",
+    "source": "DeepSeek Flash · 思考 high",
+    "source_run": "deepseek_thinking",
+    "source_primary_error": "Predicate & Filtering"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Calculate the total income from Meat Lovers pizzas priced at $12 and Vegetarian pizzas at $10. Include any extra toppings charged at $1 each. Ensure that canceled orders are filtered out. How much money has Pizza Runner earned in total?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "pizza_clean_customer_orders, pizza_names, pizza_clean_runner_orders"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "在 pizza_names 确认 ID 1 对应 Meatlovers，修订 CASE 的文本匹配，保留取消订单过滤及配料计数。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT SUM(\n    CASE\n        WHEN pn.pizza_name = 'Meatlovers' THEN 12\n        WHEN pn.pizza_name = 'Vegetarian' THEN 10\n        ELSE 0\n    END\n    +\n    CASE\n        WHEN co.extras IS NULL OR TRIM(co.extras) = '' THEN 0\n        ELSE LENGTH(co.extras) - LENGTH(REPLACE(co.extras, ',', '')) + 1\n    END\n) AS total_income\nFROM pizza_clean_customer_orders AS co\nJOIN pizza_names AS pn\n    ON co.pizza_id = pn.pizza_id\nJOIN pizza_clean_runner_orders AS ro\n    ON co.order_id = ro.order_id\nWHERE ro.cancellation IS NULL;"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "对 Spider 本地 SQLite 只读执行原 SQL、修订 SQL 和存档参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较列数和精确结果集合，忽略行序及重复行。"
+    }
+  ]
+}

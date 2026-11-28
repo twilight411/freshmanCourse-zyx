@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 31,
   "case_id": "D24-1178",
-  "time": "2026-11-28T17:43:27.273+08:00",
+  "time": "2026-11-28T18:09:05.887+08:00",
   "database": "thrombosis_prediction",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -66,7 +66,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "cca6a9bcd00752c98e435be3f9b00636037a921aef7c4dafbf006ed807440c96",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": [
           [
             "F"
@@ -81,7 +81,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "cca6a9bcd00752c98e435be3f9b00636037a921aef7c4dafbf006ed807440c96",
-        "elapsed_ms": 15,
+        "elapsed_ms": 0,
         "sample": [
           [
             "F"

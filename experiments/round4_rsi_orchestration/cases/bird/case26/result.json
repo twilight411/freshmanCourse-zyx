@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 26,
   "case_id": "D24-0887",
-  "time": "2026-11-28T17:43:24.969+08:00",
+  "time": "2026-11-28T18:09:02.993+08:00",
   "database": "formula_1",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -78,7 +78,7 @@
         "row_count": 7,
         "distinct_rows": 7,
         "row_set_sha256": "50014da7fcdfbc93f07cd2967a6ca4c7fbc93865354f26d5fc686bd01d5afadd",
-        "elapsed_ms": 16,
+        "elapsed_ms": 0,
         "sample": [
           [
             "Chinese Grand Prix"
@@ -105,7 +105,7 @@
         "row_count": 7,
         "distinct_rows": 7,
         "row_set_sha256": "50014da7fcdfbc93f07cd2967a6ca4c7fbc93865354f26d5fc686bd01d5afadd",
-        "elapsed_ms": 0,
+        "elapsed_ms": 15,
         "sample": [
           [
             "Chinese Grand Prix"

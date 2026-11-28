@@ -1,0 +1,163 @@
+{
+  "dataset": "spider",
+  "number": 1,
+  "case_id": "local163",
+  "time": "2026-11-28T18:11:09.258+08:00",
+  "database": "education_business",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "Spider 2.0-Lite local SQLite exact-set replay",
+  "files_sha256": {
+    "frontend.json": "540e102e58dde99645d244f431f1f53c3d73150e636fd821d69d88b3b0502e6d",
+    "backend.json": "5e81d7c065e0bfd6d0d596309d6cbb86a0df4c9a496832d59f734a519a255e1d"
+  },
+  "stages": {
+    "N1": {
+      "question": "Which university faculty members' salaries are closest to the average salary for their respective ranks? Please provide the ranks, first names, last names, and salaries.university"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "university_faculty"
+        ],
+        "adjusted": [
+          "university_faculty"
+        ],
+        "reference": [
+          "university_faculty"
+        ]
+      }
+    },
+    "N3": {
+      "title": "保留每个职级薪资差值并列最小的教员",
+      "reason": "沿用职级均值和绝对差分组，将 ROW_NUMBER 换为 RANK，让同差值的教员共同进入第一名。",
+      "source": "DeepSeek Flash · 思考 high",
+      "source_run": "deepseek_thinking",
+      "source_primary_error": "Analytical & Structural"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "WITH rank_avg AS (\n    SELECT FacRank, AVG(FacSalary) AS avg_salary\n    FROM university_faculty\n    GROUP BY FacRank\n),\nclosest AS (\n    SELECT\n        f.FacRank,\n        f.FacFirstName,\n        f.FacLastName,\n        f.FacSalary,\n        RANK() OVER (\n            PARTITION BY f.FacRank\n            ORDER BY ABS(f.FacSalary - r.avg_salary)\n        ) AS rn\n    FROM university_faculty f\n    JOIN rank_avg r\n        ON f.FacRank = r.FacRank\n)\nSELECT\n    FacRank,\n    FacFirstName,\n    FacLastName,\n    FacSalary\nFROM closest\nWHERE rn = 1;"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "FacRank",
+          "FacFirstName",
+          "FacLastName",
+          "FacSalary"
+        ],
+        "row_count": 3,
+        "distinct_rows": 3,
+        "row_set_sha256": "170429ea60507066181fabb0ce14e8ceb58f043252578f903edbc5fa06090431",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "ASSC",
+            "LEONARD",
+            "FIBON",
+            70000
+          ],
+          [
+            "ASST",
+            "CRISTOPHER",
+            "COLAN",
+            40000
+          ],
+          [
+            "PROF",
+            "JANE",
+            "SMITH",
+            110000
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "FacRank",
+          "FacFirstName",
+          "FacLastName",
+          "FacSalary"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "91f654a8816fe763e284473936dee6cfe291b4381374d6ec8e44ca6382fe5207",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "ASSC",
+            "LEONARD",
+            "FIBON",
+            70000
+          ],
+          [
+            "ASSC",
+            "JULIA",
+            "MILLS",
+            75000
+          ],
+          [
+            "ASST",
+            "CRISTOPHER",
+            "COLAN",
+            40000
+          ],
+          [
+            "PROF",
+            "JANE",
+            "SMITH",
+            110000
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "FacRank",
+          "FacFirstName",
+          "FacLastName",
+          "Salary"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "91f654a8816fe763e284473936dee6cfe291b4381374d6ec8e44ca6382fe5207",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "ASSC",
+            "JULIA",
+            "MILLS",
+            75000
+          ],
+          [
+            "ASSC",
+            "LEONARD",
+            "FIBON",
+            70000
+          ],
+          [
+            "ASST",
+            "CRISTOPHER",
+            "COLAN",
+            40000
+          ],
+          [
+            "PROF",
+            "JANE",
+            "SMITH",
+            110000
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

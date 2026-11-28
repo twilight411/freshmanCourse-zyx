@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 4,
   "case_id": "D24-0075",
-  "time": "2026-11-28T17:43:11.318+08:00",
+  "time": "2026-11-28T18:08:44.700+08:00",
   "database": "california_schools",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -54,7 +54,7 @@
         "row_count": 8,
         "distinct_rows": 8,
         "row_set_sha256": "692a45d16cc751891def28f56d29ce3ca863446e0631831c7988925066d91ac6",
-        "elapsed_ms": 31,
+        "elapsed_ms": 16,
         "sample": [
           [
             "Lemon Grove Academy for the Sciences and Humanities",
@@ -120,7 +120,7 @@
         "row_count": 8,
         "distinct_rows": 8,
         "row_set_sha256": "cbaffcd4202ecf35b60b6b6dc4e94b0d5db9a3f31a91f63d3140b3a4d17363c8",
-        "elapsed_ms": 0,
+        "elapsed_ms": 15,
         "sample": [
           [
             "Elementary",

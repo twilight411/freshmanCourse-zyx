@@ -2,7 +2,7 @@
   "dataset": "beaver",
   "number": 10,
   "case_id": "nova_240",
-  "time": "2026-11-28T17:43:15.505+08:00",
+  "time": "2026-11-28T18:08:49.024+08:00",
   "database": "nova",
   "dialect": "mysql",
   "execution": "fresh_local_sql_replay",
@@ -53,7 +53,7 @@
         "row_count": 8,
         "distinct_rows": 8,
         "row_set_sha256": "b6e7c366ca8f78da4343368f03a4a15f09a5ea004e92028cc82857dc2802c30c",
-        "elapsed_ms": 109,
+        "elapsed_ms": 94,
         "sample": [
           [
             "[文本省略]",
@@ -104,7 +104,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "995cb0650af85ebe955586900b21faa65040e9d232e7cc61cd80d350d70a803b",
-        "elapsed_ms": 16,
+        "elapsed_ms": 0,
         "sample": [
           [
             "[文本省略]",
@@ -127,7 +127,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "995cb0650af85ebe955586900b21faa65040e9d232e7cc61cd80d350d70a803b",
-        "elapsed_ms": 15,
+        "elapsed_ms": 16,
         "sample": [
           [
             "[文本省略]",

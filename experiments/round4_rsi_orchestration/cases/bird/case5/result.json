@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 5,
   "case_id": "D24-0077",
-  "time": "2026-11-28T17:43:11.693+08:00",
+  "time": "2026-11-28T18:08:45.216+08:00",
   "database": "california_schools",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -54,7 +54,7 @@
         "row_count": 0,
         "distinct_rows": 0,
         "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "elapsed_ms": 63,
+        "elapsed_ms": 47,
         "sample": []
       },
       "adjusted": {
@@ -66,7 +66,7 @@
         "row_count": 2,
         "distinct_rows": 2,
         "row_set_sha256": "242c28d568beb5a768c9e202061c85e5bdc5f71ccea452ec6381510f9e491577",
-        "elapsed_ms": 15,
+        "elapsed_ms": 62,
         "sample": [
           [
             "White Oak Elementary",
@@ -87,7 +87,7 @@
         "row_count": 2,
         "distinct_rows": 2,
         "row_set_sha256": "242c28d568beb5a768c9e202061c85e5bdc5f71ccea452ec6381510f9e491577",
-        "elapsed_ms": 47,
+        "elapsed_ms": 94,
         "sample": [
           [
             "White Oak Elementary",

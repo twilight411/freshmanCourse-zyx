@@ -1,0 +1,23 @@
+{
+  "dataset": "spider",
+  "number": 1,
+  "case_id": "local163",
+  "database": "education_business",
+  "question": "Which university faculty members' salaries are closest to the average salary for their respective ranks? Please provide the ranks, first names, last names, and salaries.university",
+  "adjustment": {
+    "title": "保留每个职级薪资差值并列最小的教员",
+    "reason": "沿用职级均值和绝对差分组，将 ROW_NUMBER 换为 RANK，让同差值的教员共同进入第一名。",
+    "source": "DeepSeek Flash · 思考 high",
+    "source_run": "deepseek_thinking",
+    "source_primary_error": "Analytical & Structural"
+  },
+  "dialect": "sqlite",
+  "tables": [
+    "university_faculty"
+  ],
+  "sql": {
+    "baseline": "WITH rank_avg AS (\n    SELECT FacRank, AVG(FacSalary) AS avg_salary\n    FROM university_faculty\n    GROUP BY FacRank\n),\nclosest AS (\n    SELECT\n        f.FacRank,\n        f.FacFirstName,\n        f.FacLastName,\n        f.FacSalary,\n        ROW_NUMBER() OVER (\n            PARTITION BY f.FacRank\n            ORDER BY ABS(f.FacSalary - r.avg_salary)\n        ) AS rn\n    FROM university_faculty f\n    JOIN rank_avg r\n        ON f.FacRank = r.FacRank\n)\nSELECT\n    FacRank,\n    FacFirstName,\n    FacLastName,\n    FacSalary\nFROM closest\nWHERE rn = 1;",
+    "adjusted": "WITH rank_avg AS (\n    SELECT FacRank, AVG(FacSalary) AS avg_salary\n    FROM university_faculty\n    GROUP BY FacRank\n),\nclosest AS (\n    SELECT\n        f.FacRank,\n        f.FacFirstName,\n        f.FacLastName,\n        f.FacSalary,\n        RANK() OVER (\n            PARTITION BY f.FacRank\n            ORDER BY ABS(f.FacSalary - r.avg_salary)\n        ) AS rn\n    FROM university_faculty f\n    JOIN rank_avg r\n        ON f.FacRank = r.FacRank\n)\nSELECT\n    FacRank,\n    FacFirstName,\n    FacLastName,\n    FacSalary\nFROM closest\nWHERE rn = 1;",
+    "reference": "WITH AvgSalaries AS (\n    SELECT\n        facrank AS FacRank,\n        AVG(facsalary) AS AvSalary\n    FROM\n        university_faculty\n    GROUP BY\n        facrank\n),\nSalaryDifferences AS (\n    SELECT\n        university_faculty.facrank AS FacRank,\n        university_faculty.facfirstname AS FacFirstName,\n        university_faculty.faclastname AS FacLastName,\n        university_faculty.facsalary AS Salary,\n        ABS(university_faculty.facsalary - AvgSalaries.AvSalary) AS Diff\n    FROM\n        university_faculty\n    JOIN\n        AvgSalaries ON university_faculty.facrank = AvgSalaries.FacRank\n),\nMinDifferences AS (\n    SELECT\n        FacRank,\n        MIN(Diff) AS MinDiff\n    FROM\n        SalaryDifferences\n    GROUP BY\n        FacRank\n)\nSELECT\n    s.FacRank,\n    s.FacFirstName,\n    s.FacLastName,\n    s.Salary\nFROM\n    SalaryDifferences s\nJOIN\n    MinDifferences m ON s.FacRank = m.FacRank AND s.Diff = m.MinDiff;"
+  }
+}

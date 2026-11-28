@@ -1,0 +1,25 @@
+{
+  "dataset": "spider",
+  "number": 2,
+  "case_id": "local199",
+  "database": "sqlite-sakila",
+  "question": "Can you identify the year and month with the highest rental orders created by the store's staff for each store? Please list the store ID, the year, the month, and the total rentals for those dates.",
+  "adjustment": {
+    "title": "按经办员工而非库存归属统计门店",
+    "reason": "用 rental.staff_id 连接 staff，从经办员工所属门店分组，并保留订单量并列最高的月份。",
+    "source": "Qwen Flash · 武大非思考",
+    "source_run": "qwen_nonthinking",
+    "source_primary_error": "Schema Linking"
+  },
+  "dialect": "sqlite",
+  "tables": [
+    "rental",
+    "staff",
+    "inventory"
+  ],
+  "sql": {
+    "baseline": "WITH monthly_rentals AS (\n    SELECT \n        i.store_id,\n        STRFTIME('%Y', r.rental_date) AS year,\n        STRFTIME('%m', r.rental_date) AS month,\n        COUNT(*) AS total_rentals\n    FROM rental r\n    JOIN inventory i ON r.inventory_id = i.inventory_id\n    GROUP BY i.store_id, STRFTIME('%Y', r.rental_date), STRFTIME('%m', r.rental_date)\n),\nranked_rentals AS (\n    SELECT \n        store_id,\n        year,\n        month,\n        total_rentals,\n        ROW_NUMBER() OVER (PARTITION BY store_id ORDER BY total_rentals DESC) AS rn\n    FROM monthly_rentals\n)\nSELECT \n    store_id,\n    year,\n    month,\n    total_rentals\nFROM ranked_rentals\nWHERE rn = 1;",
+    "adjusted": "WITH monthly_rentals AS (\n    SELECT \n        s.store_id,\n        STRFTIME('%Y', r.rental_date) AS year,\n        STRFTIME('%m', r.rental_date) AS month,\n        COUNT(*) AS total_rentals\n    FROM rental r\n    JOIN staff s ON r.staff_id = s.staff_id\n    GROUP BY s.store_id, STRFTIME('%Y', r.rental_date), STRFTIME('%m', r.rental_date)\n),\nranked_rentals AS (\n    SELECT \n        store_id,\n        year,\n        month,\n        total_rentals,\n        RANK() OVER (PARTITION BY store_id ORDER BY total_rentals DESC) AS rn\n    FROM monthly_rentals\n)\nSELECT \n    store_id,\n    year,\n    month,\n    total_rentals\nFROM ranked_rentals\nWHERE rn = 1;",
+    "reference": "WITH result_table AS (\n  SELECT\n    strftime('%Y', RE.RENTAL_DATE) AS YEAR,\n    strftime('%m', RE.RENTAL_DATE) AS RENTAL_MONTH,\n    ST.STORE_ID,\n    COUNT(RE.RENTAL_ID) AS count\n  FROM\n    RENTAL RE\n    JOIN STAFF ST ON RE.STAFF_ID = ST.STAFF_ID\n  GROUP BY\n    YEAR,\n    RENTAL_MONTH,\n    ST.STORE_ID\n),\nmonthly_sales AS (\n  SELECT\n    YEAR,\n    RENTAL_MONTH,\n    STORE_ID,\n    SUM(count) AS total_rentals\n  FROM\n    result_table\n  GROUP BY\n    YEAR,\n    RENTAL_MONTH,\n    STORE_ID\n),\nstore_max_sales AS (\n  SELECT\n    STORE_ID,\n    YEAR,\n    RENTAL_MONTH,\n    total_rentals,\n    MAX(total_rentals) OVER (PARTITION BY STORE_ID) AS max_rentals\n  FROM\n    monthly_sales\n)\nSELECT\n  STORE_ID,\n  YEAR,\n  RENTAL_MONTH,\n  total_rentals\nFROM\n  store_max_sales\nWHERE\n  total_rentals = max_rentals\nORDER BY\n  STORE_ID;"
+  }
+}

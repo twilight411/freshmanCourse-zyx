@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 35,
   "case_id": "D24-1314",
-  "time": "2026-11-28T17:43:28.005+08:00",
+  "time": "2026-11-28T18:09:06.813+08:00",
   "database": "student_club",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -55,7 +55,7 @@
         "row_count": 0,
         "distinct_rows": 0,
         "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": []
       },
       "adjusted": {

@@ -2,7 +2,7 @@
   "dataset": "beaver",
   "number": 7,
   "case_id": "neutron_480",
-  "time": "2026-11-28T17:43:14.113+08:00",
+  "time": "2026-11-28T18:08:47.815+08:00",
   "database": "neutron",
   "dialect": "mysql",
   "execution": "fresh_local_sql_replay",
@@ -53,7 +53,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "4ec3f36f6141be1ce4b6e1acb7aa783e01be76511fdd64f073e43ac5e54e98db",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": [
           [
             4,
@@ -70,7 +70,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "2a8d51ce60d63ad41282b93873a8387f15b5155302ef2e44422169ac5c27e242",
-        "elapsed_ms": 16,
+        "elapsed_ms": 0,
         "sample": [
           [
             4,

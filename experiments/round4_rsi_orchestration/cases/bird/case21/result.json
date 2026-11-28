@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 21,
   "case_id": "D24-0431",
-  "time": "2026-11-28T17:43:21.157+08:00",
+  "time": "2026-11-28T18:08:59.337+08:00",
   "database": "card_games",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -55,7 +55,7 @@
         "row_count": 0,
         "distinct_rows": 0,
         "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "elapsed_ms": 688,
+        "elapsed_ms": 703,
         "sample": []
       },
       "adjusted": {
@@ -67,7 +67,7 @@
         "row_count": 10,
         "distinct_rows": 10,
         "row_set_sha256": "01f4b2704fd86968e17a2b303e2971d783b6d1ebd835a963823725f86dff6059",
-        "elapsed_ms": 15,
+        "elapsed_ms": 0,
         "sample": [
           [
             "Commander's Arsenal",
@@ -100,7 +100,7 @@
         "row_count": 10,
         "distinct_rows": 10,
         "row_set_sha256": "01f4b2704fd86968e17a2b303e2971d783b6d1ebd835a963823725f86dff6059",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": [
           [
             "Commander's Arsenal",

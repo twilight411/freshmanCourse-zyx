@@ -1,20 +1,25 @@
-# BIRD 与 BEAVER 工作流验收案例
+# 第四轮问题清单
 
-BIRD 36 题、BEAVER 10 题，共用 [RSI 案例工作流页面](http://127.0.0.1:3001/case-workflows)。在页面选择数据集和案例，再点「运行此案例」。N1–N6 展示题意、表绑定、调整理由、SQL 校验、只读执行和结果比对。浏览器经 Next.js 将保存的编排连线传给本地 Python 工作流服务，由服务从对应后端 JSON 读取三条 SQL 并现场执行。
+Spider 2.0-Lite 3 题、BIRD 36 题、BEAVER 10 题，共用 [RSI 案例工作流页面](http://127.0.0.1:3001/case-workflows)。选择数据集和案例后，点「运行此案例」。N1–N6 展示题意、表绑定、调整理由、SQL 校验、只读执行和结果比对。浏览器经 Next.js 将保存的编排连线传给本地 Python 工作流服务，服务读取对应的后端 JSON 并现场执行其中三条 SQL。
 
-每题目录都使用同一个编号。frontend.json 是页面实际读取的调整后编排，backend.json 是服务实际读取的确定版 SQL 与节点配置，result.json 由本次数据库查询生成，reason.md 说明调整原因与结果。运行结果记录三路行数、不同元组数、少量样本、结果集摘要和时间。BEAVER 的文本样本做了省略，比较使用完整的实际返回值。
+每题目录都用同一个编号。前端 JSON 是页面实际读取的编排，后端 JSON 保存确定版 SQL 与节点配置，结果 JSON 记录三路查询的列数、行数、去重行数、样本、摘要和执行时间，原因说明解释症状、结构调整与实库证据。BEAVER 文本样本已省略，比较时使用完整返回值。
 
-BIRD 选择审阅页 bird_taxonomy_review.html 中完整 Dev 2024 SQLite 的 DeepSeek Flash 思考 high 轮次（full_sqlite_deepseek），按页面条件“结果错误”和“无歧义”得到 36 题。4 题沿用审阅页人工 SQL，另外 32 题按审阅页错因补写修订，并逐题使用 SQLite 与参考 SQL 比对。BEAVER 选取本地逐题审计里已有的初稿与修订 SQL，覆盖 DW Real、DW、Neutron 和 Nova。此次验收是固定 SQL 的本地数据库重跑，反映这 46 道已选案例的修订效果。BIRD 使用 SQLite 精确结果集，BEAVER 使用原本地审计的 MySQL 口径，保留 SQL NULL，其他值按去空格字符串比较。两者都忽略行顺序和重复行，要求输出列数一致。
+BIRD 来自完整 Dev 2024 SQLite 的 DeepSeek Flash 思考 high 轮次，按“结果错误、无歧义”取 36 题。4 题沿用存档中的人工 SQL，另外 32 题按原错因补写，然后逐题用 SQLite 核对。BEAVER 采用已有本地审计的 SQL，覆盖 DW Real、DW、Neutron 和 Nova。Spider 沿用存档中的初始模型 SQL 与参考 SQL，并按复核过的错因做局部调整。
+
+三个数据集的这次回放均检查输出列数及结果集合，忽略行顺序和重复行。Spider、BIRD 使用 SQLite 原生值，BEAVER 保留 SQL NULL，其余值按去空格字符串比较。这里的 EX 表示本地修订前后对同一条参考 SQL 的结果匹配情况，综合基准成绩见 [对比方法表](../../../README.md#对比方法表)。
+
+[Spider](#spider-20-lite-的-3-道典型题) · [BIRD](#bird-的-36-题) · [BEAVER](#beaver-的-10-题) · [修复率与失败项](#修复率与失败项) · [平台实跑截图](#平台实跑截图)
 
 ## 本地启动
 
 1. 启动现有 RSI Next.js 前端开发服务。独立工作区需将本轮 rsi-data-platform/app/case-workflows 和 next.config.ts 中的 rsi-case-api 开发代理合入完整前端。
-2. 准备本地 BIRD Dev 2024 SQLite 目录，其子目录含各库的 .sqlite 文件。BEAVER 使用已有 MySQL 快照，端口默认 33306，需能查询 dw、neutron 和 nova。
+2. 准备 Spider 2.0-Lite 的本地 SQLite 文件目录和 BIRD Dev 2024 的 `dev_databases`。Spider 的库文件直接放在所传目录下，BIRD 的库文件在各库的子目录。BEAVER 使用已有 MySQL 快照，端口默认 33306，需能查询 `dw`、`neutron` 和 `nova`。
 3. 在本轮目录打开 PowerShell，使用已安装 sqlglot 和 mysql-connector-python 的 Python。MySQL 凭证从本地环境变量 RSI_CASE_MYSQL_PASSWORD 读取，也可通过 --mysql-password-file 指向已有的本地凭证文件。数据库和凭证保留在本机。
 
 ```powershell
 $BirdDevDatabases = Read-Host '输入本机 dev_databases 目录'
-python ./services/rsi-memory-agent/case_workflows.py --bird-db-root $BirdDevDatabases --mysql-port 33306
+$SpiderSQLite = Read-Host '输入 Spider 2.0-Lite 的本地 SQLite 目录'
+python ./services/rsi-memory-agent/case_workflows.py --bird-db-root $BirdDevDatabases --spider-db-root $SpiderSQLite --mysql-port 33306
 ```
 
 MySQL 用户默认为 root，可通过 --mysql-user 使用已有的只读账号。前端使用端口 3001，Python 工作流使用 8790。安装 Playwright 后，可用下面的命令逐题点击并核对响应、页面 EX 和落盘文件。
@@ -22,6 +27,18 @@ MySQL 用户默认为 root，可通过 --mysql-user 使用已有的只读账号�
 ```powershell
 python ./scripts/verify_case_workflows.py --base-url http://127.0.0.1:3001
 ```
+
+## Spider 2.0-Lite 的 3 道典型题
+
+三题来自本地 Spider 2.0-Lite SQLite 审计。选择条件是模型 SQL 实际失分、题意可复核、存档中有参考 SQL。三题分别覆盖并列排名、连接归属、实际字面值三种问题。
+
+| 编号 | 原始题号 | 调整内容 | 前端 | 后端 | 实跑 | 原因 |
+| --- | --- | --- | --- | --- | --- | --- |
+| case1 | local163 | 按职级计算差值，并列最近的教员全部保留 | [JSON](spider/case1/frontend.json) | [JSON](spider/case1/backend.json) | [0 → 1](spider/case1/result.json) | [说明](spider/case1/reason.md) |
+| case2 | local199 | 按经办员工归属的店统计每月租借数 | [JSON](spider/case2/frontend.json) | [JSON](spider/case2/backend.json) | [0 → 1](spider/case2/result.json) | [说明](spider/case2/reason.md) |
+| case3 | local065 | 用 SQLite 实际存储的披萨名称计价 | [JSON](spider/case3/frontend.json) | [JSON](spider/case3/backend.json) | [0 → 1](spider/case3/result.json) | [说明](spider/case3/reason.md) |
+
+遇到同库新题时，先检查题意是否允许并列，再选窗口排名方式。遇到多个可能的外键路径时，沿事件发生主体验证归属。对筛选值和计价分支，先查询列的真实取值。
 
 ## BIRD 的 36 题
 
@@ -130,3 +147,40 @@ python ./scripts/verify_case_workflows.py --base-url http://127.0.0.1:3001
 9. **判空不能忽视字符串化的空集合表示**　实际业务表中“空值”常以空 JSON 数组 '[]' 等非零长度字符串存储，仅用 IS NOT NULL 或 TRIM 过滤会漏掉大量无效记录，编写过滤谓词前应检查列的实际取值分布。 [nova_240](beaver/case10/reason.md)
 
 10. **复盘时区分一般 SQL 错误与参考口径或标注缺陷**　并非所有与参考不一致的结果都源于 SQL 逻辑错误：部分差异来自题面未写死的指标/粒度/标签口径，甚至来自参考 SQL 本身的连接膨胀，复盘与修订时需明确区分“纠错”与“对齐参考”。 [dw_real_2](beaver/case1/reason.md)、[dw_real_24](beaver/case2/reason.md)、[dw_real_116](beaver/case3/reason.md)、[neutron_480](beaver/case7/reason.md)、[nova_395](beaver/case9/reason.md)
+
+## 修复率与失败项
+
+| 数据集 | 入选错题 | 修订前对齐参考 | 修订后对齐参考 | 入选错题恢复率 |
+| --- | ---: | ---: | ---: | ---: |
+| Spider 2.0-Lite | 3 | 0/3 | 3/3 | 100% |
+| BIRD Dev 2024 | 36 | 0/36 | 36/36 | 100% |
+| BEAVER | 10 | 0/10 | 10/10 | 100% |
+
+入选的 49 题在本地案例页逐一回放。这组案例用于展示已定位问题的修订效果。另有冻结的 BIRD 115 题试验衡量旧 N3 的覆盖，恢复率为 17/107（15.89%），90 题仍错，另有 2 个回归。提交保留以下失败和评分分歧。
+
+- **自动规则误导与漏覆盖**　BIRD `D24-0767` 和 `D24-1040` 的 N3 开启组出现正确到错误的回归，均伴随通用 AVG 提示与原除法口径冲突。两臂独立生成，提示词的单独贡献尚未隔离。 [115 题配对拆解](../汇总.md#5-失败反馈负结果回归剖析与能力边界)
+- **越界硬拦与性能**　BIRD `D24-1480` 的正确月峰值 SQL 被年度粒度规则拦截。BM25 十题试验中 `D24-0708` 采用相关 EXISTS 的新 SQL 超时，离线改写为 IN 后与参考一致。 [全量回放与负结果](../汇总.md#52-三组核心负结果与越界反例)
+- **Spider 多参考结果不同**　`local065` 的原 SQL 实跑为 34，改正实际值后得 142，与同库执行的存档参考 SQL 及 `local065_b.csv` 一致。另一个参考 `local065_a.csv` 为 144，差异来源待核。 [local065 实库对照](spider/case3/reason.md)
+- **参考约束会改变口径**　BEAVER `neutron_480` 中，路由连接会按同一子网上符合条件的路由数重复计算地址池。“有路由”按存在性解释时需用 EXISTS。案例同时保留与参考一致的修订和该口径差异。 [neutron_480 实库对照](beaver/case7/reason.md)
+
+## AI 使用与核实方式
+
+复用已存档的 DeepSeek、Qwen 等模型预测 SQL 和辅助归因。本次平台回放固定这批原 SQL，人负责确定工作流结构和题意口径，按实库字段、关联键与边界样例审查修订。浏览器实际发起 POST，服务校验编排及 SQL 后执行三路查询。验收脚本逐题核对 HTTP 200、查询状态、N6 判定、页面显示时间和落盘 JSON 哈希，并检查浏览器错误。
+
+复用到同库新题时，先把业务实体和目标粒度写进 N1/N2，用实库值、外键及样本行验证。N3 的修订规则须带适用范围，同样的连接键上也要用反例检查 NULL、并列和行数膨胀。N4 检查投影和 SQL，N5/N6 执行并核对输出。题意或参考口径有分歧时保留人工复核。
+
+## 平台实跑截图
+
+下面三张图来自本地 `rsi-data-platform` 的「运行此案例」。每张图都包含案例号、N1–N6 路径、三路 SQL 的返回样例和 EX。
+
+**Spider 2.0-Lite · local163**。并列第 1 名的两位 ASSC 教员都保留，3 行修订为 4 行，与存档参考 SQL 同集。 [结果 JSON](spider/case1/result.json)
+
+![Spider local163 的平台截图，展示并列排名修订与 EX 0 到 1](proof/spider-workflow.png)
+
+**BIRD · D24-0089**。使用实库中小写开头的 `east Bohemia` 后，计数从 0 变成 13，与参考一致。 [结果 JSON](bird/case6/result.json)
+
+![BIRD D24-0089 的平台截图，展示三个计数与 EX 0 到 1](proof/bird-workflow.png)
+
+**BEAVER · neutron_258**。在全量集合编号后施加阈值，保留记录的窗口序号由 1 修订为 2。 [结果 JSON](beaver/case6/result.json)
+
+![BEAVER neutron_258 的平台截图，展示窗口序号与 EX 0 到 1](proof/beaver-workflow.png)

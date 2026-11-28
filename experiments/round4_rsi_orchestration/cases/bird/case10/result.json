@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 10,
   "case_id": "D24-0190",
-  "time": "2026-11-28T17:43:13.231+08:00",
+  "time": "2026-11-28T18:08:50.130+08:00",
   "database": "financial",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -54,7 +54,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "a01f775a8d190c2846bfd7e53ed60575d8294329d7e52f2db7108f2a54f5922b",
-        "elapsed_ms": 16,
+        "elapsed_ms": 15,
         "sample": [
           [
             0

@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 29,
   "case_id": "D24-1142",
-  "time": "2026-11-28T17:43:26.648+08:00",
+  "time": "2026-11-28T18:09:05.218+08:00",
   "database": "european_football_2",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -55,7 +55,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "a01f775a8d190c2846bfd7e53ed60575d8294329d7e52f2db7108f2a54f5922b",
-        "elapsed_ms": 16,
+        "elapsed_ms": 0,
         "sample": [
           [
             0
@@ -70,7 +70,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "2ae854b6fc6c0231914d9f52e7ebce7eda39e9f040fd9bc526ff99003b10af98",
-        "elapsed_ms": 172,
+        "elapsed_ms": 156,
         "sample": [
           [
             380
@@ -85,7 +85,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "2ae854b6fc6c0231914d9f52e7ebce7eda39e9f040fd9bc526ff99003b10af98",
-        "elapsed_ms": 171,
+        "elapsed_ms": 141,
         "sample": [
           [
             380

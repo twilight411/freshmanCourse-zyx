@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 33,
   "case_id": "D24-1264",
-  "time": "2026-11-28T17:43:27.641+08:00",
+  "time": "2026-11-28T18:09:06.360+08:00",
   "database": "thrombosis_prediction",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",

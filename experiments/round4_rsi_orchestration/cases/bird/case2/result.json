@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 2,
   "case_id": "D24-0022",
-  "time": "2026-11-28T17:43:10.565+08:00",
+  "time": "2026-11-28T18:08:43.755+08:00",
   "database": "california_schools",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -51,7 +51,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
-        "elapsed_ms": 16,
+        "elapsed_ms": 0,
         "sample": [
           [
             null
@@ -66,7 +66,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "5a581783ac7a151716bc14d918fa638150869c4e531a5679eaba2011dd6a70c8",
-        "elapsed_ms": 0,
+        "elapsed_ms": 15,
         "sample": [
           [
             "Dougherty Valley High"
@@ -81,7 +81,7 @@
         "row_count": 1,
         "distinct_rows": 1,
         "row_set_sha256": "5a581783ac7a151716bc14d918fa638150869c4e531a5679eaba2011dd6a70c8",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": [
           [
             "Dougherty Valley High"

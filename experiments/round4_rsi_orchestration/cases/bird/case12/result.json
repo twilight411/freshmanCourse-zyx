@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 12,
   "case_id": "D24-0223",
-  "time": "2026-11-28T17:43:14.126+08:00",
+  "time": "2026-11-28T18:08:50.551+08:00",
   "database": "toxicology",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -52,7 +52,7 @@
         "row_count": 2,
         "distinct_rows": 2,
         "row_set_sha256": "0a70a7e019c0172854b87660b1832228dcde75be692ca7d84880dbad916163da",
-        "elapsed_ms": 63,
+        "elapsed_ms": 31,
         "sample": [
           [
             "TR000_2",
@@ -72,7 +72,7 @@
         "row_count": 2,
         "distinct_rows": 2,
         "row_set_sha256": "45d5a76d0210c53d4820cb681f4b45b381759032c99ffb87006f771ec1721d62",
-        "elapsed_ms": 31,
+        "elapsed_ms": 16,
         "sample": [
           [
             "TR000_2"

@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 20,
   "case_id": "D24-0430",
-  "time": "2026-11-28T17:43:20.258+08:00",
+  "time": "2026-11-28T18:08:58.332+08:00",
   "database": "card_games",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -55,7 +55,7 @@
         "row_count": 2,
         "distinct_rows": 2,
         "row_set_sha256": "73aca457c49621c470224b89d461500badbc5a27ad8d241860b6d8061e8af8e7",
-        "elapsed_ms": 688,
+        "elapsed_ms": 718,
         "sample": [
           [
             101
@@ -74,7 +74,7 @@
         "row_count": 2,
         "distinct_rows": 2,
         "row_set_sha256": "c0936fb684594fdcb70e005909da562c89019bffddb11d1d2ec92e45172bbe84",
-        "elapsed_ms": 15,
+        "elapsed_ms": 0,
         "sample": [
           [
             "Eventide",
@@ -95,7 +95,7 @@
         "row_count": 2,
         "distinct_rows": 2,
         "row_set_sha256": "c0936fb684594fdcb70e005909da562c89019bffddb11d1d2ec92e45172bbe84",
-        "elapsed_ms": 16,
+        "elapsed_ms": 0,
         "sample": [
           [
             "Eventide",

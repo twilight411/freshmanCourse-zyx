@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 28,
   "case_id": "D24-1036",
-  "time": "2026-11-28T17:43:26.142+08:00",
+  "time": "2026-11-28T18:09:04.715+08:00",
   "database": "european_football_2",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -54,7 +54,7 @@
         "row_count": 136,
         "distinct_rows": 136,
         "row_set_sha256": "1c1294b1d8766eb10f7f106b176bd3308287a11acb38fbd727ff89d3f6e525e3",
-        "elapsed_ms": 15,
+        "elapsed_ms": 0,
         "sample": [
           [
             "Aberdeen"
@@ -81,7 +81,7 @@
         "row_count": 128,
         "distinct_rows": 128,
         "row_set_sha256": "2b1f3276f032aa02831f94044cdc28a8287f8b29d01283c244236fda00ed4902",
-        "elapsed_ms": 16,
+        "elapsed_ms": 15,
         "sample": [
           [
             "Aberdeen"
@@ -108,7 +108,7 @@
         "row_count": 128,
         "distinct_rows": 128,
         "row_set_sha256": "2b1f3276f032aa02831f94044cdc28a8287f8b29d01283c244236fda00ed4902",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": [
           [
             "Aberdeen"

@@ -1,0 +1,102 @@
+{
+  "dataset": "spider",
+  "number": 3,
+  "case_id": "local065",
+  "time": "2026-11-28T18:08:44.298+08:00",
+  "database": "modern_data",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "Spider 2.0-Lite local SQLite exact-set replay",
+  "files_sha256": {
+    "frontend.json": "6bd816511054622a963c1faf2b2b5462af545cce34e45067c8578791d02503c8",
+    "backend.json": "8a15c739daed76a6044aec6eb66e46f106574683ded10a173a2a7f893652f60d"
+  },
+  "stages": {
+    "N1": {
+      "question": "Calculate the total income from Meat Lovers pizzas priced at $12 and Vegetarian pizzas at $10. Include any extra toppings charged at $1 each. Ensure that canceled orders are filtered out. How much money has Pizza Runner earned in total?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "pizza_clean_customer_orders",
+          "pizza_clean_runner_orders",
+          "pizza_names"
+        ],
+        "adjusted": [
+          "pizza_clean_customer_orders",
+          "pizza_clean_runner_orders",
+          "pizza_names"
+        ],
+        "reference": [
+          "pizza_clean_customer_orders",
+          "pizza_clean_runner_orders"
+        ]
+      }
+    },
+    "N3": {
+      "title": "用库内实际披萨名称计价",
+      "reason": "在 pizza_names 确认 ID 1 对应 Meatlovers，修订 CASE 的文本匹配，保留取消订单过滤及配料计数。",
+      "source": "DeepSeek Flash · 思考 high",
+      "source_run": "deepseek_thinking",
+      "source_primary_error": "Predicate & Filtering"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT SUM(\n    CASE\n        WHEN pn.pizza_name = 'Meatlovers' THEN 12\n        WHEN pn.pizza_name = 'Vegetarian' THEN 10\n        ELSE 0\n    END\n    +\n    CASE\n        WHEN co.extras IS NULL OR TRIM(co.extras) = '' THEN 0\n        ELSE LENGTH(co.extras) - LENGTH(REPLACE(co.extras, ',', '')) + 1\n    END\n) AS total_income\nFROM pizza_clean_customer_orders AS co\nJOIN pizza_names AS pn\n    ON co.pizza_id = pn.pizza_id\nJOIN pizza_clean_runner_orders AS ro\n    ON co.order_id = ro.order_id\nWHERE ro.cancellation IS NULL;"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "total_income"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "0dc1563b019dc26df5bda257cd037a911efe401671e79b6db1dc9c1dbb87e370",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            34
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "total_income"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "509980c1385899e6168fa95f637a76e828993b7bda35ca22808a72d3ce936ec6",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            142
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "total_income"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "509980c1385899e6168fa95f637a76e828993b7bda35ca22808a72d3ce936ec6",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            142
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

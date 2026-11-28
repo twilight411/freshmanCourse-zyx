@@ -2,7 +2,7 @@
   "dataset": "beaver",
   "number": 6,
   "case_id": "neutron_258",
-  "time": "2026-11-28T17:43:13.725+08:00",
+  "time": "2026-11-28T18:11:13.488+08:00",
   "database": "neutron",
   "dialect": "mysql",
   "execution": "fresh_local_sql_replay",
@@ -100,7 +100,7 @@
         "row_count": 4,
         "distinct_rows": 4,
         "row_set_sha256": "9a754612833296634817992c50adbc50e522c87fbb206495f18675c1628a8335",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": [
           [
             "[文本省略]",

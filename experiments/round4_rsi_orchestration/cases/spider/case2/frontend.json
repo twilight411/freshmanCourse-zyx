@@ -1,0 +1,76 @@
+{
+  "dataset": "spider",
+  "number": 2,
+  "case_id": "local199",
+  "database": "sqlite-sakila",
+  "question": "Can you identify the year and month with the highest rental orders created by the store's staff for each store? Please list the store ID, the year, the month, and the total rentals for those dates.",
+  "adjustment": {
+    "title": "按经办员工而非库存归属统计门店",
+    "reason": "用 rental.staff_id 连接 staff，从经办员工所属门店分组，并保留订单量并列最高的月份。",
+    "source": "Qwen Flash · 武大非思考",
+    "source_run": "qwen_nonthinking",
+    "source_primary_error": "Schema Linking"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Can you identify the year and month with the highest rental orders created by the store's staff for each store? Please list the store ID, the year, the month, and the total rentals for those dates."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "rental, staff, inventory"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "用 rental.staff_id 连接 staff，从经办员工所属门店分组，并保留订单量并列最高的月份。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "WITH monthly_rentals AS (\n    SELECT \n        s.store_id,\n        STRFTIME('%Y', r.rental_date) AS year,\n        STRFTIME('%m', r.rental_date) AS month,\n        COUNT(*) AS total_rentals\n    FROM rental r\n    JOIN staff s ON r.staff_id = s.staff_id\n    GROUP BY s.store_id, STRFTIME('%Y', r.rental_date), STRFTIME('%m', r.rental_date)\n),\nranked_rentals AS (\n    SELECT \n        store_id,\n        year,\n        month,\n        total_rentals,\n        RANK() OVER (PARTITION BY store_id ORDER BY total_rentals DESC) AS rn\n    FROM monthly_rentals\n)\nSELECT \n    store_id,\n    year,\n    month,\n    total_rentals\nFROM ranked_rentals\nWHERE rn = 1;"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "对 Spider 本地 SQLite 只读执行原 SQL、修订 SQL 和存档参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较列数和精确结果集合，忽略行序及重复行。"
+    }
+  ]
+}

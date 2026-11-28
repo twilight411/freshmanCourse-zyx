@@ -2,7 +2,7 @@
   "dataset": "beaver",
   "number": 4,
   "case_id": "dw_19",
-  "time": "2026-11-28T17:43:12.690+08:00",
+  "time": "2026-11-28T18:08:46.773+08:00",
   "database": "dw",
   "dialect": "mysql",
   "execution": "fresh_local_sql_replay",
@@ -55,7 +55,7 @@
         "row_count": 25,
         "distinct_rows": 25,
         "row_set_sha256": "deb28ab305ab9595e8e24c6cd9561f812ed0220d643ffdddd42e43946878cc51",
-        "elapsed_ms": 15,
+        "elapsed_ms": 16,
         "sample": [
           [
             "[文本省略]",
@@ -100,7 +100,7 @@
         "row_count": 24,
         "distinct_rows": 24,
         "row_set_sha256": "ec61bb2cfcc9e697614c781c0dea1918796451a2af35656e0d676d9a77f8942b",
-        "elapsed_ms": 63,
+        "elapsed_ms": 31,
         "sample": [
           [
             "[文本省略]",
@@ -145,7 +145,7 @@
         "row_count": 24,
         "distinct_rows": 24,
         "row_set_sha256": "ec61bb2cfcc9e697614c781c0dea1918796451a2af35656e0d676d9a77f8942b",
-        "elapsed_ms": 47,
+        "elapsed_ms": 63,
         "sample": [
           [
             "[文本省略]",

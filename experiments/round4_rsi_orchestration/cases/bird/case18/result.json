@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 18,
   "case_id": "D24-0392",
-  "time": "2026-11-28T17:43:18.742+08:00",
+  "time": "2026-11-28T18:08:56.766+08:00",
   "database": "card_games",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -54,7 +54,7 @@
         "row_count": 3,
         "distinct_rows": 1,
         "row_set_sha256": "d2d34408992f7776b987cde66b5090c2d5d57726d9971ccf9bfc40c2c96bbdd6",
-        "elapsed_ms": 531,
+        "elapsed_ms": 2141,
         "sample": [
           [
             "Guerrilla Tactics"
@@ -75,7 +75,7 @@
         "row_count": 3,
         "distinct_rows": 3,
         "row_set_sha256": "ed59ab1d10f03f936fcf685ef170dde3779c3921d1f8a1ef2f482750486c187f",
-        "elapsed_ms": 609,
+        "elapsed_ms": 547,
         "sample": [
           [
             "Guerrilla Tactics"
@@ -96,7 +96,7 @@
         "row_count": 3,
         "distinct_rows": 3,
         "row_set_sha256": "ed59ab1d10f03f936fcf685ef170dde3779c3921d1f8a1ef2f482750486c187f",
-        "elapsed_ms": 625,
+        "elapsed_ms": 547,
         "sample": [
           [
             "Guerrilla Tactics"

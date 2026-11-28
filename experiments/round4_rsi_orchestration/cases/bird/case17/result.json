@@ -2,7 +2,7 @@
   "dataset": "bird",
   "number": 17,
   "case_id": "D24-0359",
-  "time": "2026-11-28T17:43:16.777+08:00",
+  "time": "2026-11-28T18:08:53.052+08:00",
   "database": "card_games",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
@@ -51,7 +51,7 @@
         "row_count": 4,
         "distinct_rows": 4,
         "row_set_sha256": "3fc3011b074ab5b5bc8d08ddb6f2e3cbbf4b16916d260c528e09a089422a88cb",
-        "elapsed_ms": 140,
+        "elapsed_ms": 157,
         "sample": [
           [
             "Creature - Human Cleric"
@@ -75,7 +75,7 @@
         "row_count": 3,
         "distinct_rows": 3,
         "row_set_sha256": "3cb935862cd885630b9daf16365cad519215c3b56ab0bfcb88c0247a5d3fbc34",
-        "elapsed_ms": 172,
+        "elapsed_ms": 234,
         "sample": [
           [
             "Creature - Human Cleric"
@@ -96,7 +96,7 @@
         "row_count": 3,
         "distinct_rows": 3,
         "row_set_sha256": "3cb935862cd885630b9daf16365cad519215c3b56ab0bfcb88c0247a5d3fbc34",
-        "elapsed_ms": 156,
+        "elapsed_ms": 266,
         "sample": [
           [
             "Creature - Human Cleric"
