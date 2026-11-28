@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 14,
+  "case_id": "D24-0245",
+  "database": "toxicology",
+  "question": "What is the average number of bonds the atoms with the element iodine have?",
+  "adjustment": {
+    "title": "分子和分母使用同一连接粒度",
+    "reason": "限定元素 i，按 connected.atom_id 单向连接，在同一连接结果里分别计数。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 245,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "关联 connected 表时使用了双向条件 a.atom_id = c.atom_id OR a.atom_id = c.atom_id2，但分子 COUNT(c.bond_id) 未对 bond_id 去重，导致每条键被重复计算两次，预测均值膨胀为 2.0（参考 1.0）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "What is the average number of bonds the atoms with the element iodine have?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "atom, connected"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "限定元素 i，按 connected.atom_id 单向连接，在同一连接结果里分别计数。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT 1.0*COUNT(c.bond_id)/COUNT(a.atom_id) AS bond_atom_ratio FROM connected c JOIN atom a USING (atom_id) WHERE a.element='i'"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

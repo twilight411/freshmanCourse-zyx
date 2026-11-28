@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 28,
+  "case_id": "D24-1036",
+  "database": "european_football_2",
+  "question": "List the long name of teams with above-average build-up play passing in 2012.",
+  "dialect": "sqlite",
+  "tables": [
+    "Team",
+    "Team_Attributes"
+  ],
+  "adjustment": {
+    "title": "比较阈值限定在 2012 年总体",
+    "reason": "把均值输入和外层候选都限定到 2012 年、可连接的球队属性行。分母保留该总体的行数。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1036,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "子查询计算 AVG(buildUpPlayPassing) 时漏掉了 strftime('%Y', date) = '2012' 的年份过滤条件，导致用全时段均值替代 2012 年均值，预测多返回 8 支球队（136 行 vs 参考 128 行，overlap=128）。"
+  },
+  "sql": {
+    "baseline": "SELECT DISTINCT t.team_long_name\nFROM Team AS t\nJOIN Team_Attributes AS ta\n  ON t.team_api_id = ta.team_api_id\nWHERE strftime('%Y', ta.date) = '2012'\n  AND ta.buildUpPlayPassing > (\n      SELECT AVG(buildUpPlayPassing)\n      FROM Team_Attributes\n      WHERE buildUpPlayPassing IS NOT NULL\n  );",
+    "adjusted": "WITH cohort AS (SELECT t.team_long_name,a.buildUpPlayPassing FROM Team t JOIN Team_Attributes a USING (team_api_id) WHERE strftime('%Y',a.date)='2012') SELECT DISTINCT team_long_name FROM cohort WHERE buildUpPlayPassing>(SELECT 1.0*SUM(buildUpPlayPassing)/COUNT(*) FROM cohort)",
+    "reference": "SELECT DISTINCT t4.team_long_name FROM Team_Attributes AS t3 INNER JOIN Team AS t4 ON t3.team_api_id = t4.team_api_id WHERE SUBSTR(t3.`date`, 1, 4) = '2012' AND t3.buildUpPlayPassing > ( SELECT CAST(SUM(t2.buildUpPlayPassing) AS REAL) / COUNT(t1.id) FROM Team AS t1 INNER JOIN Team_Attributes AS t2 ON t1.team_api_id = t2.team_api_id WHERE STRFTIME('%Y',t2.`date`) = '2012')"
+  }
+}

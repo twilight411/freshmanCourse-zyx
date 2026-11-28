@@ -1,13 +1,18 @@
 {
   "dataset": "bird",
   "number": 6,
-  "case_id": "D24-1013",
-  "question": "What is the lap record for the Austrian Grand Prix Circuit?",
-  "database": "formula_1",
+  "case_id": "D24-0089",
+  "database": "financial",
+  "question": "How many accounts who choose issuance after transaction are staying in East Bohemia region?",
   "adjustment": {
-    "title": "用赛事范围约束圈速计算",
-    "reason": "对 SQL 候选保留目标赛事和年份的约束。旧轨迹里 N4 首次候选被范围规则拦截，第二次候选在正确赛事的圈速集合上计算。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "使用实库存储的地区大小写",
+    "reason": "把 East Bohemia 改为库内的 east Bohemia。保留账户频率条件和地区连接。",
+    "source": "审阅页保留的人工 SQL",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 89,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "WHERE 条件中将 `district.A3` 写成 `'East Bohemia'`，而实库存储值为首字母小写的 `'east Bohemia'`，SQLite 区分大小写导致过滤命中为空（预测 0 vs 参考 13）。"
   },
   "edges": [
     {
@@ -43,32 +48,32 @@
     {
       "id": "N1",
       "label": "理解题意",
-      "detail": "What is the lap record for the Austrian Grand Prix Circuit?"
+      "detail": "How many accounts who choose issuance after transaction are staying in East Bohemia region?"
     },
     {
       "id": "N2",
       "label": "核对数据绑定",
-      "detail": "circuits, races, results"
+      "detail": "account, district"
     },
     {
       "id": "N3",
       "label": "应用人工调整",
-      "detail": "对 SQL 候选保留目标赛事和年份的约束。旧轨迹里 N4 首次候选被范围规则拦截，第二次候选在正确赛事的圈速集合上计算。"
+      "detail": "把 East Bohemia 改为库内的 east Bohemia。保留账户频率条件和地区连接。"
     },
     {
       "id": "N4",
       "label": "校验 SQL",
-      "detail": "SELECT MIN(results.fastestLapTime) AS lap_record FROM results JOIN races ON results.raceId = races.raceId WHERE races.name = 'Austrian Grand Prix'"
+      "detail": "SELECT COUNT(a.account_id) FROM account AS a\nJOIN district AS d ON a.district_id = d.district_id\nWHERE a.frequency = 'POPLATEK PO OBRATU' AND d.A3 = 'east Bohemia'"
     },
     {
       "id": "N5",
       "label": "只读执行",
-      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
     },
     {
       "id": "N6",
       "label": "比对并交付",
-      "detail": "比较三次实际查询结果。"
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
     }
   ]
 }

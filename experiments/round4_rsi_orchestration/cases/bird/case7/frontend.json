@@ -1,13 +1,18 @@
 {
   "dataset": "bird",
   "number": 7,
-  "case_id": "D24-1015",
-  "question": "In which Formula_1 race was the lap record for the Austrian Grand Prix Circuit set?",
-  "database": "formula_1",
+  "case_id": "D24-0093",
+  "database": "financial",
+  "question": "How many male customers who are living in North Bohemia have average salary greater than 8000?",
   "adjustment": {
-    "title": "赛事范围同时约束速度与车手",
-    "reason": "在指定赛事及年份的圈速记录里计算极值，再关联该记录的车手。旧轨迹记录 N4 首次硬拦和第二次通过，避免从无关站点取极值。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "地区筛选值用库内大小写",
+    "reason": "使用 north Bohemia，保留男性和平均工资门槛。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 93,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "WHERE 条件中将 `district.A3` 写为 `'North Bohemia'`，与实库存储值 `'north Bohemia'` 大小写不匹配，SQLite 区分大小写导致返回计数为 0（预测 0 vs 参考 280）。"
   },
   "edges": [
     {
@@ -43,32 +48,32 @@
     {
       "id": "N1",
       "label": "理解题意",
-      "detail": "In which Formula_1 race was the lap record for the Austrian Grand Prix Circuit set?"
+      "detail": "How many male customers who are living in North Bohemia have average salary greater than 8000?"
     },
     {
       "id": "N2",
       "label": "核对数据绑定",
-      "detail": "circuits, races, results"
+      "detail": "client, district"
     },
     {
       "id": "N3",
       "label": "应用人工调整",
-      "detail": "在指定赛事及年份的圈速记录里计算极值，再关联该记录的车手。旧轨迹记录 N4 首次硬拦和第二次通过，避免从无关站点取极值。"
+      "detail": "使用 north Bohemia，保留男性和平均工资门槛。"
     },
     {
       "id": "N4",
       "label": "校验 SQL",
-      "detail": "SELECT r.name FROM results res JOIN races r ON res.raceId = r.raceId JOIN circuits c ON r.circuitId = c.circuitId WHERE r.name = 'Austrian Grand Prix' AND res.rank = 1 ORDER BY res.fastestLapTime ASC LIMIT 1"
+      "detail": "SELECT COUNT(c.client_id) FROM client c JOIN district d USING (district_id) WHERE c.gender='M' AND d.A3='north Bohemia' AND d.A11>8000"
     },
     {
       "id": "N5",
       "label": "只读执行",
-      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
     },
     {
       "id": "N6",
       "label": "比对并交付",
-      "detail": "比较三次实际查询结果。"
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
     }
   ]
 }

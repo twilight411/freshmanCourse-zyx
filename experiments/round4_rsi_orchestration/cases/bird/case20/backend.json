@@ -1,0 +1,29 @@
+{
+  "dataset": "bird",
+  "number": 20,
+  "case_id": "D24-0430",
+  "database": "card_games",
+  "question": "Please list top two sets of cards with their IDs that have Italian-language cards and are located in the Shadowmoor block in alphabetical order.",
+  "dialect": "sqlite",
+  "tables": [
+    "cards",
+    "foreign_data",
+    "set_translations",
+    "sets"
+  ],
+  "adjustment": {
+    "title": "用套牌翻译并返回套牌名与编号",
+    "reason": "语言绑定在 set_translations，按套牌编号排序，输出名称与编号。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 430,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "预测 SQL 仅输出了 `s.id` 1 列（返回 2 行 `[[101], [485]]`，`col_subset=True`），遗漏了题干要求的套牌名称 `sets.name`（Gold 返回 `['name', 'id']` 2 列）。"
+  },
+  "sql": {
+    "baseline": "SELECT s.id\nFROM sets AS s\nJOIN cards AS c ON c.setCode = s.code\nJOIN foreign_data AS f ON f.uuid = c.uuid\nWHERE s.block = 'Shadowmoor'\n  AND f.language = 'Italian'\nGROUP BY s.id\nORDER BY MIN(s.name) ASC\nLIMIT 2;",
+    "adjusted": "SELECT s.name, s.id FROM set_translations t JOIN sets s ON t.setCode=s.code WHERE t.language='Italian' AND s.block='Shadowmoor' ORDER BY s.id ASC LIMIT 2",
+    "reference": "SELECT T1.name, T1.id FROM sets AS T1 INNER JOIN set_translations AS T2 ON T1.code = T2.setCode WHERE T1.block = 'Shadowmoor' AND T2.language = 'Italian' ORDER BY T1.id LIMIT 2"
+  }
+}

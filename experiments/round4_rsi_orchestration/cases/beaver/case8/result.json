@@ -2,14 +2,14 @@
   "dataset": "beaver",
   "number": 8,
   "case_id": "neutron_550",
-  "time": "2026-11-28T16:56:42.407+08:00",
+  "time": "2026-11-28T17:43:14.462+08:00",
   "database": "neutron",
   "dialect": "mysql",
   "execution": "fresh_local_sql_replay",
   "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
   "files_sha256": {
-    "frontend.json": "8cb3511f7419dd1169829de7504626f6ef93a150b7289b0c780be88a79522ec8",
-    "backend.json": "95c417d8b98604b7bbaaa35112e96255a28bf395463fc12dc0b6e49ee8ca824e"
+    "frontend.json": "702763a50db14017ead919821260111f30769098a612589ec19e68f9eb751fd6",
+    "backend.json": "b8ecc65e748ebb745979c8e5da375e52170cb92163e5303d471895598b8458a2"
   },
   "stages": {
     "N1": {
@@ -52,7 +52,7 @@
         "row_count": 6,
         "distinct_rows": 6,
         "row_set_sha256": "763c7b1f9d058de385ef004a50b6c904ef535dca25181c33859e635efd777895",
-        "elapsed_ms": 16,
+        "elapsed_ms": 0,
         "sample": [
           [
             "[文本省略]",
@@ -142,7 +142,7 @@
         "row_count": 6,
         "distinct_rows": 6,
         "row_set_sha256": "bb6013e6f332f1dad69c4165b3c75d2ecdb66a02256f69b95bc44f248a77039e",
-        "elapsed_ms": 0,
+        "elapsed_ms": 16,
         "sample": [
           [
             "[文本省略]",

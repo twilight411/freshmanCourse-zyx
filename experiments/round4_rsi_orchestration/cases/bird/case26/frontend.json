@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 26,
+  "case_id": "D24-0887",
+  "database": "formula_1",
+  "question": "Name the races in year 2017 that are not hosted in year 2000.",
+  "adjustment": {
+    "title": "跨赛季用赛事名匹配",
+    "reason": "2000 和 2017 的赛事可能更换赛道，以赛事名判断 2000 年是否出现过。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 887,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "模型在 NOT IN 子查询中误用赛道主键 races.circuitId 而非比赛名称 races.name 进行对比，导致 2000 年举办过但 2017 年更换了赛道的奥地利大奖赛和美国大奖赛被误判为未举办，多返回 2 行（预测 9 行 vs 参考 7 行）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Name the races in year 2017 that are not hosted in year 2000."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "races"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "2000 和 2017 的赛事可能更换赛道，以赛事名判断 2000 年是否出现过。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT curr.name FROM races curr WHERE curr.year=2017 AND NOT EXISTS(SELECT 1 FROM races old WHERE old.year=2000 AND old.name=curr.name)"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

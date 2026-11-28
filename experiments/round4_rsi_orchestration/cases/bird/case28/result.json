@@ -1,0 +1,139 @@
+{
+  "dataset": "bird",
+  "number": 28,
+  "case_id": "D24-1036",
+  "time": "2026-11-28T17:43:26.142+08:00",
+  "database": "european_football_2",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "91c346079f79a19528e8ca8627aee23da6892c0c25dfe8b293c41830d66fae55",
+    "backend.json": "f1d9aa0f0c1f06a37ddef4780be911b8a8fd2fb6df710758e974dc2954f7fa6d"
+  },
+  "stages": {
+    "N1": {
+      "question": "List the long name of teams with above-average build-up play passing in 2012."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "team",
+          "team_attributes"
+        ],
+        "adjusted": [
+          "team",
+          "team_attributes"
+        ],
+        "reference": [
+          "team",
+          "team_attributes"
+        ]
+      }
+    },
+    "N3": {
+      "title": "比较阈值限定在 2012 年总体",
+      "reason": "把均值输入和外层候选都限定到 2012 年、可连接的球队属性行。分母保留该总体的行数。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1036,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "子查询计算 AVG(buildUpPlayPassing) 时漏掉了 strftime('%Y', date) = '2012' 的年份过滤条件，导致用全时段均值替代 2012 年均值，预测多返回 8 支球队（136 行 vs 参考 128 行，overlap=128）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "WITH cohort AS (SELECT t.team_long_name,a.buildUpPlayPassing FROM Team t JOIN Team_Attributes a USING (team_api_id) WHERE strftime('%Y',a.date)='2012') SELECT DISTINCT team_long_name FROM cohort WHERE buildUpPlayPassing>(SELECT 1.0*SUM(buildUpPlayPassing)/COUNT(*) FROM cohort)"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "team_long_name"
+        ],
+        "row_count": 136,
+        "distinct_rows": 136,
+        "row_set_sha256": "1c1294b1d8766eb10f7f106b176bd3308287a11acb38fbd727ff89d3f6e525e3",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "Aberdeen"
+          ],
+          [
+            "AC Ajaccio"
+          ],
+          [
+            "Milan"
+          ],
+          [
+            "UD Almería"
+          ],
+          [
+            "Angers SCO"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "team_long_name"
+        ],
+        "row_count": 128,
+        "distinct_rows": 128,
+        "row_set_sha256": "2b1f3276f032aa02831f94044cdc28a8287f8b29d01283c244236fda00ed4902",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "Aberdeen"
+          ],
+          [
+            "AC Ajaccio"
+          ],
+          [
+            "Milan"
+          ],
+          [
+            "UD Almería"
+          ],
+          [
+            "Angers SCO"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "team_long_name"
+        ],
+        "row_count": 128,
+        "distinct_rows": 128,
+        "row_set_sha256": "2b1f3276f032aa02831f94044cdc28a8287f8b29d01283c244236fda00ed4902",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "Aberdeen"
+          ],
+          [
+            "AC Ajaccio"
+          ],
+          [
+            "Milan"
+          ],
+          [
+            "UD Almería"
+          ],
+          [
+            "Angers SCO"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

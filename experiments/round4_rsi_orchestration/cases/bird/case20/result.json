@@ -1,0 +1,119 @@
+{
+  "dataset": "bird",
+  "number": 20,
+  "case_id": "D24-0430",
+  "time": "2026-11-28T17:43:20.258+08:00",
+  "database": "card_games",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "61ff474dc23b4c4fee1ad3a176dfae196ff976676df957f40ce661a95c83ebbb",
+    "backend.json": "cdeae2d9de9f0f750f0829f848b7aeced6dd17f586f73fa1520cce15b37ef0da"
+  },
+  "stages": {
+    "N1": {
+      "question": "Please list top two sets of cards with their IDs that have Italian-language cards and are located in the Shadowmoor block in alphabetical order."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "cards",
+          "foreign_data",
+          "sets"
+        ],
+        "adjusted": [
+          "set_translations",
+          "sets"
+        ],
+        "reference": [
+          "set_translations",
+          "sets"
+        ]
+      }
+    },
+    "N3": {
+      "title": "用套牌翻译并返回套牌名与编号",
+      "reason": "语言绑定在 set_translations，按套牌编号排序，输出名称与编号。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 430,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "预测 SQL 仅输出了 `s.id` 1 列（返回 2 行 `[[101], [485]]`，`col_subset=True`），遗漏了题干要求的套牌名称 `sets.name`（Gold 返回 `['name', 'id']` 2 列）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT s.name, s.id FROM set_translations t JOIN sets s ON t.setCode=s.code WHERE t.language='Italian' AND s.block='Shadowmoor' ORDER BY s.id ASC LIMIT 2"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "id"
+        ],
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "73aca457c49621c470224b89d461500badbc5a27ad8d241860b6d8061e8af8e7",
+        "elapsed_ms": 688,
+        "sample": [
+          [
+            101
+          ],
+          [
+            485
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "name",
+          "id"
+        ],
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "c0936fb684594fdcb70e005909da562c89019bffddb11d1d2ec92e45172bbe84",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "Eventide",
+            101
+          ],
+          [
+            "Shadowmoor",
+            485
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "name",
+          "id"
+        ],
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "c0936fb684594fdcb70e005909da562c89019bffddb11d1d2ec92e45172bbe84",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "Eventide",
+            101
+          ],
+          [
+            "Shadowmoor",
+            485
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

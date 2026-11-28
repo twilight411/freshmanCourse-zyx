@@ -1,0 +1,104 @@
+{
+  "dataset": "bird",
+  "number": 35,
+  "case_id": "D24-1314",
+  "time": "2026-11-28T17:43:28.005+08:00",
+  "database": "student_club",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "da6ebea3aafd054132225a888302a40591d13dda63be93dec3a5069240b27a13",
+    "backend.json": "36d040ad6661f69f3ce3bf7a87e74c627115574aadbd037478ed8ebaaaed0105"
+  },
+  "stages": {
+    "N1": {
+      "question": "Please list the full names of the students in the Student_Club that come from the Art and Design Department."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "major",
+          "member"
+        ],
+        "adjusted": [
+          "major",
+          "member"
+        ],
+        "reference": [
+          "major",
+          "member"
+        ]
+      }
+    },
+    "N3": {
+      "title": "专业部门使用完整枚举名",
+      "reason": "实库部门值包括 Department 后缀。保留成员与专业表的关系，再返回姓名。",
+      "source": "审阅页保留的人工 SQL",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1314,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "WHERE 条件将 major.department 过滤值写为 'Art and Design'，漏掉了实库中的 ' Department' 后缀（正确值为 'Art and Design Department'），导致预测返回 0 行（Gold 为 1 行 ['Amy', 'Firth']）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT m.first_name, m.last_name FROM member AS m\nJOIN major AS j ON m.link_to_major = j.major_id\nWHERE j.department = 'Art and Design Department'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "first_name",
+          "last_name"
+        ],
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 0,
+        "sample": []
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "first_name",
+          "last_name"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "ebc44bb4679dea38a388a82be5db0891018aa313e45fdb89f17dbfa7c1970767",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "Amy",
+            "Firth"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "first_name",
+          "last_name"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "ebc44bb4679dea38a388a82be5db0891018aa313e45fdb89f17dbfa7c1970767",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "Amy",
+            "Firth"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

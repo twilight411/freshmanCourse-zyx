@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 34,
+  "case_id": "D24-1294",
+  "database": "thrombosis_prediction",
+  "question": "Please list the patient's ID whose creatinine level is normal and whose anti Cardiolipin antibody concentration level is the highest.",
+  "dialect": "sqlite",
+  "tables": [
+    "Examination",
+    "Laboratory"
+  ],
+  "adjustment": {
+    "title": "先限定 CRE 再取抗体极值",
+    "reason": "只在 CRE 小于 1.5 的患者中对 aCL IgA 降序取首项，避免把全库极值套到子集上。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1294,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "子查询 SELECT MAX(`aCL IgA`) FROM Examination 在全表而非“CRE < 1.5 的患者子集”内求最大值，导致先取全库最高 aCL IgA 后再与 CRE < 1.5 求交集为空，预测返回 0 行（参考为 1567380）。"
+  },
+  "sql": {
+    "baseline": "SELECT DISTINCT E.ID\nFROM Examination E\nWHERE E.`aCL IgA` = (SELECT MAX(`aCL IgA`) FROM Examination)\n  AND E.ID IN (\n      SELECT L.ID\n      FROM Laboratory L\n      WHERE L.CRE < 1.5\n  );",
+    "adjusted": "SELECT e.ID FROM Examination e WHERE EXISTS(SELECT 1 FROM Laboratory l WHERE l.ID=e.ID AND l.CRE<1.5) ORDER BY e.`aCL IgA` DESC LIMIT 1",
+    "reference": "SELECT T2.ID FROM Laboratory AS T1 INNER JOIN Examination AS T2 ON T1.ID = T2.ID WHERE T1.CRE < 1.5 ORDER BY T2.`aCL IgA` DESC LIMIT 1"
+  }
+}

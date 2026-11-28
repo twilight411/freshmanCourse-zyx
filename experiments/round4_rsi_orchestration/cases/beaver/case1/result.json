@@ -2,14 +2,14 @@
   "dataset": "beaver",
   "number": 1,
   "case_id": "dw_real_2",
-  "time": "2026-11-28T16:56:39.179+08:00",
+  "time": "2026-11-28T17:43:11.137+08:00",
   "database": "dw",
   "dialect": "mysql",
   "execution": "fresh_local_sql_replay",
   "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
   "files_sha256": {
-    "frontend.json": "295f2ebe6cb14736b5aa5ecda8a5e18217bcb35da842c117a378454f1675ec92",
-    "backend.json": "fb2e0a4655a7a6d4b79f413c251063f8b641ea850ea98bfbe6eab873dc81d343"
+    "frontend.json": "70cb84804d6baf5a04ced64acc6f24ac691e7306fa6f876a431af62bfd246c98",
+    "backend.json": "790550e7887dc57d144046859efeae021708e39b88092b26bfaa5ac31a8994b8"
   },
   "stages": {
     "N1": {
@@ -56,7 +56,7 @@
         "row_count": 788,
         "distinct_rows": 788,
         "row_set_sha256": "c291a5275e00dea4ed92d1d4d348750e754828f94da23ce03fccfdfe79dbbb99",
-        "elapsed_ms": 94,
+        "elapsed_ms": 125,
         "sample": [
           [
             "[文本省略]",
@@ -95,7 +95,7 @@
         "row_count": 201,
         "distinct_rows": 201,
         "row_set_sha256": "2711e9b90cf14ba2192a3f60aa4e6d90b5976bc1bd62a94d3f3e820f7f654ced",
-        "elapsed_ms": 93,
+        "elapsed_ms": 109,
         "sample": [
           [
             "[文本省略]",
@@ -134,7 +134,7 @@
         "row_count": 201,
         "distinct_rows": 201,
         "row_set_sha256": "2711e9b90cf14ba2192a3f60aa4e6d90b5976bc1bd62a94d3f3e820f7f654ced",
-        "elapsed_ms": 94,
+        "elapsed_ms": 78,
         "sample": [
           [
             "[文本省略]",

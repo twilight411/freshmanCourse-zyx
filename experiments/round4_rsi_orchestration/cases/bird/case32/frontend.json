@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 32,
+  "case_id": "D24-1196",
+  "database": "thrombosis_prediction",
+  "question": "What is the most common sign of patients with SLE disease?",
+  "adjustment": {
+    "title": "按有效症状值计算频次",
+    "reason": "空值不应成为最常见症状。先排除空症状，按非空 Symptoms 的频次降序排序。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1196,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "排序时使用 `COUNT(*)` 而非 `COUNT(Symptoms)` 且未过滤 `Symptoms IS NOT NULL`，导致空值分组计为最大频次并返回 `[[None]]`，而 Gold 用 `COUNT(Symptoms)` 自动忽略 NULL 返回 `[['CNS lupus']]`。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "What is the most common sign of patients with SLE disease?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "Examination"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "空值不应成为最常见症状。先排除空症状，按非空 Symptoms 的频次降序排序。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT e.Symptoms FROM Examination e WHERE e.Diagnosis='SLE' AND e.Symptoms IS NOT NULL GROUP BY e.Symptoms ORDER BY COUNT(e.Symptoms) DESC LIMIT 1"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

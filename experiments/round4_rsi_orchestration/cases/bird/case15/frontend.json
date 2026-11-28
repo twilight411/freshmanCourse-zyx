@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 15,
+  "case_id": "D24-0255",
+  "database": "toxicology",
+  "question": "What proportion of single bonds are carcinogenic? Please provide your answer as a percentage with five decimal places.",
+  "adjustment": {
+    "title": "有效分子内的单键比例",
+    "reason": "以 INNER JOIN 保留能关联到分子的单键，并使用数值 ROUND 计算五位小数。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 255,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "模型使用 LEFT JOIN molecule 而非 Gold 的 INNER JOIN molecule，导致分母 COUNT(b.bond_id) 纳入了在 molecule 表中无匹配记录的单键，比例由 39.75203 降至 29.23632；同时使用 printf('%.5f', ...) 返回字符串而非数值。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "What proportion of single bonds are carcinogenic? Please provide your answer as a percentage with five decimal places."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "bond, molecule"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "以 INNER JOIN 保留能关联到分子的单键，并使用数值 ROUND 计算五位小数。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT ROUND(100.0*SUM(m.label='+')/COUNT(b.bond_id),5) AS percentage FROM bond b JOIN molecule m USING (molecule_id) WHERE b.bond_type='-'"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

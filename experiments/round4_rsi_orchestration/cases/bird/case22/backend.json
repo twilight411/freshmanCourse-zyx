@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 22,
+  "case_id": "D24-0500",
+  "database": "card_games",
+  "question": "Tell the Japanese name of the set which card \"Fellwar Stone\" is in it.",
+  "dialect": "sqlite",
+  "tables": [
+    "cards",
+    "set_translations"
+  ],
+  "adjustment": {
+    "title": "去掉空日文译名",
+    "reason": "保留 Fellwar Stone 的套牌翻译连接与日语条件，同时排除 translation 为空。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 500,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "缺少 `st.translation IS NOT NULL` 过滤条件，虽用 `DISTINCT` 命中全部 5 个有效译名，但多返回了 1 行 `NULL`（预测 6 行 vs 参考 5 行）。"
+  },
+  "sql": {
+    "baseline": "SELECT DISTINCT st.translation\nFROM cards AS c\nJOIN set_translations AS st ON c.setCode = st.setCode\nWHERE c.name = 'Fellwar Stone'\n  AND st.language = 'Japanese';",
+    "adjusted": "SELECT DISTINCT t.translation FROM set_translations t JOIN cards c USING (setCode) WHERE t.language='Japanese' AND c.name='Fellwar Stone' AND t.translation IS NOT NULL",
+    "reference": "SELECT T2.translation FROM cards AS T1 INNER JOIN set_translations AS T2 ON T2.setCode = T1.setCode WHERE T1.name = 'Fellwar Stone' AND T2.language = 'Japanese' AND T2.translation IS NOT NULL"
+  }
+}

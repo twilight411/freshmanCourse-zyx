@@ -1,0 +1,163 @@
+{
+  "dataset": "bird",
+  "number": 25,
+  "case_id": "D24-0866",
+  "time": "2026-11-28T17:43:24.783+08:00",
+  "database": "formula_1",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "b53c3af0066d6113fe9de14936ad81fbc17a034f5555de2897e7151c1c9f3671",
+    "backend.json": "0d811aa00df99697f017bf36e47afaa886eb2e3eaa8f209a7ca6d7bb0fd93f79"
+  },
+  "stages": {
+    "N1": {
+      "question": "Who was the player that got the lap time of 0:01:27 in the race No. 161? Show his introduction website."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "drivers",
+          "laptimes"
+        ],
+        "adjusted": [
+          "drivers",
+          "laptimes"
+        ],
+        "reference": [
+          "drivers",
+          "laptimes"
+        ]
+      }
+    },
+    "N3": {
+      "title": "恢复车手姓名的两个输出列",
+      "reason": "保留赛事和圈速筛选，同时投影名、姓和 URL 三列。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 866,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "模型漏选了题干“Who was the player”要求的车手姓名列 drivers.forename 和 drivers.surname，仅返回了 drivers.url 一列（预测 9 行 1 列，col_subset=True，参考为 9 行 3 列）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT DISTINCT d.forename,d.surname,d.url FROM drivers d JOIN lapTimes l USING (driverId) WHERE l.raceId=161 AND l.time LIKE '1:27%'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "url"
+        ],
+        "row_count": 9,
+        "distinct_rows": 9,
+        "row_set_sha256": "c500fe0263f412de2b39025637463bba4ea644d4c944775a69f0aa478bb29ffc",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "http://en.wikipedia.org/wiki/David_Coulthard"
+          ],
+          [
+            "http://en.wikipedia.org/wiki/Jarno_Trulli"
+          ],
+          [
+            "http://en.wikipedia.org/wiki/Jenson_Button"
+          ],
+          [
+            "http://en.wikipedia.org/wiki/Rubens_Barrichello"
+          ],
+          [
+            "http://en.wikipedia.org/wiki/Ralf_Schumacher"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "forename",
+          "surname",
+          "url"
+        ],
+        "row_count": 9,
+        "distinct_rows": 9,
+        "row_set_sha256": "db051c978ee2a3d8e675814617f62cf0aedcc02e72cf7e560c120be97b65104f",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "David",
+            "Coulthard",
+            "http://en.wikipedia.org/wiki/David_Coulthard"
+          ],
+          [
+            "Jarno",
+            "Trulli",
+            "http://en.wikipedia.org/wiki/Jarno_Trulli"
+          ],
+          [
+            "Jenson",
+            "Button",
+            "http://en.wikipedia.org/wiki/Jenson_Button"
+          ],
+          [
+            "Rubens",
+            "Barrichello",
+            "http://en.wikipedia.org/wiki/Rubens_Barrichello"
+          ],
+          [
+            "Ralf",
+            "Schumacher",
+            "http://en.wikipedia.org/wiki/Ralf_Schumacher"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "forename",
+          "surname",
+          "url"
+        ],
+        "row_count": 9,
+        "distinct_rows": 9,
+        "row_set_sha256": "db051c978ee2a3d8e675814617f62cf0aedcc02e72cf7e560c120be97b65104f",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "David",
+            "Coulthard",
+            "http://en.wikipedia.org/wiki/David_Coulthard"
+          ],
+          [
+            "Jarno",
+            "Trulli",
+            "http://en.wikipedia.org/wiki/Jarno_Trulli"
+          ],
+          [
+            "Jenson",
+            "Button",
+            "http://en.wikipedia.org/wiki/Jenson_Button"
+          ],
+          [
+            "Rubens",
+            "Barrichello",
+            "http://en.wikipedia.org/wiki/Rubens_Barrichello"
+          ],
+          [
+            "Ralf",
+            "Schumacher",
+            "http://en.wikipedia.org/wiki/Ralf_Schumacher"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

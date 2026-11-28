@@ -1,22 +1,27 @@
 {
   "dataset": "bird",
   "number": 4,
-  "case_id": "D24-0440",
-  "database": "card_games",
+  "case_id": "D24-0075",
+  "database": "california_schools",
+  "question": "What is the educational level name for the schools with Breakfast Provision 2 in county code 37? Indicate the name of the school.",
   "dialect": "sqlite",
   "tables": [
-    "cards",
-    "foreign_data"
+    "frpm",
+    "schools"
   ],
-  "question": "Which foreign language used by \"A Pedra Fellwar\"?",
   "adjustment": {
-    "title": "译名绑定到 foreign_data",
-    "reason": "外语标题用 foreign_data.name 精确匹配，语言取同一表的 language。cards.name 保存的是原卡名，不能按译名在该列直接查语言。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "从学校表取学段和校名",
+    "reason": "资助项目和县代码仍由 frpm 筛选。通过 CDSCode 绑定 schools，按题意投影学段和校名。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 75,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "未关联 schools 表获取 EILName，而是错用 frpm.`School Type`（返回 'Elementary Schools (Public)' 而非 'Elementary'）且将两列输出顺序颠倒，导致 8 行全部不匹配（overlap=0）。"
   },
   "sql": {
-    "baseline": "SELECT DISTINCT fd.language FROM cards c JOIN foreign_data fd ON fd.uuid = c.uuid WHERE c.name = 'A Pedra Fellwar'",
-    "adjusted": "SELECT DISTINCT fd.language FROM foreign_data fd WHERE fd.name = 'A Pedra Fellwar'",
-    "reference": "SELECT DISTINCT language FROM foreign_data WHERE name = 'A Pedra Fellwar'"
+    "baseline": "SELECT `School Name`, `School Type`\nFROM frpm\nWHERE `County Code` = '37'\n  AND `NSLP Provision Status` = 'Breakfast Provision 2';",
+    "adjusted": "SELECT s.EILName, s.School FROM schools s JOIN frpm f USING (CDSCode) WHERE f.`County Code`=37 AND f.`NSLP Provision Status`='Breakfast Provision 2'",
+    "reference": "SELECT T2.EILName, T2.School FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T1.`NSLP Provision Status` = 'Breakfast Provision 2' AND T1.`County Code` = 37"
   }
 }

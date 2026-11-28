@@ -1,0 +1,100 @@
+{
+  "dataset": "bird",
+  "number": 13,
+  "case_id": "D24-0227",
+  "time": "2026-11-28T17:43:14.438+08:00",
+  "database": "toxicology",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "083da0bc9b5be04c6ea6509a73effdd04beec98a40e45662b7da066116aa0145",
+    "backend.json": "d68c597225dc2c0feded73f260870d59c2350b2f457759f84181c656c1f78d9e"
+  },
+  "stages": {
+    "N1": {
+      "question": "What is the percentage of molecules that are carcinogenic? Please provide your answer as a percentage with three decimal places."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "molecule"
+        ],
+        "adjusted": [
+          "molecule"
+        ],
+        "reference": [
+          "molecule"
+        ]
+      }
+    },
+    "N3": {
+      "title": "按数值类型保留三位小数",
+      "reason": "把将结果转为文本的 printf 改成 ROUND，保留阳性分子百分比。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 227,
+      "source_primary_error": "Analytical & Structural",
+      "source_ambiguities": [],
+      "archived_diagnosis": "使用 printf('%.3f', ...) 返回字符串 '44.315'，而 Gold 使用 ROUND(..., 3) 返回浮点数 44.315，导致类型不匹配（TEXT vs REAL）且执行比对失败。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT ROUND(100.0*SUM(label='+')/COUNT(molecule_id),3) AS percentage FROM molecule"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "percentage"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "1d79d285f22afa04e7ca91a477f4aebfc620eac0becfb9063dbf0b34c05039eb",
+        "elapsed_ms": 47,
+        "sample": [
+          [
+            "44.315"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "percentage"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "444432a91c963ea71c1507cbb265050e0f75f87f84f885817454388242a74e17",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            44.315
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "ROUND(CAST(COUNT(CASE WHEN T.label = '+' THEN T.molecule_id ELSE NULL END) AS REAL) * 100 / COUNT(T.molecule_id),3)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "444432a91c963ea71c1507cbb265050e0f75f87f84f885817454388242a74e17",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            44.315
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

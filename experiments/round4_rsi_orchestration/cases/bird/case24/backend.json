@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 24,
+  "case_id": "D24-0698",
+  "database": "codebase_community",
+  "question": "How many comments and answers were left by the users on the post with the title 'Clustering 1D data'?",
+  "dialect": "sqlite",
+  "tables": [
+    "comments",
+    "posts"
+  ],
+  "adjustment": {
+    "title": "以单行两列返回评论数与回答数",
+    "reason": "两个统计字段都可从目标帖子直接取出，避免把两个数字用 UNION ALL 纵向堆叠。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 698,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "使用 UNION ALL 将 comments 计数与 posts 回答计数纵向拼成 2 行 1 列（预测返回 [[6], [4]]），而参考结果要求单行两列（[[6, 4]]），导致结果集形状与输出粒度不符（实际上可直接读取 posts.CommentCount 和 posts.AnswerCount）。"
+  },
+  "sql": {
+    "baseline": "SELECT COUNT(*)\nFROM comments\nWHERE PostId = (SELECT Id FROM posts WHERE Title = 'Clustering 1D data')\nUNION ALL\nSELECT COUNT(*)\nFROM posts\nWHERE ParentId = (SELECT Id FROM posts WHERE Title = 'Clustering 1D data')\n  AND PostTypeId = 2;",
+    "adjusted": "SELECT p.CommentCount AS comments,p.AnswerCount AS answers FROM posts p WHERE p.Title='Clustering 1D data'",
+    "reference": "SELECT CommentCount, AnswerCount FROM posts WHERE Title = 'Clustering 1D data'"
+  }
+}

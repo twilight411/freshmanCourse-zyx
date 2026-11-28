@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 18,
+  "case_id": "D24-0392",
+  "database": "card_games",
+  "question": "Pick 3 cards with rarity of uncommon, list down name these cards according to ascending order of it's ruling date.",
+  "adjustment": {
+    "title": "按卡牌名去重后再取前三",
+    "reason": "裁定表同一卡可有多条记录。先消除重复卡名，再对裁定日期排序并截取前三个卡名。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 392,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "在 cards 与 rulings（1:N）连接后未对 T1.name 使用 DISTINCT 去重，导致 LIMIT 3 返回的 3 行全部是同一张卡牌 'Guerrilla Tactics'（去重数 1 vs 参考 3）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Pick 3 cards with rarity of uncommon, list down name these cards according to ascending order of it's ruling date."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "cards, rulings"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "裁定表同一卡可有多条记录。先消除重复卡名，再对裁定日期排序并截取前三个卡名。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT DISTINCT c.name AS card_name FROM rulings r JOIN cards c USING (uuid) WHERE c.rarity='uncommon' ORDER BY r.date ASC LIMIT 3"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

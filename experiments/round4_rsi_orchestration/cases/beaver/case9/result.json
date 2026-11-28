@@ -2,14 +2,14 @@
   "dataset": "beaver",
   "number": 9,
   "case_id": "nova_395",
-  "time": "2026-11-28T16:56:42.889+08:00",
+  "time": "2026-11-28T17:43:14.968+08:00",
   "database": "nova",
   "dialect": "mysql",
   "execution": "fresh_local_sql_replay",
   "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
   "files_sha256": {
-    "frontend.json": "870fcb2199688a4b7f46986d3a62500d9fcf8f6c872a077e0f57e1746d1198de",
-    "backend.json": "6303238c7a195dd1ea4bd45c2e778ecc77858b7d9c69a88f433b0d34edc735e9"
+    "frontend.json": "99f7dfec1d4f89d893a7b76bd0dae17b09ee0bf848f9a72cbd3b40e689a6b1e8",
+    "backend.json": "ade01509183a74d4325ba2063f0810ce00e63f0ba9b269876118d2edba51d773"
   },
   "stages": {
     "N1": {
@@ -51,7 +51,7 @@
         "row_count": 4,
         "distinct_rows": 4,
         "row_set_sha256": "a555ccfc77405f80cb07ba47d57a7934c38b2089f188c2f53ffa225d3f4e9e97",
-        "elapsed_ms": 16,
+        "elapsed_ms": 32,
         "sample": [
           [
             "[文本省略]",
@@ -85,7 +85,7 @@
         "row_count": 4,
         "distinct_rows": 4,
         "row_set_sha256": "4014f538fbdac46baa529315b04f18cdac5be49f78a8227c6102f655640007b6",
-        "elapsed_ms": 16,
+        "elapsed_ms": 15,
         "sample": [
           [
             "[文本省略]",
@@ -119,7 +119,7 @@
         "row_count": 4,
         "distinct_rows": 4,
         "row_set_sha256": "4014f538fbdac46baa529315b04f18cdac5be49f78a8227c6102f655640007b6",
-        "elapsed_ms": 31,
+        "elapsed_ms": 16,
         "sample": [
           [
             "[文本省略]",

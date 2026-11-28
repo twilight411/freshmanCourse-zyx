@@ -1,22 +1,26 @@
 {
   "dataset": "bird",
   "number": 3,
-  "case_id": "D24-0199",
-  "database": "toxicology",
+  "case_id": "D24-0070",
+  "database": "california_schools",
+  "question": "How many active and closed District Community Day Schools are there in the county of Alpine?",
   "dialect": "sqlite",
   "tables": [
-    "atom",
-    "molecule"
+    "schools"
   ],
-  "question": "In the molecule containing sodium atoms, how many are non-carcinogenic?",
   "adjustment": {
-    "title": "按分子去重计数",
-    "reason": "atom 与 molecule 是多对一关系。把匹配钠的原子行映射到负类分子，再按 molecule_id 去重，避免多颗原子重复计数。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "使用学校组织类别代码",
+    "reason": "用 SOC=69 表示 District Community Day Schools，保留县和开闭状态条件。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 70,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "将 'District Community Day Schools' 错映射到 schools.EdOpsName 列（而非 SOC = 69 / SOCType），导致过滤无匹配，预测返回 0（参考 2）。"
   },
   "sql": {
-    "baseline": "SELECT COUNT(*) FROM atom JOIN molecule ON atom.molecule_id = molecule.molecule_id WHERE atom.element = 'na' AND molecule.label = '-'",
-    "adjusted": "SELECT COUNT(DISTINCT a.molecule_id) FROM atom a JOIN molecule m ON a.molecule_id = m.molecule_id WHERE a.element = 'na' AND m.label = '-'",
-    "reference": "SELECT COUNT(DISTINCT T2.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.element = 'na' AND T2.label = '-'"
+    "baseline": "SELECT COUNT(*)\nFROM schools\nWHERE County = 'Alpine'\n  AND StatusType IN ('Active', 'Closed')\n  AND EdOpsName = 'District Community Day Schools';",
+    "adjusted": "SELECT COUNT(School) FROM schools WHERE County='Alpine' AND StatusType IN ('Active','Closed') AND SOC=69",
+    "reference": "SELECT COUNT(School) FROM schools WHERE (StatusType = 'Closed' OR StatusType = 'Active') AND SOC = 69 AND County = 'Alpine'"
   }
 }

@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 12,
+  "case_id": "D24-0223",
+  "database": "toxicology",
+  "question": "What are the atom IDs of the bond TR000_2_5?",
+  "dialect": "sqlite",
+  "tables": [
+    "connected"
+  ],
+  "adjustment": {
+    "title": "将键的两端归到一个输出列",
+    "reason": "connected 双向保存每个键。按 bond_id 限定后取 atom_id 一列，两个方向分别给出两个原子。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 223,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "同时选取了 atom_id 和 atom_id2 两列，因 connected 双向存储输出 [['TR000_2', 'TR000_5'], ['TR000_5', 'TR000_2']]，比 Gold SQL 的单列 [['TR000_2'], ['TR000_5']] 多返回一列。"
+  },
+  "sql": {
+    "baseline": "SELECT atom_id, atom_id2\nFROM connected\nWHERE bond_id = 'TR000_2_5';",
+    "adjusted": "SELECT c.atom_id AS atom FROM connected c WHERE c.bond_id='TR000_2_5'",
+    "reference": "SELECT T.atom_id FROM connected AS T WHERE T.bond_id = 'TR000_2_5'"
+  }
+}

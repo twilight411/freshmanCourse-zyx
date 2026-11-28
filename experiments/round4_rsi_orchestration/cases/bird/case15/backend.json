@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 15,
+  "case_id": "D24-0255",
+  "database": "toxicology",
+  "question": "What proportion of single bonds are carcinogenic? Please provide your answer as a percentage with five decimal places.",
+  "dialect": "sqlite",
+  "tables": [
+    "bond",
+    "molecule"
+  ],
+  "adjustment": {
+    "title": "有效分子内的单键比例",
+    "reason": "以 INNER JOIN 保留能关联到分子的单键，并使用数值 ROUND 计算五位小数。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 255,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "模型使用 LEFT JOIN molecule 而非 Gold 的 INNER JOIN molecule，导致分母 COUNT(b.bond_id) 纳入了在 molecule 表中无匹配记录的单键，比例由 39.75203 降至 29.23632；同时使用 printf('%.5f', ...) 返回字符串而非数值。"
+  },
+  "sql": {
+    "baseline": "SELECT printf(\n  '%.5f',\n  SUM(CASE WHEN m.label = '+' THEN 1 ELSE 0 END) * 100.0 / COUNT(b.bond_id)\n) AS carcinogenic_single_bond_percentage\nFROM bond b\nLEFT JOIN molecule m ON b.molecule_id = m.molecule_id\nWHERE b.bond_type = '-';",
+    "adjusted": "SELECT ROUND(100.0*SUM(m.label='+')/COUNT(b.bond_id),5) AS percentage FROM bond b JOIN molecule m USING (molecule_id) WHERE b.bond_type='-'",
+    "reference": "SELECT ROUND(CAST(COUNT(CASE WHEN T2.label = '+' THEN T1.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T1.bond_id),5) FROM bond AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.bond_type = '-'"
+  }
+}

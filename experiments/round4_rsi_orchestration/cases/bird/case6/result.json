@@ -1,90 +1,93 @@
 {
   "dataset": "bird",
   "number": 6,
-  "case_id": "D24-1013",
-  "time": "2026-11-28T16:56:42.454+08:00",
-  "database": "formula_1",
+  "case_id": "D24-0089",
+  "time": "2026-11-28T17:43:11.958+08:00",
+  "database": "financial",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
   "metric": "BIRD SQLite exact-set EX",
   "files_sha256": {
-    "frontend.json": "c73644b5f78ab4bee86a3e63c64bc40d9c9cd90ac6a9f1433b6f81d0cc5b7264",
-    "backend.json": "a98adc0de0ae2804605cf44c3e98c9229daf9a29d6c924c84230b53c5fba6073"
+    "frontend.json": "92b26c599c428e80b4eff81ac54436d8c84c172a7863c7fd52ace10421c48567",
+    "backend.json": "5fbb13e6cac43f39a5849e2dd0516ac9afcbb1d17966dfa5992245dd8688f01f"
   },
   "stages": {
     "N1": {
-      "question": "What is the lap record for the Austrian Grand Prix Circuit?"
+      "question": "How many accounts who choose issuance after transaction are staying in East Bohemia region?"
     },
     "N2": {
       "tables_by_query": {
         "baseline": [
-          "circuits",
-          "races",
-          "results"
+          "account",
+          "district"
         ],
         "adjusted": [
-          "races",
-          "results"
+          "account",
+          "district"
         ],
         "reference": [
-          "circuits",
-          "races",
-          "results"
+          "account",
+          "district"
         ]
       }
     },
     "N3": {
-      "title": "用赛事范围约束圈速计算",
-      "reason": "对 SQL 候选保留目标赛事和年份的约束。旧轨迹里 N4 首次候选被范围规则拦截，第二次候选在正确赛事的圈速集合上计算。",
-      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+      "title": "使用实库存储的地区大小写",
+      "reason": "把 East Bohemia 改为库内的 east Bohemia。保留账户频率条件和地区连接。",
+      "source": "审阅页保留的人工 SQL",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 89,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "WHERE 条件中将 `district.A3` 写成 `'East Bohemia'`，而实库存储值为首字母小写的 `'east Bohemia'`，SQLite 区分大小写导致过滤命中为空（预测 0 vs 参考 13）。"
     },
     "N4": {
       "status": "validated",
-      "adjusted_sql": "SELECT MIN(results.fastestLapTime) AS lap_record FROM results JOIN races ON results.raceId = races.raceId WHERE races.name = 'Austrian Grand Prix'"
+      "adjusted_sql": "SELECT COUNT(a.account_id) FROM account AS a\nJOIN district AS d ON a.district_id = d.district_id\nWHERE a.frequency = 'POPLATEK PO OBRATU' AND d.A3 = 'east Bohemia'"
     },
     "N5": {
       "baseline": {
         "status": "ok",
         "columns": [
-          "lap_record"
+          "COUNT(*)"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
-        "elapsed_ms": 16,
+        "row_set_sha256": "a01f775a8d190c2846bfd7e53ed60575d8294329d7e52f2db7108f2a54f5922b",
+        "elapsed_ms": 0,
         "sample": [
           [
-            null
+            0
           ]
         ]
       },
       "adjusted": {
         "status": "ok",
         "columns": [
-          "lap_record"
+          "COUNT(a.account_id)"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "a984161dd0ea24c6218debd44fff8b1ca13a50a5e87ce2c8d6b2bd4a96504792",
-        "elapsed_ms": 16,
+        "row_set_sha256": "3a7e793af12df34f5d9ff732ddc0c60a7d577582f1316a0d95270b77144acaaf",
+        "elapsed_ms": 0,
         "sample": [
           [
-            "1:07.411"
+            13
           ]
         ]
       },
       "reference": {
         "status": "ok",
         "columns": [
-          "lap_record"
+          "COUNT(T2.account_id)"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "a984161dd0ea24c6218debd44fff8b1ca13a50a5e87ce2c8d6b2bd4a96504792",
-        "elapsed_ms": 15,
+        "row_set_sha256": "3a7e793af12df34f5d9ff732ddc0c60a7d577582f1316a0d95270b77144acaaf",
+        "elapsed_ms": 16,
         "sample": [
           [
-            "1:07.411"
+            13
           ]
         ]
       }

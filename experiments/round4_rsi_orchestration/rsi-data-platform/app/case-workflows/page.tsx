@@ -100,6 +100,7 @@ export default function CaseWorkflows() {
 
   const node = current?.frontend.nodes.find(({ id }) => id === active);
   const result = current?.result;
+  const visibleCases = cases.filter((item) => item.dataset === dataset);
   return (
     <main className="min-h-screen bg-slate-100 px-5 py-9 text-slate-900">
       <div className="mx-auto max-w-6xl">
@@ -108,7 +109,7 @@ export default function CaseWorkflows() {
           <h1 className="mt-2 text-3xl font-semibold">BIRD 与 BEAVER 工作流案例</h1>
         </header>
         <div className="grid gap-5 lg:grid-cols-[17rem_1fr]">
-          <aside aria-label="案例目录" className="rounded-xl border border-slate-200 bg-white p-4">
+          <aside aria-label="案例目录" className="rounded-xl border border-slate-200 bg-white p-4 lg:max-h-[80vh] lg:overflow-auto">
             <label className="block text-sm font-medium" htmlFor="dataset">数据集</label>
             <select id="dataset" value={dataset} disabled={running}
               onChange={(event) => select(event.target.value as Dataset, 1)}
@@ -116,8 +117,9 @@ export default function CaseWorkflows() {
               <option value="bird">{labels.bird}</option>
               <option value="beaver">{labels.beaver}</option>
             </select>
+            <p className="mt-2 text-sm text-slate-600">{visibleCases.length} 道案例</p>
             <ol className="mt-3 grid gap-1">
-              {cases.filter((item) => item.dataset === dataset).map((item) => (
+              {visibleCases.map((item) => (
                 <li key={item.case_id}>
                   <button type="button" disabled={running} aria-pressed={number === item.number}
                     aria-label={`case${item.number} ${item.case_id}`}

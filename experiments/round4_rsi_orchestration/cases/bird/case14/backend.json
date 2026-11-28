@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 14,
+  "case_id": "D24-0245",
+  "database": "toxicology",
+  "question": "What is the average number of bonds the atoms with the element iodine have?",
+  "dialect": "sqlite",
+  "tables": [
+    "atom",
+    "connected"
+  ],
+  "adjustment": {
+    "title": "分子和分母使用同一连接粒度",
+    "reason": "限定元素 i，按 connected.atom_id 单向连接，在同一连接结果里分别计数。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 245,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "关联 connected 表时使用了双向条件 a.atom_id = c.atom_id OR a.atom_id = c.atom_id2，但分子 COUNT(c.bond_id) 未对 bond_id 去重，导致每条键被重复计算两次，预测均值膨胀为 2.0（参考 1.0）。"
+  },
+  "sql": {
+    "baseline": "SELECT CAST(COUNT(c.bond_id) AS REAL) / (SELECT COUNT(*) FROM atom WHERE element = 'i')\nFROM atom a\nLEFT JOIN connected c ON a.atom_id = c.atom_id OR a.atom_id = c.atom_id2\nWHERE a.element = 'i';",
+    "adjusted": "SELECT 1.0*COUNT(c.bond_id)/COUNT(a.atom_id) AS bond_atom_ratio FROM connected c JOIN atom a USING (atom_id) WHERE a.element='i'",
+    "reference": "SELECT CAST(COUNT(T2.bond_id) AS REAL) / COUNT(T1.atom_id) FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id WHERE T1.element = 'i'"
+  }
+}

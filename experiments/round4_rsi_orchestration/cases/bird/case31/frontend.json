@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 31,
+  "case_id": "D24-1178",
+  "database": "thrombosis_prediction",
+  "question": "What was the gender of the first AORTITIS diagnosed patient?",
+  "adjustment": {
+    "title": "排除缺失的首次就诊日期",
+    "reason": "要求最早实际日期，先过滤 First Date 为空的 AORTITIS 记录，再升序选第一条。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1178,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "模型未过滤 `` `First Date` IS NOT NULL ``，在 SQLite 中 `ORDER BY ASC` 会将 `NULL` 排在最前，导致误取 `First Date` 为 NULL 的男性患者 `[['M']]`（Gold 为 `[['F']]`）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "What was the gender of the first AORTITIS diagnosed patient?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "Patient"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "要求最早实际日期，先过滤 First Date 为空的 AORTITIS 记录，再升序选第一条。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT p.SEX FROM Patient p WHERE p.Diagnosis='AORTITIS' AND p.`First Date` IS NOT NULL ORDER BY p.`First Date` LIMIT 1"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

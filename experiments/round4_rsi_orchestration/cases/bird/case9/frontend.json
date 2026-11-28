@@ -1,13 +1,18 @@
 {
   "dataset": "bird",
   "number": 9,
-  "case_id": "D24-1258",
-  "question": "How many patients with a normal Rhuematoid Factor has a positive measure of degree of coagulation?",
-  "database": "thrombosis_prediction",
+  "case_id": "D24-0173",
+  "database": "financial",
+  "question": "How often does account number 3 request an account statement to be released? What was the aim of debiting 3539 in total?",
   "adjustment": {
-    "title": "区分 RF 和 RA 字段",
-    "reason": "改绑到 Laboratory.RA，并使用数据中表示正常的 '-' 和 '+-'。相似缩写 RF 对应另一列，查询会选错化验口径。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "账户频率与订单用途分别取证",
+    "reason": "频率来自 account。订单按账户与用途聚合金额，筛选账户 3 的总额 3539。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 173,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "第一问错选 trans 表统计 k_symbol = 'SLUZBY' 的条数（返回 13）而非查询 account.frequency（参考为 'POPLATEK MESICNE'）；第二问也错查 trans 表且未限 account_id = 3 与聚合（碰巧匹配到 'POJISTNE'）。"
   },
   "edges": [
     {
@@ -43,32 +48,32 @@
     {
       "id": "N1",
       "label": "理解题意",
-      "detail": "How many patients with a normal Rhuematoid Factor has a positive measure of degree of coagulation?"
+      "detail": "How often does account number 3 request an account statement to be released? What was the aim of debiting 3539 in total?"
     },
     {
       "id": "N2",
       "label": "核对数据绑定",
-      "detail": "Examination, Laboratory, Patient"
+      "detail": "account, order, trans"
     },
     {
       "id": "N3",
       "label": "应用人工调整",
-      "detail": "改绑到 Laboratory.RA，并使用数据中表示正常的 '-' 和 '+-'。相似缩写 RF 对应另一列，查询会选错化验口径。"
+      "detail": "频率来自 account。订单按账户与用途聚合金额，筛选账户 3 的总额 3539。"
     },
     {
       "id": "N4",
       "label": "校验 SQL",
-      "detail": "SELECT COUNT(DISTINCT l.ID) FROM Laboratory l JOIN Examination e ON l.ID = e.ID WHERE l.RA IN ('-', '+-') AND e.KCT = '+'"
+      "detail": "SELECT a.frequency, o.k_symbol FROM account a JOIN `order` o USING (account_id) WHERE a.account_id=3 GROUP BY a.account_id,a.frequency,o.k_symbol HAVING SUM(o.amount)=3539"
     },
     {
       "id": "N5",
       "label": "只读执行",
-      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
     },
     {
       "id": "N6",
       "label": "比对并交付",
-      "detail": "比较三次实际查询结果。"
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
     }
   ]
 }

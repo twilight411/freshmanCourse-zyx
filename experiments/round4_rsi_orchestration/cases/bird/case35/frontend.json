@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 35,
+  "case_id": "D24-1314",
+  "database": "student_club",
+  "question": "Please list the full names of the students in the Student_Club that come from the Art and Design Department.",
+  "adjustment": {
+    "title": "专业部门使用完整枚举名",
+    "reason": "实库部门值包括 Department 后缀。保留成员与专业表的关系，再返回姓名。",
+    "source": "审阅页保留的人工 SQL",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1314,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "WHERE 条件将 major.department 过滤值写为 'Art and Design'，漏掉了实库中的 ' Department' 后缀（正确值为 'Art and Design Department'），导致预测返回 0 行（Gold 为 1 行 ['Amy', 'Firth']）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Please list the full names of the students in the Student_Club that come from the Art and Design Department."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "major, member"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "实库部门值包括 Department 后缀。保留成员与专业表的关系，再返回姓名。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT m.first_name, m.last_name FROM member AS m\nJOIN major AS j ON m.link_to_major = j.major_id\nWHERE j.department = 'Art and Design Department'"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

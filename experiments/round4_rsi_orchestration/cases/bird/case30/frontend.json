@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 30,
+  "case_id": "D24-1143",
+  "database": "european_football_2",
+  "question": "What was the highest score of the home team in the Netherlands Eredivisie league?",
+  "adjustment": {
+    "title": "使用完整的荷兰联赛名",
+    "reason": "使用 Netherlands Eredivisie 定位联赛，通过 league_id 找对应赛事的主队最大进球数。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1143,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "实库中 League.name 取值为 'Netherlands Eredivisie'，模型拆分过滤 c.name = 'Netherlands' AND l.name = 'Eredivisie' 导致无匹配比赛记录，MAX(home_team_goal) 返回 NULL（参考值为 10）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "What was the highest score of the home team in the Netherlands Eredivisie league?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "Country, League, Match"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "使用 Netherlands Eredivisie 定位联赛，通过 league_id 找对应赛事的主队最大进球数。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT MAX(m.home_team_goal) FROM Match m JOIN League l ON m.league_id=l.id WHERE l.name='Netherlands Eredivisie'"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

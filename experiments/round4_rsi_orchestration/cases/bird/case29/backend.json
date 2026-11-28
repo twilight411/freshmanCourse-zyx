@@ -1,0 +1,28 @@
+{
+  "dataset": "bird",
+  "number": 29,
+  "case_id": "D24-1142",
+  "database": "european_football_2",
+  "question": "In the 2015–2016 season, how many games were played in the Italian Serie A league?",
+  "dialect": "sqlite",
+  "tables": [
+    "Country",
+    "League",
+    "Match"
+  ],
+  "adjustment": {
+    "title": "使用完整的意大利联赛名",
+    "reason": "查询联赛表中的完整枚举 Italy Serie A，保留 2015/2016 赛季条件。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1142,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "实库中 League.name 存储为包含国家前缀的 'Italy Serie A'，但模型将国家与联赛名拆分并过滤 l.name = 'Serie A'，导致 WHERE 条件匹配 0 行，COUNT(*) 返回 0（参考值为 380）。"
+  },
+  "sql": {
+    "baseline": "SELECT COUNT(*)\nFROM \"Match\" AS m\nJOIN League AS l ON m.league_id = l.id\nJOIN Country AS c ON l.country_id = c.id\nWHERE m.season = '2015/2016'\n  AND c.name = 'Italy'\n  AND l.name = 'Serie A';",
+    "adjusted": "SELECT COUNT(m.id) FROM League l JOIN Match m ON m.league_id=l.id WHERE m.season='2015/2016' AND l.name='Italy Serie A'",
+    "reference": "SELECT COUNT(t2.id) FROM League AS t1 INNER JOIN Match AS t2 ON t1.id = t2.league_id WHERE t1.name = 'Italy Serie A' AND t2.season = '2015/2016'"
+  }
+}

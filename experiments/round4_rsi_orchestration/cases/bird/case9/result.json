@@ -1,89 +1,98 @@
 {
   "dataset": "bird",
   "number": 9,
-  "case_id": "D24-1258",
-  "time": "2026-11-28T16:56:50.966+08:00",
-  "database": "thrombosis_prediction",
+  "case_id": "D24-0173",
+  "time": "2026-11-28T17:43:13.001+08:00",
+  "database": "financial",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
   "metric": "BIRD SQLite exact-set EX",
   "files_sha256": {
-    "frontend.json": "f9c634ebb83c5275720f4c0d4303c4a6c4bcc105133050ef0960b6e89b3ab76b",
-    "backend.json": "bd1fdb268fcf7b11ee708e134e27d8f1b9a237d6e7c4b49407ea7b1cd5d7099a"
+    "frontend.json": "7d9e2e2fba2d1663df5c784051f76ceda171a6800ba1c31b04d7421e5f62b1b0",
+    "backend.json": "b63b889fa509f2c38fa27fc2c0a0a13b97b331254af3e020baf407f911ecf386"
   },
   "stages": {
     "N1": {
-      "question": "How many patients with a normal Rhuematoid Factor has a positive measure of degree of coagulation?"
+      "question": "How often does account number 3 request an account statement to be released? What was the aim of debiting 3539 in total?"
     },
     "N2": {
       "tables_by_query": {
         "baseline": [
-          "examination",
-          "laboratory"
+          "trans"
         ],
         "adjusted": [
-          "examination",
-          "laboratory"
+          "account",
+          "order"
         ],
         "reference": [
-          "examination",
-          "laboratory",
-          "patient"
+          "account",
+          "order"
         ]
       }
     },
     "N3": {
-      "title": "区分 RF 和 RA 字段",
-      "reason": "改绑到 Laboratory.RA，并使用数据中表示正常的 '-' 和 '+-'。相似缩写 RF 对应另一列，查询会选错化验口径。",
-      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+      "title": "账户频率与订单用途分别取证",
+      "reason": "频率来自 account。订单按账户与用途聚合金额，筛选账户 3 的总额 3539。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 173,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "第一问错选 trans 表统计 k_symbol = 'SLUZBY' 的条数（返回 13）而非查询 account.frequency（参考为 'POPLATEK MESICNE'）；第二问也错查 trans 表且未限 account_id = 3 与聚合（碰巧匹配到 'POJISTNE'）。"
     },
     "N4": {
       "status": "validated",
-      "adjusted_sql": "SELECT COUNT(DISTINCT l.ID) FROM Laboratory l JOIN Examination e ON l.ID = e.ID WHERE l.RA IN ('-', '+-') AND e.KCT = '+'"
+      "adjusted_sql": "SELECT a.frequency, o.k_symbol FROM account a JOIN `order` o USING (account_id) WHERE a.account_id=3 GROUP BY a.account_id,a.frequency,o.k_symbol HAVING SUM(o.amount)=3539"
     },
     "N5": {
       "baseline": {
         "status": "ok",
         "columns": [
-          "COUNT(DISTINCT Laboratory.ID)"
+          "statement_request_count",
+          "aim"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "a01f775a8d190c2846bfd7e53ed60575d8294329d7e52f2db7108f2a54f5922b",
-        "elapsed_ms": 0,
+        "row_set_sha256": "61a9f77f02d633cd0c69644ec16192a7362ac782d2bef4054c3bb5dc09b4ad49",
+        "elapsed_ms": 329,
         "sample": [
           [
-            0
+            13,
+            "POJISTNE"
           ]
         ]
       },
       "adjusted": {
         "status": "ok",
         "columns": [
-          "COUNT(DISTINCT l.ID)"
+          "frequency",
+          "k_symbol"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "2d9225aba2fae476d95cebd9c21865999cdaaa398b9d8da937fcf436bd02155d",
-        "elapsed_ms": 16,
+        "row_set_sha256": "695689596990fd8d1629ca25ceb238dd939689901685e2cf909d3cd6e721dbc0",
+        "elapsed_ms": 15,
         "sample": [
           [
-            1
+            "POPLATEK MESICNE",
+            "POJISTNE"
           ]
         ]
       },
       "reference": {
         "status": "ok",
         "columns": [
-          "COUNT(DISTINCT T1.ID)"
+          "frequency",
+          "k_symbol"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "2d9225aba2fae476d95cebd9c21865999cdaaa398b9d8da937fcf436bd02155d",
+        "row_set_sha256": "695689596990fd8d1629ca25ceb238dd939689901685e2cf909d3cd6e721dbc0",
         "elapsed_ms": 0,
         "sample": [
           [
-            1
+            "POPLATEK MESICNE",
+            "POJISTNE"
           ]
         ]
       }

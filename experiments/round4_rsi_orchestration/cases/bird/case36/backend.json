@@ -1,0 +1,29 @@
+{
+  "dataset": "bird",
+  "number": 36,
+  "case_id": "D24-1464",
+  "database": "student_club",
+  "question": "Write the full names of students who received funds on the date of 9/9/2019 and include the amount received.",
+  "dialect": "sqlite",
+  "tables": [
+    "attendance",
+    "event",
+    "income",
+    "member"
+  ],
+  "adjustment": {
+    "title": "统一日期格式并保留已出席成员",
+    "reason": "将日期写成 ISO 格式。根据出席记录限定成员并按最终三列去重。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1464,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "WHERE 条件中直接沿用题干的日期字面量 '9/9/2019'，而库中 income.date_received 存储为 ISO 格式 '2019-09-09'，导致过滤匹配失败返回 0 行（Gold 为 2 行）。"
+  },
+  "sql": {
+    "baseline": "SELECT member.first_name, member.last_name, income.amount\nFROM member\nJOIN income ON member.member_id = income.link_to_member\nWHERE income.date_received = '9/9/2019';",
+    "adjusted": "SELECT DISTINCT m.first_name,m.last_name,i.amount FROM member m JOIN income i ON i.link_to_member=m.member_id WHERE i.date_received='2019-09-09' AND EXISTS(SELECT 1 FROM attendance a JOIN event e ON e.event_id=a.link_to_event WHERE a.link_to_member=m.member_id)",
+    "reference": "SELECT DISTINCT T3.first_name, T3.last_name, T4.amount FROM event AS T1 INNER JOIN attendance AS T2 ON T1.event_id = T2.link_to_event INNER JOIN member AS T3 ON T3.member_id = T2.link_to_member INNER JOIN income AS T4 ON T4.link_to_member = T3.member_id WHERE T4.date_received = '2019-09-09'"
+  }
+}

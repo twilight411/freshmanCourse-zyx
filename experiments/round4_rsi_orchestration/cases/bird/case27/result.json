@@ -1,0 +1,100 @@
+{
+  "dataset": "bird",
+  "number": 27,
+  "case_id": "D24-1022",
+  "time": "2026-11-28T17:43:25.941+08:00",
+  "database": "european_football_2",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "4b09cc96e03d07a7b283a6ec6463983e7ea3324453bac2b84f9954b94304c319",
+    "backend.json": "832a8f4f1d52f708753b0769b13b12e647de52b0c4a19214c33bbe9f61c101e6"
+  },
+  "stages": {
+    "N1": {
+      "question": "What is the preferred foot when attacking of the player with the lowest potential?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "player_attributes"
+        ],
+        "adjusted": [
+          "player_attributes"
+        ],
+        "reference": [
+          "player_attributes"
+        ]
+      }
+    },
+    "N3": {
+      "title": "排除最小潜力排序中的空值",
+      "reason": "先剔除潜力未知的记录，再排序取球员偏好脚。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1022,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "未添加 WHERE potential IS NOT NULL 过滤空值；SQLite 中 ASC 排序将 NULL 排在最前，导致预测返回 [[None]]（has_null=True），而参考结果为 [['right']]。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT p.preferred_foot FROM Player_Attributes p WHERE p.potential IS NOT NULL ORDER BY p.potential ASC LIMIT 1"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "preferred_foot"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
+        "elapsed_ms": 203,
+        "sample": [
+          [
+            null
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "preferred_foot"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "aca38f24fcc2fd57b7543b165170e0126722dd0ccd32828fd938c8f42454e3d1",
+        "elapsed_ms": 234,
+        "sample": [
+          [
+            "right"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "preferred_foot"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "aca38f24fcc2fd57b7543b165170e0126722dd0ccd32828fd938c8f42454e3d1",
+        "elapsed_ms": 235,
+        "sample": [
+          [
+            "right"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

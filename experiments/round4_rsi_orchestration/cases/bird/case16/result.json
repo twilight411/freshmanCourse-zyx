@@ -1,0 +1,130 @@
+{
+  "dataset": "bird",
+  "number": 16,
+  "case_id": "D24-0357",
+  "time": "2026-11-28T17:43:16.139+08:00",
+  "database": "card_games",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "03e151868abc979849b53b74f83f962f7927cafa8d68de41aebdb759009151e3",
+    "backend.json": "cb992d27de750ff97e7cec99a2e45528a8211de63a88ff8a4536f6ba104dc3dc"
+  },
+  "stages": {
+    "N1": {
+      "question": "What type of promotion is of card 'Duress'?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "cards"
+        ],
+        "adjusted": [
+          "cards"
+        ],
+        "reference": [
+          "cards"
+        ]
+      }
+    },
+    "N3": {
+      "title": "排除缺失的促销类型",
+      "reason": "先限定卡名 Duress，再排除没有促销类型的印刷版本。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 357,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "遗漏 `promoTypes IS NOT NULL` 过滤条件，导致把非促销印刷版本也查出，返回 29 行且包含大量 `NULL`（Gold 仅返回 4 行非空值）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT c.promoTypes AS promotion FROM cards c WHERE c.name='Duress' AND c.promoTypes IS NOT NULL"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "promoTypes"
+        ],
+        "row_count": 29,
+        "distinct_rows": 4,
+        "row_set_sha256": "9aebcae8528d94a5266c27c72ca8e4cc01676cbb2b0801e7ed623d29807d52e2",
+        "elapsed_ms": 218,
+        "sample": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "promotion"
+        ],
+        "row_count": 4,
+        "distinct_rows": 3,
+        "row_set_sha256": "a284df167ab979e77d94690898e3fa9527173885f397f9c304c761a4ad3704b5",
+        "elapsed_ms": 188,
+        "sample": [
+          [
+            "tourney,fnm"
+          ],
+          [
+            "arenaleague"
+          ],
+          [
+            "mediainsert"
+          ],
+          [
+            "mediainsert"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "promoTypes"
+        ],
+        "row_count": 4,
+        "distinct_rows": 3,
+        "row_set_sha256": "a284df167ab979e77d94690898e3fa9527173885f397f9c304c761a4ad3704b5",
+        "elapsed_ms": 172,
+        "sample": [
+          [
+            "tourney,fnm"
+          ],
+          [
+            "arenaleague"
+          ],
+          [
+            "mediainsert"
+          ],
+          [
+            "mediainsert"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

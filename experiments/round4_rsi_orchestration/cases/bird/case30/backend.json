@@ -1,0 +1,28 @@
+{
+  "dataset": "bird",
+  "number": 30,
+  "case_id": "D24-1143",
+  "database": "european_football_2",
+  "question": "What was the highest score of the home team in the Netherlands Eredivisie league?",
+  "dialect": "sqlite",
+  "tables": [
+    "Country",
+    "League",
+    "Match"
+  ],
+  "adjustment": {
+    "title": "使用完整的荷兰联赛名",
+    "reason": "使用 Netherlands Eredivisie 定位联赛，通过 league_id 找对应赛事的主队最大进球数。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1143,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "实库中 League.name 取值为 'Netherlands Eredivisie'，模型拆分过滤 c.name = 'Netherlands' AND l.name = 'Eredivisie' 导致无匹配比赛记录，MAX(home_team_goal) 返回 NULL（参考值为 10）。"
+  },
+  "sql": {
+    "baseline": "SELECT MAX(m.home_team_goal) AS highest_home_team_score\nFROM \"Match\" m\nJOIN Country c ON m.country_id = c.id\nJOIN League l ON m.league_id = l.id\nWHERE c.name = 'Netherlands'\n  AND l.name = 'Eredivisie';",
+    "adjusted": "SELECT MAX(m.home_team_goal) FROM Match m JOIN League l ON m.league_id=l.id WHERE l.name='Netherlands Eredivisie'",
+    "reference": "SELECT MAX(t2.home_team_goal) FROM League AS t1 INNER JOIN Match AS t2 ON t1.id = t2.league_id WHERE t1.name = 'Netherlands Eredivisie'"
+  }
+}

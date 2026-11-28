@@ -1,23 +1,28 @@
 {
   "dataset": "bird",
   "number": 9,
-  "case_id": "D24-1258",
-  "database": "thrombosis_prediction",
+  "case_id": "D24-0173",
+  "database": "financial",
+  "question": "How often does account number 3 request an account statement to be released? What was the aim of debiting 3539 in total?",
   "dialect": "sqlite",
   "tables": [
-    "Examination",
-    "Laboratory",
-    "Patient"
+    "account",
+    "order",
+    "trans"
   ],
-  "question": "How many patients with a normal Rhuematoid Factor has a positive measure of degree of coagulation?",
   "adjustment": {
-    "title": "区分 RF 和 RA 字段",
-    "reason": "改绑到 Laboratory.RA，并使用数据中表示正常的 '-' 和 '+-'。相似缩写 RF 对应另一列，查询会选错化验口径。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "账户频率与订单用途分别取证",
+    "reason": "频率来自 account。订单按账户与用途聚合金额，筛选账户 3 的总额 3539。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 173,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "第一问错选 trans 表统计 k_symbol = 'SLUZBY' 的条数（返回 13）而非查询 account.frequency（参考为 'POPLATEK MESICNE'）；第二问也错查 trans 表且未限 account_id = 3 与聚合（碰巧匹配到 'POJISTNE'）。"
   },
   "sql": {
-    "baseline": "SELECT COUNT(DISTINCT Laboratory.ID) FROM Laboratory JOIN Examination ON Laboratory.ID = Examination.ID WHERE Laboratory.RF IN ('-', '+-') AND Examination.KCT = '+'",
-    "adjusted": "SELECT COUNT(DISTINCT l.ID) FROM Laboratory l JOIN Examination e ON l.ID = e.ID WHERE l.RA IN ('-', '+-') AND e.KCT = '+'",
-    "reference": "SELECT COUNT(DISTINCT T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID INNER JOIN Examination AS T3 ON T3.ID = T2.ID WHERE (T2.RA = '-' OR T2.RA = '+-') AND T3.KCT = '+'"
+    "baseline": "SELECT \n  (SELECT COUNT(*) FROM trans WHERE account_id = 3 AND k_symbol = 'SLUZBY') AS statement_request_count,\n  (SELECT k_symbol FROM trans WHERE type = 'VYDAJ' AND amount = 3539) AS aim;",
+    "adjusted": "SELECT a.frequency, o.k_symbol FROM account a JOIN `order` o USING (account_id) WHERE a.account_id=3 GROUP BY a.account_id,a.frequency,o.k_symbol HAVING SUM(o.amount)=3539",
+    "reference": "SELECT T1.frequency, T2.k_symbol FROM account AS T1 INNER JOIN (SELECT account_id, k_symbol, SUM(amount) AS total_amount FROM `order` GROUP BY account_id, k_symbol) AS T2 ON T1.account_id = T2.account_id WHERE T1.account_id = 3 AND T2.total_amount = 3539"
   }
 }

@@ -1,86 +1,101 @@
 {
   "dataset": "bird",
   "number": 5,
-  "case_id": "D24-0882",
-  "time": "2026-11-28T16:56:42.134+08:00",
-  "database": "formula_1",
+  "case_id": "D24-0077",
+  "time": "2026-11-28T17:43:11.693+08:00",
+  "database": "california_schools",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
   "metric": "BIRD SQLite exact-set EX",
   "files_sha256": {
-    "frontend.json": "95e51c7e6fe0ee9ea121ed2cdda986980733ef0a28fe54eeb11475ff3e385cb8",
-    "backend.json": "181a7da4fa1e7a03b010fa888b2a61969086e46fd1fdb19693bc4158e1c7e9c9"
+    "frontend.json": "4489912f49ed3792429b35567915e10afab8b9c598a96e82d88d971407e88c3f",
+    "backend.json": "fbf5cc96bb9e29a6b9c38e4f8872d961934c4cb358614a0f6eb85d63ad376781"
   },
   "stages": {
     "N1": {
-      "question": "Which year was the first Singapore Grand Prix?"
+      "question": "Which schools served a grade span of Kindergarten to 9th grade in the county of Los Angeles and what is its Percent (%) Eligible FRPM (Ages 5-17)?"
     },
     "N2": {
       "tables_by_query": {
         "baseline": [
-          "circuits",
-          "races"
+          "frpm"
         ],
         "adjusted": [
-          "races"
+          "frpm",
+          "schools"
         ],
         "reference": [
-          "races"
+          "frpm",
+          "schools"
         ]
       }
     },
     "N3": {
-      "title": "以赛事名筛选首年",
-      "reason": "用 races.name 锁定 Singapore Grand Prix，再按年份取最早一届。赛道地点或赛道名无法等同于特定赛事。",
-      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+      "title": "学校年级范围与资格比例分开绑定",
+      "reason": "用 schools.GSserved 判断 K-9，按 frpm 的人数和入学数计算百分比。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 77,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "未关联 schools 表，改用 frpm.`Low Grade` = 'K' AND `High Grade` = '9' 替代 schools.GSserved = 'K-9'，导致返回 0 行（参考 2 行）；同时直接取了库中 0~1 小数列 `Percent (%) Eligible FRPM (Ages 5-17)` 而未按 Evidence 公式乘 100。"
     },
     "N4": {
       "status": "validated",
-      "adjusted_sql": "SELECT MIN(year) AS year FROM races WHERE name = 'Singapore Grand Prix'"
+      "adjusted_sql": "SELECT s.School, 100*f.`FRPM Count (Ages 5-17)`/f.`Enrollment (Ages 5-17)` AS rate FROM schools s JOIN frpm f USING (CDSCode) WHERE s.County='Los Angeles' AND s.GSserved='K-9'"
     },
     "N5": {
       "baseline": {
         "status": "ok",
         "columns": [
-          "year"
+          "School Name",
+          "Percent (%) Eligible FRPM (Ages 5-17)"
         ],
-        "row_count": 1,
-        "distinct_rows": 1,
-        "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
-        "elapsed_ms": 0,
-        "sample": [
-          [
-            null
-          ]
-        ]
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 63,
+        "sample": []
       },
       "adjusted": {
         "status": "ok",
         "columns": [
-          "year"
+          "School",
+          "rate"
         ],
-        "row_count": 1,
-        "distinct_rows": 1,
-        "row_set_sha256": "0e4e60399270c27c75999781594af4b98d829737e302d9f4b6e49b37ff74ecb5",
-        "elapsed_ms": 0,
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "242c28d568beb5a768c9e202061c85e5bdc5f71ccea452ec6381510f9e491577",
+        "elapsed_ms": 15,
         "sample": [
           [
-            2008
+            "White Oak Elementary",
+            3.755868544600939
+          ],
+          [
+            "The Accelerated",
+            97.63888888888889
           ]
         ]
       },
       "reference": {
         "status": "ok",
         "columns": [
-          "year"
+          "School",
+          "T1.`FRPM Count (Ages 5-17)` * 100 / T1.`Enrollment (Ages 5-17)`"
         ],
-        "row_count": 1,
-        "distinct_rows": 1,
-        "row_set_sha256": "0e4e60399270c27c75999781594af4b98d829737e302d9f4b6e49b37ff74ecb5",
-        "elapsed_ms": 16,
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "242c28d568beb5a768c9e202061c85e5bdc5f71ccea452ec6381510f9e491577",
+        "elapsed_ms": 47,
         "sample": [
           [
-            2008
+            "White Oak Elementary",
+            3.755868544600939
+          ],
+          [
+            "The Accelerated",
+            97.63888888888889
           ]
         ]
       }

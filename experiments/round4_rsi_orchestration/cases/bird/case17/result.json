@@ -1,0 +1,121 @@
+{
+  "dataset": "bird",
+  "number": 17,
+  "case_id": "D24-0359",
+  "time": "2026-11-28T17:43:16.777+08:00",
+  "database": "card_games",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "66262da8619a79ac722fa533728bb2c744d85149fb9eb1cebc33d9d7bf0dd3b1",
+    "backend.json": "c12d802eb450752db419375c4e993d8ce9df753c0c943670bb022f07308c43f0"
+  },
+  "stages": {
+    "N1": {
+      "question": "What is the type of the card \"Ancestor's Chosen\" as originally printed?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "cards"
+        ],
+        "adjusted": [
+          "cards"
+        ],
+        "reference": [
+          "cards"
+        ]
+      }
+    },
+    "N3": {
+      "title": "排除缺失的原始卡牌类型",
+      "reason": "该卡的多个版本可能缺少 originalType。保留具有实际原始类型的记录。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 359,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "遗漏 `originalType IS NOT NULL` 过滤条件，导致比 Gold（3 行）多返回了 1 行 `NULL`（共 4 行）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT c.originalType AS original_type FROM cards c WHERE c.name='Ancestor''s Chosen' AND c.originalType IS NOT NULL"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "originalType"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "3fc3011b074ab5b5bc8d08ddb6f2e3cbbf4b16916d260c528e09a089422a88cb",
+        "elapsed_ms": 140,
+        "sample": [
+          [
+            "Creature - Human Cleric"
+          ],
+          [
+            null
+          ],
+          [
+            "Creature - Cleric"
+          ],
+          [
+            "Creature — Human Cleric"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "original_type"
+        ],
+        "row_count": 3,
+        "distinct_rows": 3,
+        "row_set_sha256": "3cb935862cd885630b9daf16365cad519215c3b56ab0bfcb88c0247a5d3fbc34",
+        "elapsed_ms": 172,
+        "sample": [
+          [
+            "Creature - Human Cleric"
+          ],
+          [
+            "Creature - Cleric"
+          ],
+          [
+            "Creature — Human Cleric"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "originalType"
+        ],
+        "row_count": 3,
+        "distinct_rows": 3,
+        "row_set_sha256": "3cb935862cd885630b9daf16365cad519215c3b56ab0bfcb88c0247a5d3fbc34",
+        "elapsed_ms": 156,
+        "sample": [
+          [
+            "Creature - Human Cleric"
+          ],
+          [
+            "Creature - Cleric"
+          ],
+          [
+            "Creature — Human Cleric"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

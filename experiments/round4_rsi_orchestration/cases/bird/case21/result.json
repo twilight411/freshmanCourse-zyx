@@ -1,0 +1,136 @@
+{
+  "dataset": "bird",
+  "number": 21,
+  "case_id": "D24-0431",
+  "time": "2026-11-28T17:43:21.157+08:00",
+  "database": "card_games",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "4b3ee475f50b85077d3bea98179fbbfa130cfe1d3b9c45eb195d7b4a1ab41b37",
+    "backend.json": "7660d263d9254bfa09a2036510e628be87f4c6eca8caf848fa655af8e2d77e12"
+  },
+  "stages": {
+    "N1": {
+      "question": "Which set is not available outside of the United States and has foil cards with Japanese writing on them? Please include the set ID in your response."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "cards",
+          "foreign_data",
+          "sets"
+        ],
+        "adjusted": [
+          "set_translations",
+          "sets"
+        ],
+        "reference": [
+          "set_translations",
+          "sets"
+        ]
+      }
+    },
+    "N3": {
+      "title": "修正海外发行条件与套牌语言来源",
+      "reason": "使用 isForeignOnly=0，用套牌翻译限定日语，返回套牌名和编号。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 431,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "预测 SQL 将“not available outside of the United States”误写为 `s.isForeignOnly = 1`（应为 `0`），同时关联了 `cards` 与 `foreign_data` 且漏选 `s.name`，导致返回 0 行（Gold 返回 10 行 2 列）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT s.name,s.id FROM set_translations t JOIN sets s ON t.setCode=s.code WHERE s.isFoilOnly=1 AND s.isForeignOnly=0 AND t.language='Japanese'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "id"
+        ],
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 688,
+        "sample": []
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "name",
+          "id"
+        ],
+        "row_count": 10,
+        "distinct_rows": 10,
+        "row_set_sha256": "01f4b2704fd86968e17a2b303e2971d783b6d1ebd835a963823725f86dff6059",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "Commander's Arsenal",
+            50
+          ],
+          [
+            "Premium Deck Series: Fire and Lightning",
+            307
+          ],
+          [
+            "From the Vault: Exiled",
+            522
+          ],
+          [
+            "From the Vault: Relics",
+            523
+          ],
+          [
+            "From the Vault: Legends",
+            524
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "name",
+          "id"
+        ],
+        "row_count": 10,
+        "distinct_rows": 10,
+        "row_set_sha256": "01f4b2704fd86968e17a2b303e2971d783b6d1ebd835a963823725f86dff6059",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "Commander's Arsenal",
+            50
+          ],
+          [
+            "Premium Deck Series: Fire and Lightning",
+            307
+          ],
+          [
+            "From the Vault: Exiled",
+            522
+          ],
+          [
+            "From the Vault: Relics",
+            523
+          ],
+          [
+            "From the Vault: Legends",
+            524
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

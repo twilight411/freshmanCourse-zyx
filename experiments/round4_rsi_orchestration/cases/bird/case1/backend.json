@@ -1,23 +1,26 @@
 {
   "dataset": "bird",
   "number": 1,
-  "case_id": "D24-0009",
+  "case_id": "D24-0001",
   "database": "california_schools",
+  "question": "Please list the lowest three eligible free rates for students aged 5-17 in continuation schools.",
   "dialect": "sqlite",
   "tables": [
-    "frpm",
-    "satscores",
-    "schools"
+    "frpm"
   ],
-  "question": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?",
   "adjustment": {
-    "title": "跨表字段与存储值重绑",
-    "reason": "数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "资助比例与学校类型的字段绑定",
+    "reason": "用 Educational Option Type 筛选继续教育学校。沿用审阅页人工 SQL 的 SQLite 整型比例口径，并排除无效分母。",
+    "source": "审阅页保留的人工 SQL",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "将“继续教育学校”错误映射到 frpm.`School Type` 列（应为 `Educational Option Type`），导致 WHERE 条件无匹配行，预测返回 0 行（参考为 3 行）。"
   },
   "sql": {
-    "baseline": "SELECT COUNT(*) FROM satscores JOIN schools ON satscores.cds = schools.CDSCode WHERE satscores.AvgScrMath > 560 AND schools.FundingType = 'Directly Funded'",
-    "adjusted": "SELECT COUNT(*) FROM (SELECT frpm.CDSCode FROM frpm JOIN satscores ON satscores.cds = frpm.CDSCode WHERE satscores.AvgScrMath > 560 AND frpm.\"Charter Funding Type\" = 'Directly funded' GROUP BY frpm.CDSCode)",
-    "reference": "SELECT COUNT(T2.`School Code`) FROM satscores AS T1 INNER JOIN frpm AS T2 ON T1.cds = T2.CDSCode WHERE T1.AvgScrMath > 560 AND T2.`Charter Funding Type` = 'Directly funded'"
+    "baseline": "SELECT (`Free Meal Count (Ages 5-17)` * 1.0 / `Enrollment (Ages 5-17)`) AS eligible_free_rate\nFROM frpm\nWHERE `School Type` = 'Continuation School'\n  AND `Enrollment (Ages 5-17)` > 0\n  AND `Free Meal Count (Ages 5-17)` IS NOT NULL\nORDER BY eligible_free_rate ASC\nLIMIT 3;",
+    "adjusted": "SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` AS rate\nFROM frpm\nWHERE `Educational Option Type` = 'Continuation School'\n  AND `Enrollment (Ages 5-17)` > 0\n  AND `Free Meal Count (Ages 5-17)` IS NOT NULL\nORDER BY rate LIMIT 3",
+    "reference": "SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` FROM frpm WHERE `Educational Option Type` = 'Continuation School' AND `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` IS NOT NULL ORDER BY `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` ASC LIMIT 3"
   }
 }

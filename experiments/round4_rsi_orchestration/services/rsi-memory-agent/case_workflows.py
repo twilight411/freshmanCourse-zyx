@@ -21,7 +21,8 @@ from sqlite_scoring import DEFAULT_FUNCTIONS, run_readonly
 
 
 CASE_ROOT = Path(__file__).resolve().parents[2] / "cases"
-CASE_PATH = re.compile(r"/(bird|beaver)/case(10|[1-9])")
+CASE_COUNTS = {"bird": 36, "beaver": 10}
+CASE_PATH = re.compile(r"/(bird|beaver)/case([1-9][0-9]?)")
 CHAIN = ["start", "N1", "N2", "N3", "N4", "N5", "N6", "end"]
 EDGES = [{"source": left, "target": right} for left, right in zip(CHAIN, CHAIN[1:])]
 SQL_ROLES = ("baseline", "adjusted", "reference")
@@ -66,6 +67,11 @@ def query_tables(sql, dialect, allowed):
     return sorted(tables)
 
 
+def match_case(path):
+    route = CASE_PATH.fullmatch(path)
+    return route if route and int(route[2]) <= CASE_COUNTS[route[1]] else None
+
+
 def case_index():
     return [
         {
@@ -74,8 +80,8 @@ def case_index():
             "case_id": frontend["case_id"],
             "title": frontend["adjustment"]["title"],
         }
-        for dataset in ("bird", "beaver")
-        for number in range(1, 11)
+        for dataset, count in CASE_COUNTS.items()
+        for number in range(1, count + 1)
         for frontend in [read_json(CASE_ROOT / dataset / f"case{number}" / "frontend.json")]
     ]
 
@@ -206,7 +212,7 @@ def execute(config, folder, edges):
         "database": case["database"], "dialect": case["dialect"],
         "execution": "fresh_local_sql_replay",
         "metric": "BIRD SQLite exact-set EX" if dataset == "bird" else "BEAVER local MySQL exact-set EX (NULL preserved)",
-        "files_sha256": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+        "files_sha256": {p.name: hashlib.sha256(p.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
                          for p in (frontend_path, backend_path)},
         "stages": {
             "N1": {"question": case["question"]},
@@ -235,7 +241,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/cases":
             self.reply(200, case_index())
             return
-        route = CASE_PATH.fullmatch(self.path)
+        route = match_case(self.path)
         if not route:
             self.reply(404, {"error": "Case not found"})
             return
@@ -245,7 +251,7 @@ class Handler(BaseHTTPRequestHandler):
                          "result": read_json(result) if result.is_file() else None})
 
     def do_POST(self):
-        route = CASE_PATH.fullmatch(self.path.removesuffix("/run"))
+        route = match_case(self.path.removesuffix("/run"))
         if not route or not self.path.endswith("/run"):
             self.reply(404, {"error": "Case not found"})
             return

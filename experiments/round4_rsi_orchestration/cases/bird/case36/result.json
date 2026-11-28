@@ -1,0 +1,123 @@
+{
+  "dataset": "bird",
+  "number": 36,
+  "case_id": "D24-1464",
+  "time": "2026-11-28T17:43:28.212+08:00",
+  "database": "student_club",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "49e5bfdfcdf1a79083e3f2de96cdea2674b16d070e24adb8fe08618471b87a4a",
+    "backend.json": "65188e661b0797584fa1862571698356c8627b3c42665df0f59af9a9cdf0a3b9"
+  },
+  "stages": {
+    "N1": {
+      "question": "Write the full names of students who received funds on the date of 9/9/2019 and include the amount received."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "income",
+          "member"
+        ],
+        "adjusted": [
+          "attendance",
+          "event",
+          "income",
+          "member"
+        ],
+        "reference": [
+          "attendance",
+          "event",
+          "income",
+          "member"
+        ]
+      }
+    },
+    "N3": {
+      "title": "统一日期格式并保留已出席成员",
+      "reason": "将日期写成 ISO 格式。根据出席记录限定成员并按最终三列去重。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1464,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "WHERE 条件中直接沿用题干的日期字面量 '9/9/2019'，而库中 income.date_received 存储为 ISO 格式 '2019-09-09'，导致过滤匹配失败返回 0 行（Gold 为 2 行）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT DISTINCT m.first_name,m.last_name,i.amount FROM member m JOIN income i ON i.link_to_member=m.member_id WHERE i.date_received='2019-09-09' AND EXISTS(SELECT 1 FROM attendance a JOIN event e ON e.event_id=a.link_to_event WHERE a.link_to_member=m.member_id)"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "first_name",
+          "last_name",
+          "amount"
+        ],
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 0,
+        "sample": []
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "first_name",
+          "last_name",
+          "amount"
+        ],
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "1119ac2bbc5c7bc76214f2ceb81ce27f07a6039fe6f41d739a27d424301f9b9d",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "Sacha",
+            "Harrison",
+            50
+          ],
+          [
+            "Carlo",
+            "Jacobs",
+            50
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "first_name",
+          "last_name",
+          "amount"
+        ],
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "1119ac2bbc5c7bc76214f2ceb81ce27f07a6039fe6f41d739a27d424301f9b9d",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "Sacha",
+            "Harrison",
+            50
+          ],
+          [
+            "Carlo",
+            "Jacobs",
+            50
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

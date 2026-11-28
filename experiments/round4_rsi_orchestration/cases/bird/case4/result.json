@@ -1,82 +1,146 @@
 {
   "dataset": "bird",
   "number": 4,
-  "case_id": "D24-0440",
-  "time": "2026-11-28T17:01:34.959+08:00",
-  "database": "card_games",
+  "case_id": "D24-0075",
+  "time": "2026-11-28T17:43:11.318+08:00",
+  "database": "california_schools",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
   "metric": "BIRD SQLite exact-set EX",
   "files_sha256": {
-    "frontend.json": "619c7f1d6b3a6d595ffa8fb5bb67faf6d4e9a6d8e39092fa79b640757d360901",
-    "backend.json": "02f9e5f46e17bb28e5399a633c52a4852d83819326be90d06c3c44fe1376e4f6"
+    "frontend.json": "2f29b6f3d883dffe7bcb45e085d73b03348ee3261792e4f42470edff88f9c507",
+    "backend.json": "114966526514d60d4f2d2d6ffe43abf2e3a3e101a5944e9577470ac74ef9cae9"
   },
   "stages": {
     "N1": {
-      "question": "Which foreign language used by \"A Pedra Fellwar\"?"
+      "question": "What is the educational level name for the schools with Breakfast Provision 2 in county code 37? Indicate the name of the school."
     },
     "N2": {
       "tables_by_query": {
         "baseline": [
-          "cards",
-          "foreign_data"
+          "frpm"
         ],
         "adjusted": [
-          "foreign_data"
+          "frpm",
+          "schools"
         ],
         "reference": [
-          "foreign_data"
+          "frpm",
+          "schools"
         ]
       }
     },
     "N3": {
-      "title": "译名绑定到 foreign_data",
-      "reason": "外语标题用 foreign_data.name 精确匹配，语言取同一表的 language。cards.name 保存的是原卡名，不能按译名在该列直接查语言。",
-      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+      "title": "从学校表取学段和校名",
+      "reason": "资助项目和县代码仍由 frpm 筛选。通过 CDSCode 绑定 schools，按题意投影学段和校名。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 75,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "未关联 schools 表获取 EILName，而是错用 frpm.`School Type`（返回 'Elementary Schools (Public)' 而非 'Elementary'）且将两列输出顺序颠倒，导致 8 行全部不匹配（overlap=0）。"
     },
     "N4": {
       "status": "validated",
-      "adjusted_sql": "SELECT DISTINCT fd.language FROM foreign_data fd WHERE fd.name = 'A Pedra Fellwar'"
+      "adjusted_sql": "SELECT s.EILName, s.School FROM schools s JOIN frpm f USING (CDSCode) WHERE f.`County Code`=37 AND f.`NSLP Provision Status`='Breakfast Provision 2'"
     },
     "N5": {
       "baseline": {
         "status": "ok",
         "columns": [
-          "language"
+          "School Name",
+          "School Type"
         ],
-        "row_count": 0,
-        "distinct_rows": 0,
-        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-        "elapsed_ms": 1375,
-        "sample": []
+        "row_count": 8,
+        "distinct_rows": 8,
+        "row_set_sha256": "692a45d16cc751891def28f56d29ce3ca863446e0631831c7988925066d91ac6",
+        "elapsed_ms": 31,
+        "sample": [
+          [
+            "Lemon Grove Academy for the Sciences and Humanities",
+            "Elementary Schools (Public)"
+          ],
+          [
+            "Monterey Heights Elementary",
+            "Elementary Schools (Public)"
+          ],
+          [
+            "Mt. Vernon Elementary",
+            "Elementary Schools (Public)"
+          ],
+          [
+            "San Altos Elementary",
+            "Elementary Schools (Public)"
+          ],
+          [
+            "San Miguel Elementary",
+            "Elementary Schools (Public)"
+          ]
+        ]
       },
       "adjusted": {
         "status": "ok",
         "columns": [
-          "language"
+          "EILName",
+          "School"
         ],
-        "row_count": 1,
-        "distinct_rows": 1,
-        "row_set_sha256": "d346c713ebe715c0087604907fefe7aedc105aaa244d07998a1e9f7412e22e5b",
-        "elapsed_ms": 282,
+        "row_count": 8,
+        "distinct_rows": 8,
+        "row_set_sha256": "cbaffcd4202ecf35b60b6b6dc4e94b0d5db9a3f31a91f63d3140b3a4d17363c8",
+        "elapsed_ms": 16,
         "sample": [
           [
-            "Portuguese (Brazil)"
+            "Elementary",
+            "Lemon Grove Academy for the Sciences and Humanities"
+          ],
+          [
+            "Elementary",
+            "Monterey Heights Elementary"
+          ],
+          [
+            "Elementary",
+            "Mt. Vernon Elementary"
+          ],
+          [
+            "Elementary",
+            "San Altos Elementary"
+          ],
+          [
+            "Elementary",
+            "San Miguel Elementary"
           ]
         ]
       },
       "reference": {
         "status": "ok",
         "columns": [
-          "language"
+          "EILName",
+          "School"
         ],
-        "row_count": 1,
-        "distinct_rows": 1,
-        "row_set_sha256": "d346c713ebe715c0087604907fefe7aedc105aaa244d07998a1e9f7412e22e5b",
-        "elapsed_ms": 265,
+        "row_count": 8,
+        "distinct_rows": 8,
+        "row_set_sha256": "cbaffcd4202ecf35b60b6b6dc4e94b0d5db9a3f31a91f63d3140b3a4d17363c8",
+        "elapsed_ms": 0,
         "sample": [
           [
-            "Portuguese (Brazil)"
+            "Elementary",
+            "Lemon Grove Academy for the Sciences and Humanities"
+          ],
+          [
+            "Elementary",
+            "Monterey Heights Elementary"
+          ],
+          [
+            "Elementary",
+            "Mt. Vernon Elementary"
+          ],
+          [
+            "Elementary",
+            "San Altos Elementary"
+          ],
+          [
+            "Elementary",
+            "San Miguel Elementary"
           ]
         ]
       }

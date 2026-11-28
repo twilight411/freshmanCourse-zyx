@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 18,
+  "case_id": "D24-0392",
+  "database": "card_games",
+  "question": "Pick 3 cards with rarity of uncommon, list down name these cards according to ascending order of it's ruling date.",
+  "dialect": "sqlite",
+  "tables": [
+    "cards",
+    "rulings"
+  ],
+  "adjustment": {
+    "title": "按卡牌名去重后再取前三",
+    "reason": "裁定表同一卡可有多条记录。先消除重复卡名，再对裁定日期排序并截取前三个卡名。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 392,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "在 cards 与 rulings（1:N）连接后未对 T1.name 使用 DISTINCT 去重，导致 LIMIT 3 返回的 3 行全部是同一张卡牌 'Guerrilla Tactics'（去重数 1 vs 参考 3）。"
+  },
+  "sql": {
+    "baseline": "SELECT T1.name\nFROM cards AS T1\nJOIN rulings AS T2 ON T1.uuid = T2.uuid\nWHERE T1.rarity = 'uncommon'\nORDER BY T2.date ASC\nLIMIT 3;",
+    "adjusted": "SELECT DISTINCT c.name AS card_name FROM rulings r JOIN cards c USING (uuid) WHERE c.rarity='uncommon' ORDER BY r.date ASC LIMIT 3",
+    "reference": "SELECT DISTINCT T1.name FROM cards AS T1 INNER JOIN rulings AS T2 ON T1.uuid = T2.uuid WHERE T1.rarity = 'uncommon' ORDER BY T2.date ASC LIMIT 3"
+  }
+}

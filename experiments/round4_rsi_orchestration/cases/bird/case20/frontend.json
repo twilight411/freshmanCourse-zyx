@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 20,
+  "case_id": "D24-0430",
+  "database": "card_games",
+  "question": "Please list top two sets of cards with their IDs that have Italian-language cards and are located in the Shadowmoor block in alphabetical order.",
+  "adjustment": {
+    "title": "用套牌翻译并返回套牌名与编号",
+    "reason": "语言绑定在 set_translations，按套牌编号排序，输出名称与编号。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 430,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "预测 SQL 仅输出了 `s.id` 1 列（返回 2 行 `[[101], [485]]`，`col_subset=True`），遗漏了题干要求的套牌名称 `sets.name`（Gold 返回 `['name', 'id']` 2 列）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Please list top two sets of cards with their IDs that have Italian-language cards and are located in the Shadowmoor block in alphabetical order."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "cards, foreign_data, set_translations, sets"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "语言绑定在 set_translations，按套牌编号排序，输出名称与编号。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT s.name, s.id FROM set_translations t JOIN sets s ON t.setCode=s.code WHERE t.language='Italian' AND s.block='Shadowmoor' ORDER BY s.id ASC LIMIT 2"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

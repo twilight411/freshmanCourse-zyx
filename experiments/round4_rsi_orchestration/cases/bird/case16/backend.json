@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 16,
+  "case_id": "D24-0357",
+  "database": "card_games",
+  "question": "What type of promotion is of card 'Duress'?",
+  "dialect": "sqlite",
+  "tables": [
+    "cards"
+  ],
+  "adjustment": {
+    "title": "排除缺失的促销类型",
+    "reason": "先限定卡名 Duress，再排除没有促销类型的印刷版本。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 357,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "遗漏 `promoTypes IS NOT NULL` 过滤条件，导致把非促销印刷版本也查出，返回 29 行且包含大量 `NULL`（Gold 仅返回 4 行非空值）。"
+  },
+  "sql": {
+    "baseline": "SELECT promoTypes\nFROM cards\nWHERE name = 'Duress';",
+    "adjusted": "SELECT c.promoTypes AS promotion FROM cards c WHERE c.name='Duress' AND c.promoTypes IS NOT NULL",
+    "reference": "SELECT promoTypes FROM cards WHERE name = 'Duress' AND promoTypes IS NOT NULL"
+  }
+}

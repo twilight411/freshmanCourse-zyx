@@ -1,0 +1,99 @@
+{
+  "dataset": "bird",
+  "number": 34,
+  "case_id": "D24-1294",
+  "time": "2026-11-28T17:43:27.811+08:00",
+  "database": "thrombosis_prediction",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "3f3b018236cb438b572dc2e91a39703e98aeb78e82476c283288b91b10943cdc",
+    "backend.json": "7a270d003b7a31f5a2db379daec4c5ce859178d6d6090a13faca152e542d5918"
+  },
+  "stages": {
+    "N1": {
+      "question": "Please list the patient's ID whose creatinine level is normal and whose anti Cardiolipin antibody concentration level is the highest."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "examination",
+          "laboratory"
+        ],
+        "adjusted": [
+          "examination",
+          "laboratory"
+        ],
+        "reference": [
+          "examination",
+          "laboratory"
+        ]
+      }
+    },
+    "N3": {
+      "title": "先限定 CRE 再取抗体极值",
+      "reason": "只在 CRE 小于 1.5 的患者中对 aCL IgA 降序取首项，避免把全库极值套到子集上。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1294,
+      "source_primary_error": "Analytical & Structural",
+      "source_ambiguities": [],
+      "archived_diagnosis": "子查询 SELECT MAX(`aCL IgA`) FROM Examination 在全表而非“CRE < 1.5 的患者子集”内求最大值，导致先取全库最高 aCL IgA 后再与 CRE < 1.5 求交集为空，预测返回 0 行（参考为 1567380）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT e.ID FROM Examination e WHERE EXISTS(SELECT 1 FROM Laboratory l WHERE l.ID=e.ID AND l.CRE<1.5) ORDER BY e.`aCL IgA` DESC LIMIT 1"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "ID"
+        ],
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 0,
+        "sample": []
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "ID"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "3799107b95dee9a68660f788ef96f4cd85c9998c4aae7a7d9bb52bdb1adb310d",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            1567380
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "ID"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "3799107b95dee9a68660f788ef96f4cd85c9998c4aae7a7d9bb52bdb1adb310d",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            1567380
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

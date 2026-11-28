@@ -1,0 +1,28 @@
+{
+  "dataset": "bird",
+  "number": 33,
+  "case_id": "D24-1264",
+  "database": "thrombosis_prediction",
+  "question": "Among the patients have blood clots in veins, how many of them have a normal level of complement 4?",
+  "dialect": "sqlite",
+  "tables": [
+    "Examination",
+    "Laboratory",
+    "Patient"
+  ],
+  "adjustment": {
+    "title": "用 APS 诊断映射题目的患者集合",
+    "reason": "在 Patient 用 Diagnosis=APS 识别患者。再核对 Laboratory.C4，按患者 ID 去重计数。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1264,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "模型忽略了 Evidence 中“APS will result in Blood Clots in veins”的映射提示，误选 Examination 表的 `Thrombosis = 1` 而非 Patient 表的 `Diagnosis = 'APS'`，导致预测返回 0（参考 1）。"
+  },
+  "sql": {
+    "baseline": "SELECT COUNT(DISTINCT e.ID)\nFROM Examination e\nWHERE e.Thrombosis = 1\n  AND EXISTS (\n      SELECT 1\n      FROM Laboratory l\n      WHERE l.ID = e.ID\n        AND l.C4 > 10\n  );",
+    "adjusted": "SELECT COUNT(DISTINCT p.ID) FROM Patient p WHERE p.Diagnosis='APS' AND EXISTS(SELECT 1 FROM Laboratory l WHERE l.ID=p.ID AND l.C4>10)",
+    "reference": "SELECT COUNT(DISTINCT T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.C4 > 10 AND T1.Diagnosis = 'APS'"
+  }
+}

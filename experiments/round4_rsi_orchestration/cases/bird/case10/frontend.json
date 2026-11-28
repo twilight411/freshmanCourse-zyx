@@ -1,13 +1,18 @@
 {
   "dataset": "bird",
   "number": 10,
-  "case_id": "D24-1475",
-  "question": "How many customers in KAM had a consumption of less than 30,000 for the year 2012?",
-  "database": "debit_card_specializing",
+  "case_id": "D24-0190",
+  "database": "financial",
+  "question": "How many clients who were born in 1920 stay in east Bohemia?",
   "adjustment": {
-    "title": "把月行重聚合为客户年度",
-    "reason": "先按客户汇总指定年的 Consumption，再用 HAVING 判断是否低于 30000。逐月过滤会把年度总额超过阈值的客户计入。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "地区大小写与年份条件独立保留",
+    "reason": "将地区改为 east Bohemia，仍按 birth_date 的 1920 年筛选。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 190,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "`WHERE` 条件中将地区字面量大小写写错（误写为 `d.A3 = 'East Bohemia'`，库内实际为 `'east Bohemia'`），导致匹配失败返回 0（参考为 6）。"
   },
   "edges": [
     {
@@ -43,32 +48,32 @@
     {
       "id": "N1",
       "label": "理解题意",
-      "detail": "How many customers in KAM had a consumption of less than 30,000 for the year 2012?"
+      "detail": "How many clients who were born in 1920 stay in east Bohemia?"
     },
     {
       "id": "N2",
       "label": "核对数据绑定",
-      "detail": "customers, yearmonth"
+      "detail": "client, district"
     },
     {
       "id": "N3",
       "label": "应用人工调整",
-      "detail": "先按客户汇总指定年的 Consumption，再用 HAVING 判断是否低于 30000。逐月过滤会把年度总额超过阈值的客户计入。"
+      "detail": "将地区改为 east Bohemia，仍按 birth_date 的 1920 年筛选。"
     },
     {
       "id": "N4",
       "label": "校验 SQL",
-      "detail": "SELECT COUNT(*) FROM (SELECT ym.CustomerID FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' GROUP BY ym.CustomerID HAVING SUM(ym.Consumption) < 30000)"
+      "detail": "SELECT COUNT(c.client_id) FROM client c JOIN district d USING (district_id) WHERE strftime('%Y',c.birth_date)='1920' AND d.A3='east Bohemia'"
     },
     {
       "id": "N5",
       "label": "只读执行",
-      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
     },
     {
       "id": "N6",
       "label": "比对并交付",
-      "detail": "比较三次实际查询结果。"
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
     }
   ]
 }

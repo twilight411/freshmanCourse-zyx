@@ -1,23 +1,27 @@
-# BIRD case3 · D24-0199
+# BIRD case3 · D24-0070
 
-**按分子去重计数**
+**使用学校组织类别代码**
 
-atom 与 molecule 是多对一关系。把匹配钠的原子行映射到负类分子，再按 molecule_id 去重，避免多颗原子重复计数。
+用 SOC=69 表示 District Community Day Schools，保留县和开闭状态条件。
 
-题目原文
+## 原题与错误来源
 
-> In the molecule containing sodium atoms, how many are non-carcinogenic?
+> How many active and closed District Community Day Schools are there in the county of Alpine?
 
-数据源为 `toxicology`。BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则。
+审阅页轮次 full_sqlite_deepseek，原题编号 #70，数据库 california_schools。错题的题意歧义列表为空。
 
-## 本次执行证据
+审阅页归类为 Schema Linking。将 'District Community Day Schools' 错映射到 schools.EdOpsName 列（而非 SOC = 69 / SOCType），导致过滤无匹配，预测返回 0（参考 2）。
+
+修订来源为本次根据审阅页错因补写的 SQL，数据库已复核。
+
+## 实际运行结果
 
 | SQL | 返回行数 | 不同元组 | 输出列数 | EX |
 | --- | ---: | ---: | ---: | ---: |
 | 原 SQL | 1 | 1 | 1 | 0 |
-| 调整后 SQL | 1 | 1 | 1 | 1 |
-| 数据集参考 SQL | 1 | 1 | 1 | 参考 |
+| 修订 SQL | 1 | 1 | 1 | 1 |
+| 参考 SQL | 1 | 1 | 1 | 参考 |
 
-调整后与参考的输出列数和完整结果集一致。原 SQL 的行数和列数也相同，但返回值不同。 本次原 SQL 样本 `[[17]]`，修订后样本 `[[11]]`。
+修订后的输出列数与参考一致，完整结果集一致。原 SQL 的行数与参考相同，差异在返回值或类型。
 
-[前端编排](frontend.json) · [后端 SQL](backend.json) · [本次实跑记录](result.json)
+[前端配置](frontend.json) · [后端 SQL](backend.json) · [实跑记录](result.json)

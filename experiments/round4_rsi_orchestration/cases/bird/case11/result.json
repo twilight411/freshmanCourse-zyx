@@ -1,0 +1,103 @@
+{
+  "dataset": "bird",
+  "number": 11,
+  "case_id": "D24-0192",
+  "time": "2026-11-28T17:43:13.751+08:00",
+  "database": "financial",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "83ca78bbbf0dde6bc69cf7b5fd5a83c0cf4264a47ab3f2aa47ad2ef66ab0ea96",
+    "backend.json": "3967936e0c557652ce6d2fae1d8e2e4f3d7be47c394e36f1732c931a1f9a48bc"
+  },
+  "stages": {
+    "N1": {
+      "question": "What is the average amount of loan which are still on running contract with statement issuance after each transaction?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "account",
+          "loan"
+        ],
+        "adjusted": [
+          "account",
+          "loan"
+        ],
+        "reference": [
+          "account",
+          "loan"
+        ]
+      }
+    },
+    "N3": {
+      "title": "扩充贷款平均值的运行状态集合",
+      "reason": "把 D 状态补到贷款筛选中。保持账户频率不变，再求符合条件贷款金额均值。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 192,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "`WHERE` 条件仅筛选了 `loan.status = 'C'`，遗漏了 Evidence 中明确同属 running contract 的 `status = 'D'`，导致平均贷款金额偏差（预测 195839.33 vs 参考 192836.57）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT AVG(l.amount) FROM loan l JOIN account a USING (account_id) WHERE l.status IN ('C','D') AND a.frequency='POPLATEK PO OBRATU'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "AVG(loan.amount)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "083233e3d6aec8f9272727e40921601833b300a513de7892e4a8f78a934ddefd",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            195839.33333333334
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "AVG(l.amount)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "56ffd72ded705b507dfb7d4847afcd2bfbad933f63f2072832d4899d78fa2b16",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            192836.57142857142
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "AVG(T2.amount)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "56ffd72ded705b507dfb7d4847afcd2bfbad933f63f2072832d4899d78fa2b16",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            192836.57142857142
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

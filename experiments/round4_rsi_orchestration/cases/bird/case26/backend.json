@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 26,
+  "case_id": "D24-0887",
+  "database": "formula_1",
+  "question": "Name the races in year 2017 that are not hosted in year 2000.",
+  "dialect": "sqlite",
+  "tables": [
+    "races"
+  ],
+  "adjustment": {
+    "title": "跨赛季用赛事名匹配",
+    "reason": "2000 和 2017 的赛事可能更换赛道，以赛事名判断 2000 年是否出现过。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 887,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "模型在 NOT IN 子查询中误用赛道主键 races.circuitId 而非比赛名称 races.name 进行对比，导致 2000 年举办过但 2017 年更换了赛道的奥地利大奖赛和美国大奖赛被误判为未举办，多返回 2 行（预测 9 行 vs 参考 7 行）。"
+  },
+  "sql": {
+    "baseline": "SELECT r.name\nFROM races r\nWHERE r.year = 2017\n  AND r.circuitId NOT IN (\n      SELECT r2000.circuitId\n      FROM races r2000\n      WHERE r2000.year = 2000\n  );",
+    "adjusted": "SELECT curr.name FROM races curr WHERE curr.year=2017 AND NOT EXISTS(SELECT 1 FROM races old WHERE old.year=2000 AND old.name=curr.name)",
+    "reference": "SELECT name FROM races WHERE year = 2017 AND name NOT IN ( SELECT name FROM races WHERE year = 2000 )"
+  }
+}

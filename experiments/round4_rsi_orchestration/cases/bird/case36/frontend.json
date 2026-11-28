@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 36,
+  "case_id": "D24-1464",
+  "database": "student_club",
+  "question": "Write the full names of students who received funds on the date of 9/9/2019 and include the amount received.",
+  "adjustment": {
+    "title": "统一日期格式并保留已出席成员",
+    "reason": "将日期写成 ISO 格式。根据出席记录限定成员并按最终三列去重。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1464,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "WHERE 条件中直接沿用题干的日期字面量 '9/9/2019'，而库中 income.date_received 存储为 ISO 格式 '2019-09-09'，导致过滤匹配失败返回 0 行（Gold 为 2 行）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Write the full names of students who received funds on the date of 9/9/2019 and include the amount received."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "attendance, event, income, member"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "将日期写成 ISO 格式。根据出席记录限定成员并按最终三列去重。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT DISTINCT m.first_name,m.last_name,i.amount FROM member m JOIN income i ON i.link_to_member=m.member_id WHERE i.date_received='2019-09-09' AND EXISTS(SELECT 1 FROM attendance a JOIN event e ON e.event_id=a.link_to_event WHERE a.link_to_member=m.member_id)"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

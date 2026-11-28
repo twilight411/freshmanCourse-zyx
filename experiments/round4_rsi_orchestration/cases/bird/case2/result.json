@@ -1,85 +1,90 @@
 {
   "dataset": "bird",
   "number": 2,
-  "case_id": "D24-0048",
-  "time": "2026-11-28T16:56:38.930+08:00",
+  "case_id": "D24-0022",
+  "time": "2026-11-28T17:43:10.565+08:00",
   "database": "california_schools",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
   "metric": "BIRD SQLite exact-set EX",
   "files_sha256": {
-    "frontend.json": "3746ca13ce49d80e54f3ba574381265c521d20b61b4980ce6e1ae5188cc9a958",
-    "backend.json": "3b2e1756959fd7830208e07942529e3650364b0a60e017f952cf8c6b468abf87"
+    "frontend.json": "5bb06c67c8c31a5b97681e7449e8dcb6055fddfea27897a10be6daed67effb90",
+    "backend.json": "b99557881a6402e2933aa5fa936561b044ae8e3af2fd87e9019c356038f0574c"
   },
   "stages": {
     "N1": {
-      "question": "What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?"
+      "question": "Which school in Contra Costa has the highest number of test takers?"
     },
     "N2": {
       "tables_by_query": {
         "baseline": [
-          "schools"
+          "satscores"
         ],
         "adjusted": [
-          "schools"
+          "satscores"
         ],
         "reference": [
-          "schools"
+          "satscores"
         ]
       }
     },
     "N3": {
-      "title": "比率共用同一总体",
-      "reason": "分子、分母都限定为 Orange County 的 Merged 学校，分别统计目标 DOC 类型。原查询没有把合并状态一致地应用到两类学校。",
-      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+      "title": "排除汇总层级的空学校名",
+      "reason": "考生最多的对象必须是学校。在排序前剔除 sname 为空的非学校记录。",
+      "source": "审阅页保留的人工 SQL",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 22,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "未在 WHERE 中排除 `sname IS NULL`（或未限定 `rtype = 'S'`），导致 `satscores` 中县/学区级汇总行（`sname` 为 NULL 且考生总数最大）排在首位，最终返回 `[[None]]`（参考为 `'Dougherty Valley High'`）。"
     },
     "N4": {
       "status": "validated",
-      "adjusted_sql": "SELECT CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END) FROM schools WHERE County = 'Orange' AND StatusType = 'Merged' AND DOC IN ('52','54')"
+      "adjusted_sql": "SELECT sname FROM satscores\nWHERE cname = 'Contra Costa' AND sname IS NOT NULL\nORDER BY NumTstTakr DESC LIMIT 1"
     },
     "N5": {
       "baseline": {
         "status": "ok",
         "columns": [
-          "CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END)"
+          "sname"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "f2a416917ed4149afec59b1636dab463632e8ce3e70198d3c6371df80bd55db7",
-        "elapsed_ms": 125,
+        "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
+        "elapsed_ms": 16,
         "sample": [
           [
-            2.3946188340807173
+            null
           ]
         ]
       },
       "adjusted": {
         "status": "ok",
         "columns": [
-          "CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END)"
+          "sname"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "3a768972c1b22aed0fe226ea39753ce20a7111c42c2078a0ede49fac8d706007",
-        "elapsed_ms": 31,
+        "row_set_sha256": "5a581783ac7a151716bc14d918fa638150869c4e531a5679eaba2011dd6a70c8",
+        "elapsed_ms": 0,
         "sample": [
           [
-            0.5714285714285714
+            "Dougherty Valley High"
           ]
         ]
       },
       "reference": {
         "status": "ok",
         "columns": [
-          "CAST(SUM(CASE WHEN DOC = 54 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = 52 THEN 1 ELSE 0 END)"
+          "sname"
         ],
         "row_count": 1,
         "distinct_rows": 1,
-        "row_set_sha256": "3a768972c1b22aed0fe226ea39753ce20a7111c42c2078a0ede49fac8d706007",
-        "elapsed_ms": 32,
+        "row_set_sha256": "5a581783ac7a151716bc14d918fa638150869c4e531a5679eaba2011dd6a70c8",
+        "elapsed_ms": 0,
         "sample": [
           [
-            0.5714285714285714
+            "Dougherty Valley High"
           ]
         ]
       }

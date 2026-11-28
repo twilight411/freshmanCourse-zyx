@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 23,
+  "case_id": "D24-0653",
+  "database": "codebase_community",
+  "question": "What is the owner's display name of the most popular post?",
+  "dialect": "sqlite",
+  "tables": [
+    "posts",
+    "users"
+  ],
+  "adjustment": {
+    "title": "从用户表查展示名",
+    "reason": "先取浏览量最高帖子记录的 OwnerUserId，再以用户主键取 DisplayName。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 653,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "直接查询了 `posts.OwnerDisplayName` 而未通过 `posts.OwnerUserId = users.Id` 关联 `users` 表取 `DisplayName`，因正常用户的 `OwnerDisplayName` 为 NULL，导致预测返回 `[[None]]`（Gold 返回 `[['Sharpie']]`）。"
+  },
+  "sql": {
+    "baseline": "SELECT OwnerDisplayName\nFROM posts\nORDER BY ViewCount DESC\nLIMIT 1;",
+    "adjusted": "SELECT u.DisplayName FROM (SELECT OwnerUserId FROM posts ORDER BY ViewCount DESC LIMIT 1) p JOIN users u ON u.Id=p.OwnerUserId",
+    "reference": "SELECT DisplayName FROM users WHERE Id = ( SELECT OwnerUserId FROM posts ORDER BY ViewCount DESC LIMIT 1 )"
+  }
+}

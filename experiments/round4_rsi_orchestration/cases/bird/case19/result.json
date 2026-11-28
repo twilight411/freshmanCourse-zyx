@@ -1,0 +1,100 @@
+{
+  "dataset": "bird",
+  "number": 19,
+  "case_id": "D24-0393",
+  "time": "2026-11-28T17:43:19.382+08:00",
+  "database": "card_games",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "41cf4a2d146cf89872b03dfae40cc7ae29fe8e54600ceacfbd951ba424d53098",
+    "backend.json": "05e1725f0cca4458dd6cfff6c69267c9c1428a39d0789e0282930327d701618a"
+  },
+  "stages": {
+    "N1": {
+      "question": "On how many cards designed by John Avon is its foil non-powerful?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "cards"
+        ],
+        "adjusted": [
+          "cards"
+        ],
+        "reference": [
+          "cards"
+        ]
+      }
+    },
+    "N3": {
+      "title": "对两项同时非空条件取反",
+      "reason": "非强力闪卡包括任意一个 ID 缺失的情形，使用 OR 而非固定要求其中一列非空。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 393,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "Evidence 定义 powerful foils 为两列均非 NULL，取反（non-powerful）应为 cardKingdomId IS NULL OR cardKingdomFoilId IS NULL；模型误写为 cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NULL，导致预测值大幅偏少（37 vs 参考 739）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT COUNT(c.id) FROM cards c WHERE c.artist='John Avon' AND (c.cardKingdomFoilId IS NULL OR c.cardKingdomId IS NULL)"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "COUNT(*)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "ecc9c510a226cc3d3b99ab3e351002f77ab1c0c036c70120044ac5dcd4dfad45",
+        "elapsed_ms": 140,
+        "sample": [
+          [
+            37
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "COUNT(c.id)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "c4e66030c4188e3c4a431e6575c9f482063a9f9eaf256fa5c7fb206a6cd0182f",
+        "elapsed_ms": 157,
+        "sample": [
+          [
+            739
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "COUNT(id)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "c4e66030c4188e3c4a431e6575c9f482063a9f9eaf256fa5c7fb206a6cd0182f",
+        "elapsed_ms": 156,
+        "sample": [
+          [
+            739
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

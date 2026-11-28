@@ -1,0 +1,27 @@
+{
+  "dataset": "bird",
+  "number": 11,
+  "case_id": "D24-0192",
+  "database": "financial",
+  "question": "What is the average amount of loan which are still on running contract with statement issuance after each transaction?",
+  "dialect": "sqlite",
+  "tables": [
+    "account",
+    "loan"
+  ],
+  "adjustment": {
+    "title": "扩充贷款平均值的运行状态集合",
+    "reason": "把 D 状态补到贷款筛选中。保持账户频率不变，再求符合条件贷款金额均值。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 192,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "`WHERE` 条件仅筛选了 `loan.status = 'C'`，遗漏了 Evidence 中明确同属 running contract 的 `status = 'D'`，导致平均贷款金额偏差（预测 195839.33 vs 参考 192836.57）。"
+  },
+  "sql": {
+    "baseline": "SELECT AVG(loan.amount)\nFROM loan\nJOIN account ON loan.account_id = account.account_id\nWHERE loan.status = 'C'\n  AND account.frequency = 'POPLATEK PO OBRATU';",
+    "adjusted": "SELECT AVG(l.amount) FROM loan l JOIN account a USING (account_id) WHERE l.status IN ('C','D') AND a.frequency='POPLATEK PO OBRATU'",
+    "reference": "SELECT AVG(T2.amount) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.status IN ('C', 'D') AND T1.frequency = 'POPLATEK PO OBRATU'"
+  }
+}

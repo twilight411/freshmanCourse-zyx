@@ -1,0 +1,112 @@
+{
+  "dataset": "bird",
+  "number": 12,
+  "case_id": "D24-0223",
+  "time": "2026-11-28T17:43:14.126+08:00",
+  "database": "toxicology",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "f6c93fca20ac847ea8c0d79112277de6a64d1984982cb8c6d5d206f80bf7d751",
+    "backend.json": "43586c23932b199892a0f66d1823d20bc5fd99cf511b370c85c93d34792d654f"
+  },
+  "stages": {
+    "N1": {
+      "question": "What are the atom IDs of the bond TR000_2_5?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "connected"
+        ],
+        "adjusted": [
+          "connected"
+        ],
+        "reference": [
+          "connected"
+        ]
+      }
+    },
+    "N3": {
+      "title": "将键的两端归到一个输出列",
+      "reason": "connected 双向保存每个键。按 bond_id 限定后取 atom_id 一列，两个方向分别给出两个原子。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 223,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "同时选取了 atom_id 和 atom_id2 两列，因 connected 双向存储输出 [['TR000_2', 'TR000_5'], ['TR000_5', 'TR000_2']]，比 Gold SQL 的单列 [['TR000_2'], ['TR000_5']] 多返回一列。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT c.atom_id AS atom FROM connected c WHERE c.bond_id='TR000_2_5'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "atom_id",
+          "atom_id2"
+        ],
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "0a70a7e019c0172854b87660b1832228dcde75be692ca7d84880dbad916163da",
+        "elapsed_ms": 63,
+        "sample": [
+          [
+            "TR000_2",
+            "TR000_5"
+          ],
+          [
+            "TR000_5",
+            "TR000_2"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "atom"
+        ],
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "45d5a76d0210c53d4820cb681f4b45b381759032c99ffb87006f771ec1721d62",
+        "elapsed_ms": 31,
+        "sample": [
+          [
+            "TR000_2"
+          ],
+          [
+            "TR000_5"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "atom_id"
+        ],
+        "row_count": 2,
+        "distinct_rows": 2,
+        "row_set_sha256": "45d5a76d0210c53d4820cb681f4b45b381759032c99ffb87006f771ec1721d62",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "TR000_2"
+          ],
+          [
+            "TR000_5"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

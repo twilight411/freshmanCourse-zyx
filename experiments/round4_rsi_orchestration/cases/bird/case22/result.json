@@ -1,0 +1,139 @@
+{
+  "dataset": "bird",
+  "number": 22,
+  "case_id": "D24-0500",
+  "time": "2026-11-28T17:43:21.834+08:00",
+  "database": "card_games",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "d4b12aec49c83fa61e5446aa97c267ef9493d0cbcfc8595b92c29a975cd2306e",
+    "backend.json": "8ff44cd8595c84583844f31069288b5b31de77c98135f7b7dc8b7fba3d8faa06"
+  },
+  "stages": {
+    "N1": {
+      "question": "Tell the Japanese name of the set which card \"Fellwar Stone\" is in it."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "cards",
+          "set_translations"
+        ],
+        "adjusted": [
+          "cards",
+          "set_translations"
+        ],
+        "reference": [
+          "cards",
+          "set_translations"
+        ]
+      }
+    },
+    "N3": {
+      "title": "去掉空日文译名",
+      "reason": "保留 Fellwar Stone 的套牌翻译连接与日语条件，同时排除 translation 为空。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 500,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "缺少 `st.translation IS NOT NULL` 过滤条件，虽用 `DISTINCT` 命中全部 5 个有效译名，但多返回了 1 行 `NULL`（预测 6 行 vs 参考 5 行）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT DISTINCT t.translation FROM set_translations t JOIN cards c USING (setCode) WHERE t.language='Japanese' AND c.name='Fellwar Stone' AND t.translation IS NOT NULL"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "translation"
+        ],
+        "row_count": 6,
+        "distinct_rows": 6,
+        "row_set_sha256": "8879f2b28854690f0ea0a8b3f3eee59ca6320a8728bf61789f121545e9a7ecce",
+        "elapsed_ms": 172,
+        "sample": [
+          [
+            null
+          ],
+          [
+            "第９版 基本セット"
+          ],
+          [
+            "Commander (2015 Edition)"
+          ],
+          [
+            "Commander (2016 Edition)"
+          ],
+          [
+            "Commander (2017 EDITION)"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "translation"
+        ],
+        "row_count": 5,
+        "distinct_rows": 5,
+        "row_set_sha256": "326c8b441e3de1646e2a0a6ddb5ad737a3f214be13b2cbf40fef7dc6938d9862",
+        "elapsed_ms": 171,
+        "sample": [
+          [
+            "第９版 基本セット"
+          ],
+          [
+            "Commander (2015 Edition)"
+          ],
+          [
+            "Commander (2016 Edition)"
+          ],
+          [
+            "Commander (2017 EDITION)"
+          ],
+          [
+            "Magic: the Gathering Commander"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "translation"
+        ],
+        "row_count": 5,
+        "distinct_rows": 5,
+        "row_set_sha256": "326c8b441e3de1646e2a0a6ddb5ad737a3f214be13b2cbf40fef7dc6938d9862",
+        "elapsed_ms": 188,
+        "sample": [
+          [
+            "第９版 基本セット"
+          ],
+          [
+            "Commander (2015 Edition)"
+          ],
+          [
+            "Commander (2016 Edition)"
+          ],
+          [
+            "Commander (2017 EDITION)"
+          ],
+          [
+            "Magic: the Gathering Commander"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

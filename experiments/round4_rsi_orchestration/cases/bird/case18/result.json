@@ -1,0 +1,121 @@
+{
+  "dataset": "bird",
+  "number": 18,
+  "case_id": "D24-0392",
+  "time": "2026-11-28T17:43:18.742+08:00",
+  "database": "card_games",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "ce21e844e649c03eba38f3a55f25ec24a9da3de77c189455486231515a6baced",
+    "backend.json": "348800bbcb5d2310d2e7ac9202becbffbecbc7d34986efd8b858143874834c0d"
+  },
+  "stages": {
+    "N1": {
+      "question": "Pick 3 cards with rarity of uncommon, list down name these cards according to ascending order of it's ruling date."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "cards",
+          "rulings"
+        ],
+        "adjusted": [
+          "cards",
+          "rulings"
+        ],
+        "reference": [
+          "cards",
+          "rulings"
+        ]
+      }
+    },
+    "N3": {
+      "title": "按卡牌名去重后再取前三",
+      "reason": "裁定表同一卡可有多条记录。先消除重复卡名，再对裁定日期排序并截取前三个卡名。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 392,
+      "source_primary_error": "Analytical & Structural",
+      "source_ambiguities": [],
+      "archived_diagnosis": "在 cards 与 rulings（1:N）连接后未对 T1.name 使用 DISTINCT 去重，导致 LIMIT 3 返回的 3 行全部是同一张卡牌 'Guerrilla Tactics'（去重数 1 vs 参考 3）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT DISTINCT c.name AS card_name FROM rulings r JOIN cards c USING (uuid) WHERE c.rarity='uncommon' ORDER BY r.date ASC LIMIT 3"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "name"
+        ],
+        "row_count": 3,
+        "distinct_rows": 1,
+        "row_set_sha256": "d2d34408992f7776b987cde66b5090c2d5d57726d9971ccf9bfc40c2c96bbdd6",
+        "elapsed_ms": 531,
+        "sample": [
+          [
+            "Guerrilla Tactics"
+          ],
+          [
+            "Guerrilla Tactics"
+          ],
+          [
+            "Guerrilla Tactics"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "card_name"
+        ],
+        "row_count": 3,
+        "distinct_rows": 3,
+        "row_set_sha256": "ed59ab1d10f03f936fcf685ef170dde3779c3921d1f8a1ef2f482750486c187f",
+        "elapsed_ms": 609,
+        "sample": [
+          [
+            "Guerrilla Tactics"
+          ],
+          [
+            "Aura of Silence"
+          ],
+          [
+            "Orcish Artillery"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "name"
+        ],
+        "row_count": 3,
+        "distinct_rows": 3,
+        "row_set_sha256": "ed59ab1d10f03f936fcf685ef170dde3779c3921d1f8a1ef2f482750486c187f",
+        "elapsed_ms": 625,
+        "sample": [
+          [
+            "Guerrilla Tactics"
+          ],
+          [
+            "Aura of Silence"
+          ],
+          [
+            "Orcish Artillery"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

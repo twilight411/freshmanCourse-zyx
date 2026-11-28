@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 27,
+  "case_id": "D24-1022",
+  "database": "european_football_2",
+  "question": "What is the preferred foot when attacking of the player with the lowest potential?",
+  "dialect": "sqlite",
+  "tables": [
+    "Player_Attributes"
+  ],
+  "adjustment": {
+    "title": "排除最小潜力排序中的空值",
+    "reason": "先剔除潜力未知的记录，再排序取球员偏好脚。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1022,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "未添加 WHERE potential IS NOT NULL 过滤空值；SQLite 中 ASC 排序将 NULL 排在最前，导致预测返回 [[None]]（has_null=True），而参考结果为 [['right']]。"
+  },
+  "sql": {
+    "baseline": "SELECT preferred_foot\nFROM Player_Attributes\nORDER BY potential ASC\nLIMIT 1;",
+    "adjusted": "SELECT p.preferred_foot FROM Player_Attributes p WHERE p.potential IS NOT NULL ORDER BY p.potential ASC LIMIT 1",
+    "reference": "SELECT preferred_foot FROM Player_Attributes WHERE potential IS NOT NULL ORDER BY potential ASC LIMIT 1"
+  }
+}

@@ -1,23 +1,27 @@
-# BIRD case1 · D24-0009
+# BIRD case1 · D24-0001
 
-**跨表字段与存储值重绑**
+**资助比例与学校类型的字段绑定**
 
-数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。
+用 Educational Option Type 筛选继续教育学校。沿用审阅页人工 SQL 的 SQLite 整型比例口径，并排除无效分母。
 
-题目原文
+## 原题与错误来源
 
-> Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?
+> Please list the lowest three eligible free rates for students aged 5-17 in continuation schools.
 
-数据源为 `california_schools`。BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则。
+审阅页轮次 full_sqlite_deepseek，原题编号 #1，数据库 california_schools。错题的题意歧义列表为空。
 
-## 本次执行证据
+审阅页归类为 Schema Linking。将“继续教育学校”错误映射到 frpm.`School Type` 列（应为 `Educational Option Type`），导致 WHERE 条件无匹配行，预测返回 0 行（参考为 3 行）。
+
+修订来源为审阅页保留的人工 SQL。
+
+## 实际运行结果
 
 | SQL | 返回行数 | 不同元组 | 输出列数 | EX |
 | --- | ---: | ---: | ---: | ---: |
-| 原 SQL | 1 | 1 | 1 | 0 |
-| 调整后 SQL | 1 | 1 | 1 | 1 |
-| 数据集参考 SQL | 1 | 1 | 1 | 参考 |
+| 原 SQL | 0 | 0 | 1 | 0 |
+| 修订 SQL | 3 | 3 | 1 | 1 |
+| 参考 SQL | 3 | 3 | 1 | 参考 |
 
-调整后与参考的输出列数和完整结果集一致。原 SQL 的行数和列数也相同，但返回值不同。 本次原 SQL 样本 `[[0]]`，修订后样本 `[[2]]`。
+修订后的输出列数与参考一致，完整结果集一致。原 SQL 返回 0 行，参考返回 3 行。
 
-[前端编排](frontend.json) · [后端 SQL](backend.json) · [本次实跑记录](result.json)
+[前端配置](frontend.json) · [后端 SQL](backend.json) · [实跑记录](result.json)

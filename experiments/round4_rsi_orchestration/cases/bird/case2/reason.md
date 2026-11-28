@@ -1,23 +1,27 @@
-# BIRD case2 · D24-0048
+# BIRD case2 · D24-0022
 
-**比率共用同一总体**
+**排除汇总层级的空学校名**
 
-分子、分母都限定为 Orange County 的 Merged 学校，分别统计目标 DOC 类型。原查询没有把合并状态一致地应用到两类学校。
+考生最多的对象必须是学校。在排序前剔除 sname 为空的非学校记录。
 
-题目原文
+## 原题与错误来源
 
-> What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?
+> Which school in Contra Costa has the highest number of test takers?
 
-数据源为 `california_schools`。BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则。
+审阅页轮次 full_sqlite_deepseek，原题编号 #22，数据库 california_schools。错题的题意歧义列表为空。
 
-## 本次执行证据
+审阅页归类为 Predicate & Filtering。未在 WHERE 中排除 `sname IS NULL`（或未限定 `rtype = 'S'`），导致 `satscores` 中县/学区级汇总行（`sname` 为 NULL 且考生总数最大）排在首位，最终返回 `[[None]]`（参考为 `'Dougherty Valley High'`）。
+
+修订来源为审阅页保留的人工 SQL。
+
+## 实际运行结果
 
 | SQL | 返回行数 | 不同元组 | 输出列数 | EX |
 | --- | ---: | ---: | ---: | ---: |
 | 原 SQL | 1 | 1 | 1 | 0 |
-| 调整后 SQL | 1 | 1 | 1 | 1 |
-| 数据集参考 SQL | 1 | 1 | 1 | 参考 |
+| 修订 SQL | 1 | 1 | 1 | 1 |
+| 参考 SQL | 1 | 1 | 1 | 参考 |
 
-调整后与参考的输出列数和完整结果集一致。原 SQL 的行数和列数也相同，但返回值不同。 本次原 SQL 样本 `[[2.3946188340807173]]`，修订后样本 `[[0.5714285714285714]]`。
+修订后的输出列数与参考一致，完整结果集一致。原 SQL 的行数与参考相同，差异在返回值或类型。
 
-[前端编排](frontend.json) · [后端 SQL](backend.json) · [本次实跑记录](result.json)
+[前端配置](frontend.json) · [后端 SQL](backend.json) · [实跑记录](result.json)

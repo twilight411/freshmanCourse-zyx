@@ -1,0 +1,104 @@
+{
+  "dataset": "bird",
+  "number": 30,
+  "case_id": "D24-1143",
+  "time": "2026-11-28T17:43:27.109+08:00",
+  "database": "european_football_2",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "5cafb33806caa9ce30e65fef3ea746d036a899040a7c570dfb93da337b9577fd",
+    "backend.json": "ea5cf27c0081410a619f8b20ec68f3aba8c44eec9b3a536acd74e96619894adc"
+  },
+  "stages": {
+    "N1": {
+      "question": "What was the highest score of the home team in the Netherlands Eredivisie league?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "country",
+          "league",
+          "match"
+        ],
+        "adjusted": [
+          "league",
+          "match"
+        ],
+        "reference": [
+          "league",
+          "match"
+        ]
+      }
+    },
+    "N3": {
+      "title": "使用完整的荷兰联赛名",
+      "reason": "使用 Netherlands Eredivisie 定位联赛，通过 league_id 找对应赛事的主队最大进球数。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1143,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "实库中 League.name 取值为 'Netherlands Eredivisie'，模型拆分过滤 c.name = 'Netherlands' AND l.name = 'Eredivisie' 导致无匹配比赛记录，MAX(home_team_goal) 返回 NULL（参考值为 10）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT MAX(m.home_team_goal) FROM Match m JOIN League l ON m.league_id=l.id WHERE l.name='Netherlands Eredivisie'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "highest_home_team_score"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            null
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "MAX(m.home_team_goal)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "bdedb8257ce19a226ce92a824779760b4e60ab3c0307de410d050cce1572cc87",
+        "elapsed_ms": 156,
+        "sample": [
+          [
+            10
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "MAX(t2.home_team_goal)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "bdedb8257ce19a226ce92a824779760b4e60ab3c0307de410d050cce1572cc87",
+        "elapsed_ms": 141,
+        "sample": [
+          [
+            10
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

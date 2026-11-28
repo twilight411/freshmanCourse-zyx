@@ -1,23 +1,27 @@
-# BIRD case8 · D24-1016
+# BIRD case8 · D24-0137
 
-**定位单场赛事中的最快圈速**
+**运行中合同包含两种状态**
 
-先使用赛事名和年份绑定目标 raceId，再区分圈速最小值与对应车手。赛事条件进入极值计算的输入集合。
+按 Evidence 同时纳入 C 和 D，保留地区 1 的账户约束。
 
-题目原文
+## 原题与错误来源
 
-> In the race a driver set the lap record for the Austrian Grand Prix Circuit, how long did he spent at the pit stop at that same race?
+> How many accounts have running contracts in Branch location 1?
 
-数据源为 `formula_1`。BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则。
+审阅页轮次 full_sqlite_deepseek，原题编号 #137，数据库 financial。错题的题意歧义列表为空。
 
-## 本次执行证据
+审阅页归类为 Predicate & Filtering。WHERE 条件只筛选了 l.status = 'C'，遗漏了 Evidence 中同样定义为运行中合同的 status = 'D'，导致统计结果少计 4 个账户（预测 43 vs 参考 47）。
+
+修订来源为本次根据审阅页错因补写的 SQL，数据库已复核。
+
+## 实际运行结果
 
 | SQL | 返回行数 | 不同元组 | 输出列数 | EX |
 | --- | ---: | ---: | ---: | ---: |
-| 原 SQL | 0 | 0 | 1 | 0 |
-| 调整后 SQL | 1 | 1 | 1 | 1 |
-| 数据集参考 SQL | 1 | 1 | 1 | 参考 |
+| 原 SQL | 1 | 1 | 1 | 0 |
+| 修订 SQL | 1 | 1 | 1 | 1 |
+| 参考 SQL | 1 | 1 | 1 | 参考 |
 
-调整后与参考的输出列数和完整结果集一致。原 SQL 返回 0 行，参考返回 1 行。 本次原 SQL 样本 `[]`，修订后样本 `[['20.761']]`。
+修订后的输出列数与参考一致，完整结果集一致。原 SQL 的行数与参考相同，差异在返回值或类型。
 
-[前端编排](frontend.json) · [后端 SQL](backend.json) · [本次实跑记录](result.json)
+[前端配置](frontend.json) · [后端 SQL](backend.json) · [实跑记录](result.json)

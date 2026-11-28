@@ -1,0 +1,104 @@
+{
+  "dataset": "bird",
+  "number": 29,
+  "case_id": "D24-1142",
+  "time": "2026-11-28T17:43:26.648+08:00",
+  "database": "european_football_2",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "5f866dc382f1a031ec43ac6424c0a554c57c959d6d141ad14b798bfaa08bbcac",
+    "backend.json": "30cca7312e161cefc096b34c8952b5e393be7400aaa20827d17532264cd8208a"
+  },
+  "stages": {
+    "N1": {
+      "question": "In the 2015–2016 season, how many games were played in the Italian Serie A league?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "country",
+          "league",
+          "match"
+        ],
+        "adjusted": [
+          "league",
+          "match"
+        ],
+        "reference": [
+          "league",
+          "match"
+        ]
+      }
+    },
+    "N3": {
+      "title": "使用完整的意大利联赛名",
+      "reason": "查询联赛表中的完整枚举 Italy Serie A，保留 2015/2016 赛季条件。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1142,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "实库中 League.name 存储为包含国家前缀的 'Italy Serie A'，但模型将国家与联赛名拆分并过滤 l.name = 'Serie A'，导致 WHERE 条件匹配 0 行，COUNT(*) 返回 0（参考值为 380）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT COUNT(m.id) FROM League l JOIN Match m ON m.league_id=l.id WHERE m.season='2015/2016' AND l.name='Italy Serie A'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "COUNT(*)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "a01f775a8d190c2846bfd7e53ed60575d8294329d7e52f2db7108f2a54f5922b",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            0
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "COUNT(m.id)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "2ae854b6fc6c0231914d9f52e7ebce7eda39e9f040fd9bc526ff99003b10af98",
+        "elapsed_ms": 172,
+        "sample": [
+          [
+            380
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "COUNT(t2.id)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "2ae854b6fc6c0231914d9f52e7ebce7eda39e9f040fd9bc526ff99003b10af98",
+        "elapsed_ms": 171,
+        "sample": [
+          [
+            380
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

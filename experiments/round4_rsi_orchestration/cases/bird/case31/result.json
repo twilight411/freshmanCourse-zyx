@@ -1,0 +1,100 @@
+{
+  "dataset": "bird",
+  "number": 31,
+  "case_id": "D24-1178",
+  "time": "2026-11-28T17:43:27.273+08:00",
+  "database": "thrombosis_prediction",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "9d75c7f967edd573c38e065e1bdb460b5cbebd706e48e7c0931183113c7ee569",
+    "backend.json": "9e7f5b9c16890ca5ad7cc3ef962f948f51826a19e2d62100f065a722df2b7162"
+  },
+  "stages": {
+    "N1": {
+      "question": "What was the gender of the first AORTITIS diagnosed patient?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "patient"
+        ],
+        "adjusted": [
+          "patient"
+        ],
+        "reference": [
+          "patient"
+        ]
+      }
+    },
+    "N3": {
+      "title": "排除缺失的首次就诊日期",
+      "reason": "要求最早实际日期，先过滤 First Date 为空的 AORTITIS 记录，再升序选第一条。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1178,
+      "source_primary_error": "Predicate & Filtering",
+      "source_ambiguities": [],
+      "archived_diagnosis": "模型未过滤 `` `First Date` IS NOT NULL ``，在 SQLite 中 `ORDER BY ASC` 会将 `NULL` 排在最前，导致误取 `First Date` 为 NULL 的男性患者 `[['M']]`（Gold 为 `[['F']]`）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT p.SEX FROM Patient p WHERE p.Diagnosis='AORTITIS' AND p.`First Date` IS NOT NULL ORDER BY p.`First Date` LIMIT 1"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "SEX"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "a455893181b5337a7b2f27e1dee5d5d5b0fc344a8e8db705bcab691416d23040",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "M"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "SEX"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "cca6a9bcd00752c98e435be3f9b00636037a921aef7c4dafbf006ed807440c96",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "F"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "SEX"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "cca6a9bcd00752c98e435be3f9b00636037a921aef7c4dafbf006ed807440c96",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "F"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

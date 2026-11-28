@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 32,
+  "case_id": "D24-1196",
+  "database": "thrombosis_prediction",
+  "question": "What is the most common sign of patients with SLE disease?",
+  "dialect": "sqlite",
+  "tables": [
+    "Examination"
+  ],
+  "adjustment": {
+    "title": "按有效症状值计算频次",
+    "reason": "空值不应成为最常见症状。先排除空症状，按非空 Symptoms 的频次降序排序。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1196,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "排序时使用 `COUNT(*)` 而非 `COUNT(Symptoms)` 且未过滤 `Symptoms IS NOT NULL`，导致空值分组计为最大频次并返回 `[[None]]`，而 Gold 用 `COUNT(Symptoms)` 自动忽略 NULL 返回 `[['CNS lupus']]`。"
+  },
+  "sql": {
+    "baseline": "SELECT Symptoms\nFROM Examination\nWHERE Diagnosis = 'SLE'\nGROUP BY Symptoms\nORDER BY COUNT(*) DESC\nLIMIT 1;",
+    "adjusted": "SELECT e.Symptoms FROM Examination e WHERE e.Diagnosis='SLE' AND e.Symptoms IS NOT NULL GROUP BY e.Symptoms ORDER BY COUNT(e.Symptoms) DESC LIMIT 1",
+    "reference": "SELECT Symptoms FROM Examination WHERE Diagnosis = 'SLE' GROUP BY Symptoms ORDER BY COUNT(Symptoms) DESC LIMIT 1"
+  }
+}

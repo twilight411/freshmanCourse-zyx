@@ -1,13 +1,18 @@
 {
   "dataset": "bird",
   "number": 1,
-  "case_id": "D24-0009",
-  "question": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?",
+  "case_id": "D24-0001",
   "database": "california_schools",
+  "question": "Please list the lowest three eligible free rates for students aged 5-17 in continuation schools.",
   "adjustment": {
-    "title": "跨表字段与存储值重绑",
-    "reason": "数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。",
-    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    "title": "资助比例与学校类型的字段绑定",
+    "reason": "用 Educational Option Type 筛选继续教育学校。沿用审阅页人工 SQL 的 SQLite 整型比例口径，并排除无效分母。",
+    "source": "审阅页保留的人工 SQL",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1,
+    "source_primary_error": "Schema Linking",
+    "source_ambiguities": [],
+    "archived_diagnosis": "将“继续教育学校”错误映射到 frpm.`School Type` 列（应为 `Educational Option Type`），导致 WHERE 条件无匹配行，预测返回 0 行（参考为 3 行）。"
   },
   "edges": [
     {
@@ -43,32 +48,32 @@
     {
       "id": "N1",
       "label": "理解题意",
-      "detail": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?"
+      "detail": "Please list the lowest three eligible free rates for students aged 5-17 in continuation schools."
     },
     {
       "id": "N2",
       "label": "核对数据绑定",
-      "detail": "frpm, satscores, schools"
+      "detail": "frpm"
     },
     {
       "id": "N3",
       "label": "应用人工调整",
-      "detail": "数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。"
+      "detail": "用 Educational Option Type 筛选继续教育学校。沿用审阅页人工 SQL 的 SQLite 整型比例口径，并排除无效分母。"
     },
     {
       "id": "N4",
       "label": "校验 SQL",
-      "detail": "SELECT COUNT(*) FROM (SELECT frpm.CDSCode FROM frpm JOIN satscores ON satscores.cds = frpm.CDSCode WHERE satscores.AvgScrMath > 560 AND frpm.\"Charter Funding Type\" = 'Directly funded' GROUP BY frpm.CDSCode)"
+      "detail": "SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` AS rate\nFROM frpm\nWHERE `Educational Option Type` = 'Continuation School'\n  AND `Enrollment (Ages 5-17)` > 0\n  AND `Free Meal Count (Ages 5-17)` IS NOT NULL\nORDER BY rate LIMIT 3"
     },
     {
       "id": "N5",
       "label": "只读执行",
-      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
     },
     {
       "id": "N6",
       "label": "比对并交付",
-      "detail": "比较三次实际查询结果。"
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
     }
   ]
 }

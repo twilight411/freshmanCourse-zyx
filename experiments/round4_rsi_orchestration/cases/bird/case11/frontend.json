@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 11,
+  "case_id": "D24-0192",
+  "database": "financial",
+  "question": "What is the average amount of loan which are still on running contract with statement issuance after each transaction?",
+  "adjustment": {
+    "title": "扩充贷款平均值的运行状态集合",
+    "reason": "把 D 状态补到贷款筛选中。保持账户频率不变，再求符合条件贷款金额均值。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 192,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "`WHERE` 条件仅筛选了 `loan.status = 'C'`，遗漏了 Evidence 中明确同属 running contract 的 `status = 'D'`，导致平均贷款金额偏差（预测 195839.33 vs 参考 192836.57）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "What is the average amount of loan which are still on running contract with statement issuance after each transaction?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "account, loan"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "把 D 状态补到贷款筛选中。保持账户频率不变，再求符合条件贷款金额均值。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT AVG(l.amount) FROM loan l JOIN account a USING (account_id) WHERE l.status IN ('C','D') AND a.frequency='POPLATEK PO OBRATU'"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

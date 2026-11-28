@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 13,
+  "case_id": "D24-0227",
+  "database": "toxicology",
+  "question": "What is the percentage of molecules that are carcinogenic? Please provide your answer as a percentage with three decimal places.",
+  "dialect": "sqlite",
+  "tables": [
+    "molecule"
+  ],
+  "adjustment": {
+    "title": "按数值类型保留三位小数",
+    "reason": "把将结果转为文本的 printf 改成 ROUND，保留阳性分子百分比。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 227,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "使用 printf('%.3f', ...) 返回字符串 '44.315'，而 Gold 使用 ROUND(..., 3) 返回浮点数 44.315，导致类型不匹配（TEXT vs REAL）且执行比对失败。"
+  },
+  "sql": {
+    "baseline": "SELECT printf('%.3f', 100.0 * SUM(label = '+') / COUNT(molecule_id)) AS percentage\nFROM molecule;",
+    "adjusted": "SELECT ROUND(100.0*SUM(label='+')/COUNT(molecule_id),3) AS percentage FROM molecule",
+    "reference": "SELECT ROUND(CAST(COUNT(CASE WHEN T.label = '+' THEN T.molecule_id ELSE NULL END) AS REAL) * 100 / COUNT(T.molecule_id),3) FROM molecule t"
+  }
+}

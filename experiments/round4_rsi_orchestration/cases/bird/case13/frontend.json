@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 13,
+  "case_id": "D24-0227",
+  "database": "toxicology",
+  "question": "What is the percentage of molecules that are carcinogenic? Please provide your answer as a percentage with three decimal places.",
+  "adjustment": {
+    "title": "按数值类型保留三位小数",
+    "reason": "把将结果转为文本的 printf 改成 ROUND，保留阳性分子百分比。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 227,
+    "source_primary_error": "Analytical & Structural",
+    "source_ambiguities": [],
+    "archived_diagnosis": "使用 printf('%.3f', ...) 返回字符串 '44.315'，而 Gold 使用 ROUND(..., 3) 返回浮点数 44.315，导致类型不匹配（TEXT vs REAL）且执行比对失败。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "What is the percentage of molecules that are carcinogenic? Please provide your answer as a percentage with three decimal places."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "molecule"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "把将结果转为文本的 printf 改成 ROUND，保留阳性分子百分比。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT ROUND(100.0*SUM(label='+')/COUNT(molecule_id),3) AS percentage FROM molecule"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

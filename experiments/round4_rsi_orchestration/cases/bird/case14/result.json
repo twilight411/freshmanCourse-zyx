@@ -1,0 +1,103 @@
+{
+  "dataset": "bird",
+  "number": 14,
+  "case_id": "D24-0245",
+  "time": "2026-11-28T17:43:14.949+08:00",
+  "database": "toxicology",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "8ab8460d68bd9f8ca6f1106cc8e5aec02965c63af54951a97603ccb668de403d",
+    "backend.json": "f39520d3b2dfbcdf3c01d5d3bc579c4020bc6bce7d2f222122dcdde3693dfaa9"
+  },
+  "stages": {
+    "N1": {
+      "question": "What is the average number of bonds the atoms with the element iodine have?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "atom",
+          "connected"
+        ],
+        "adjusted": [
+          "atom",
+          "connected"
+        ],
+        "reference": [
+          "atom",
+          "connected"
+        ]
+      }
+    },
+    "N3": {
+      "title": "分子和分母使用同一连接粒度",
+      "reason": "限定元素 i，按 connected.atom_id 单向连接，在同一连接结果里分别计数。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 245,
+      "source_primary_error": "Analytical & Structural",
+      "source_ambiguities": [],
+      "archived_diagnosis": "关联 connected 表时使用了双向条件 a.atom_id = c.atom_id OR a.atom_id = c.atom_id2，但分子 COUNT(c.bond_id) 未对 bond_id 去重，导致每条键被重复计算两次，预测均值膨胀为 2.0（参考 1.0）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT 1.0*COUNT(c.bond_id)/COUNT(a.atom_id) AS bond_atom_ratio FROM connected c JOIN atom a USING (atom_id) WHERE a.element='i'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "CAST(COUNT(c.bond_id) AS REAL) / (SELECT COUNT(*) FROM atom WHERE element = 'i')"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "8617f717a7a0521716a9f70bf80bbd8c14c0383cf2b40c06a7bb8c117cc66cf2",
+        "elapsed_ms": 157,
+        "sample": [
+          [
+            2.0
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "bond_atom_ratio"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "55f14a82ce579cebd7f71661a4a2738853205d0f05e17dd52a4238a13ea18b0a",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            1.0
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "CAST(COUNT(T2.bond_id) AS REAL) / COUNT(T1.atom_id)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "55f14a82ce579cebd7f71661a4a2738853205d0f05e17dd52a4238a13ea18b0a",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            1.0
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 29,
+  "case_id": "D24-1142",
+  "database": "european_football_2",
+  "question": "In the 2015–2016 season, how many games were played in the Italian Serie A league?",
+  "adjustment": {
+    "title": "使用完整的意大利联赛名",
+    "reason": "查询联赛表中的完整枚举 Italy Serie A，保留 2015/2016 赛季条件。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1142,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "实库中 League.name 存储为包含国家前缀的 'Italy Serie A'，但模型将国家与联赛名拆分并过滤 l.name = 'Serie A'，导致 WHERE 条件匹配 0 行，COUNT(*) 返回 0（参考值为 380）。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "In the 2015–2016 season, how many games were played in the Italian Serie A league?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "Country, League, Match"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "查询联赛表中的完整枚举 Italy Serie A，保留 2015/2016 赛季条件。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT COUNT(m.id) FROM League l JOIN Match m ON m.league_id=l.id WHERE m.season='2015/2016' AND l.name='Italy Serie A'"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

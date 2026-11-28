@@ -1,0 +1,100 @@
+{
+  "dataset": "bird",
+  "number": 32,
+  "case_id": "D24-1196",
+  "time": "2026-11-28T17:43:27.434+08:00",
+  "database": "thrombosis_prediction",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "a98e457bb9f374ece2caf9a965bed83cae9fd9b6c33169eddf4b07271b148de6",
+    "backend.json": "b7e97763ae55e465486d58f1fda8ac8fd99e62fa90a61f9a00f2100f1a3aa788"
+  },
+  "stages": {
+    "N1": {
+      "question": "What is the most common sign of patients with SLE disease?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "examination"
+        ],
+        "adjusted": [
+          "examination"
+        ],
+        "reference": [
+          "examination"
+        ]
+      }
+    },
+    "N3": {
+      "title": "按有效症状值计算频次",
+      "reason": "空值不应成为最常见症状。先排除空症状，按非空 Symptoms 的频次降序排序。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1196,
+      "source_primary_error": "Analytical & Structural",
+      "source_ambiguities": [],
+      "archived_diagnosis": "排序时使用 `COUNT(*)` 而非 `COUNT(Symptoms)` 且未过滤 `Symptoms IS NOT NULL`，导致空值分组计为最大频次并返回 `[[None]]`，而 Gold 用 `COUNT(Symptoms)` 自动忽略 NULL 返回 `[['CNS lupus']]`。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT e.Symptoms FROM Examination e WHERE e.Diagnosis='SLE' AND e.Symptoms IS NOT NULL GROUP BY e.Symptoms ORDER BY COUNT(e.Symptoms) DESC LIMIT 1"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "Symptoms"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            null
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "Symptoms"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "dcc46a0ffe560a1721934c4013d0860cc2972431ee8b02d089f16d141f567ebf",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "CNS lupus"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "Symptoms"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "dcc46a0ffe560a1721934c4013d0860cc2972431ee8b02d089f16d141f567ebf",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "CNS lupus"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

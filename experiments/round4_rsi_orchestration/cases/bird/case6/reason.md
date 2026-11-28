@@ -1,23 +1,27 @@
-# BIRD case6 · D24-1013
+# BIRD case6 · D24-0089
 
-**用赛事范围约束圈速计算**
+**使用实库存储的地区大小写**
 
-对 SQL 候选保留目标赛事和年份的约束。旧轨迹里 N4 首次候选被范围规则拦截，第二次候选在正确赛事的圈速集合上计算。
+把 East Bohemia 改为库内的 east Bohemia。保留账户频率条件和地区连接。
 
-题目原文
+## 原题与错误来源
 
-> What is the lap record for the Austrian Grand Prix Circuit?
+> How many accounts who choose issuance after transaction are staying in East Bohemia region?
 
-数据源为 `formula_1`。BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则。
+审阅页轮次 full_sqlite_deepseek，原题编号 #89，数据库 financial。错题的题意歧义列表为空。
 
-## 本次执行证据
+审阅页归类为 Predicate & Filtering。WHERE 条件中将 `district.A3` 写成 `'East Bohemia'`，而实库存储值为首字母小写的 `'east Bohemia'`，SQLite 区分大小写导致过滤命中为空（预测 0 vs 参考 13）。
+
+修订来源为审阅页保留的人工 SQL。
+
+## 实际运行结果
 
 | SQL | 返回行数 | 不同元组 | 输出列数 | EX |
 | --- | ---: | ---: | ---: | ---: |
 | 原 SQL | 1 | 1 | 1 | 0 |
-| 调整后 SQL | 1 | 1 | 1 | 1 |
-| 数据集参考 SQL | 1 | 1 | 1 | 参考 |
+| 修订 SQL | 1 | 1 | 1 | 1 |
+| 参考 SQL | 1 | 1 | 1 | 参考 |
 
-调整后与参考的输出列数和完整结果集一致。原 SQL 的行数和列数也相同，但返回值不同。 本次原 SQL 样本 `[[None]]`，修订后样本 `[['1:07.411']]`。
+修订后的输出列数与参考一致，完整结果集一致。原 SQL 的行数与参考相同，差异在返回值或类型。
 
-[前端编排](frontend.json) · [后端 SQL](backend.json) · [本次实跑记录](result.json)
+[前端配置](frontend.json) · [后端 SQL](backend.json) · [实跑记录](result.json)

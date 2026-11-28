@@ -1,0 +1,103 @@
+{
+  "dataset": "bird",
+  "number": 15,
+  "case_id": "D24-0255",
+  "time": "2026-11-28T17:43:15.341+08:00",
+  "database": "toxicology",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "eb817e4e9e467cc4cd4627ec0692657edae895d7eaf2945a3796ce6339930320",
+    "backend.json": "9bc1af7926226ef16c8002bd951b3261f93b36de41e5d136f78c90c9957ab6ed"
+  },
+  "stages": {
+    "N1": {
+      "question": "What proportion of single bonds are carcinogenic? Please provide your answer as a percentage with five decimal places."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "bond",
+          "molecule"
+        ],
+        "adjusted": [
+          "bond",
+          "molecule"
+        ],
+        "reference": [
+          "bond",
+          "molecule"
+        ]
+      }
+    },
+    "N3": {
+      "title": "有效分子内的单键比例",
+      "reason": "以 INNER JOIN 保留能关联到分子的单键，并使用数值 ROUND 计算五位小数。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 255,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "模型使用 LEFT JOIN molecule 而非 Gold 的 INNER JOIN molecule，导致分母 COUNT(b.bond_id) 纳入了在 molecule 表中无匹配记录的单键，比例由 39.75203 降至 29.23632；同时使用 printf('%.5f', ...) 返回字符串而非数值。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT ROUND(100.0*SUM(m.label='+')/COUNT(b.bond_id),5) AS percentage FROM bond b JOIN molecule m USING (molecule_id) WHERE b.bond_type='-'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "carcinogenic_single_bond_percentage"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "2bc1a1b750e3a34ba4082920d748881dd34698eb81d7e87c4602b73e1f5ab668",
+        "elapsed_ms": 31,
+        "sample": [
+          [
+            "29.23632"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "percentage"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "f06304943a525636665b89b5d992a3f42fdb6d21ed056493260e74605a04b905",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            39.75203
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "ROUND(CAST(COUNT(CASE WHEN T2.label = '+' THEN T1.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T1.bond_id),5)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "f06304943a525636665b89b5d992a3f42fdb6d21ed056493260e74605a04b905",
+        "elapsed_ms": 109,
+        "sample": [
+          [
+            39.75203
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

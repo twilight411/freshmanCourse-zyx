@@ -1,0 +1,29 @@
+{
+  "dataset": "bird",
+  "number": 21,
+  "case_id": "D24-0431",
+  "database": "card_games",
+  "question": "Which set is not available outside of the United States and has foil cards with Japanese writing on them? Please include the set ID in your response.",
+  "dialect": "sqlite",
+  "tables": [
+    "cards",
+    "foreign_data",
+    "set_translations",
+    "sets"
+  ],
+  "adjustment": {
+    "title": "修正海外发行条件与套牌语言来源",
+    "reason": "使用 isForeignOnly=0，用套牌翻译限定日语，返回套牌名和编号。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 431,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "预测 SQL 将“not available outside of the United States”误写为 `s.isForeignOnly = 1`（应为 `0`），同时关联了 `cards` 与 `foreign_data` 且漏选 `s.name`，导致返回 0 行（Gold 返回 10 行 2 列）。"
+  },
+  "sql": {
+    "baseline": "SELECT DISTINCT s.id\nFROM sets AS s\nJOIN cards AS c ON c.setCode = s.code\nJOIN foreign_data AS f ON f.uuid = c.uuid\nWHERE s.isForeignOnly = 1\n  AND s.isFoilOnly = 1\n  AND f.language = 'Japanese';",
+    "adjusted": "SELECT s.name,s.id FROM set_translations t JOIN sets s ON t.setCode=s.code WHERE s.isFoilOnly=1 AND s.isForeignOnly=0 AND t.language='Japanese'",
+    "reference": "SELECT T1.name, T1.id FROM sets AS T1 INNER JOIN set_translations AS T2 ON T1.code = T2.setCode WHERE T2.language = 'Japanese' AND T1.isFoilOnly = 1 AND T1.isForeignOnly = 0"
+  }
+}

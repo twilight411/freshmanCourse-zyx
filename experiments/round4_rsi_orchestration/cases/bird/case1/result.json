@@ -1,88 +1,98 @@
 {
   "dataset": "bird",
   "number": 1,
-  "case_id": "D24-0009",
-  "time": "2026-11-28T16:56:38.487+08:00",
+  "case_id": "D24-0001",
+  "time": "2026-11-28T17:43:10.312+08:00",
   "database": "california_schools",
   "dialect": "sqlite",
   "execution": "fresh_local_sql_replay",
   "metric": "BIRD SQLite exact-set EX",
   "files_sha256": {
-    "frontend.json": "ed80a77131f9402efc894971227e7ad7f1004ae8bdbc5b73755f16b1c6f039b2",
-    "backend.json": "438c8abe46a5042c3d9006413a93c701a5fab54c333b4e9470948e0860fc3583"
+    "frontend.json": "fb956f39efd78ff37e697fcf892b3a6249a300b74918655ff31dbb8f77b8933c",
+    "backend.json": "57127a3777fd106f92f64dcf44aec40378de7d5e72c0b97938364f718d6802d3"
   },
   "stages": {
     "N1": {
-      "question": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?"
+      "question": "Please list the lowest three eligible free rates for students aged 5-17 in continuation schools."
     },
     "N2": {
       "tables_by_query": {
         "baseline": [
-          "satscores",
-          "schools"
+          "frpm"
         ],
         "adjusted": [
-          "frpm",
-          "satscores"
+          "frpm"
         ],
         "reference": [
-          "frpm",
-          "satscores"
+          "frpm"
         ]
       }
     },
     "N3": {
-      "title": "跨表字段与存储值重绑",
-      "reason": "数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。",
-      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+      "title": "资助比例与学校类型的字段绑定",
+      "reason": "用 Educational Option Type 筛选继续教育学校。沿用审阅页人工 SQL 的 SQLite 整型比例口径，并排除无效分母。",
+      "source": "审阅页保留的人工 SQL",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 1,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "将“继续教育学校”错误映射到 frpm.`School Type` 列（应为 `Educational Option Type`），导致 WHERE 条件无匹配行，预测返回 0 行（参考为 3 行）。"
     },
     "N4": {
       "status": "validated",
-      "adjusted_sql": "SELECT COUNT(*) FROM (SELECT frpm.CDSCode FROM frpm JOIN satscores ON satscores.cds = frpm.CDSCode WHERE satscores.AvgScrMath > 560 AND frpm.\"Charter Funding Type\" = 'Directly funded' GROUP BY frpm.CDSCode)"
+      "adjusted_sql": "SELECT `Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)` AS rate\nFROM frpm\nWHERE `Educational Option Type` = 'Continuation School'\n  AND `Enrollment (Ages 5-17)` > 0\n  AND `Free Meal Count (Ages 5-17)` IS NOT NULL\nORDER BY rate LIMIT 3"
     },
     "N5": {
       "baseline": {
         "status": "ok",
         "columns": [
-          "COUNT(*)"
+          "eligible_free_rate"
         ],
-        "row_count": 1,
-        "distinct_rows": 1,
-        "row_set_sha256": "a01f775a8d190c2846bfd7e53ed60575d8294329d7e52f2db7108f2a54f5922b",
-        "elapsed_ms": 47,
-        "sample": [
-          [
-            0
-          ]
-        ]
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 16,
+        "sample": []
       },
       "adjusted": {
         "status": "ok",
         "columns": [
-          "COUNT(*)"
+          "rate"
         ],
-        "row_count": 1,
-        "distinct_rows": 1,
-        "row_set_sha256": "d9f3e4877be1c16511fd8ebb8db368142c6216d07647778ba96d87757a947ffd",
+        "row_count": 3,
+        "distinct_rows": 3,
+        "row_set_sha256": "d3c0bf96cccce3520ae769b8556b84b8dbcfffaebd6f8d7e7a94e1c023307153",
         "elapsed_ms": 31,
         "sample": [
           [
-            2
+            0.043478260869565216
+          ],
+          [
+            0.07042253521126761
+          ],
+          [
+            0.11363636363636363
           ]
         ]
       },
       "reference": {
         "status": "ok",
         "columns": [
-          "COUNT(T2.`School Code`)"
+          "`Free Meal Count (Ages 5-17)` / `Enrollment (Ages 5-17)`"
         ],
-        "row_count": 1,
-        "distinct_rows": 1,
-        "row_set_sha256": "d9f3e4877be1c16511fd8ebb8db368142c6216d07647778ba96d87757a947ffd",
-        "elapsed_ms": 32,
+        "row_count": 3,
+        "distinct_rows": 3,
+        "row_set_sha256": "d3c0bf96cccce3520ae769b8556b84b8dbcfffaebd6f8d7e7a94e1c023307153",
+        "elapsed_ms": 16,
         "sample": [
           [
-            2
+            0.043478260869565216
+          ],
+          [
+            0.07042253521126761
+          ],
+          [
+            0.11363636363636363
           ]
         ]
       }

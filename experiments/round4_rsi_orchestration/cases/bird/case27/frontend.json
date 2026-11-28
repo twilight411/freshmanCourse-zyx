@@ -1,0 +1,79 @@
+{
+  "dataset": "bird",
+  "number": 27,
+  "case_id": "D24-1022",
+  "database": "european_football_2",
+  "question": "What is the preferred foot when attacking of the player with the lowest potential?",
+  "adjustment": {
+    "title": "排除最小潜力排序中的空值",
+    "reason": "先剔除潜力未知的记录，再排序取球员偏好脚。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1022,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "未添加 WHERE potential IS NOT NULL 过滤空值；SQLite 中 ASC 排序将 NULL 排在最前，导致预测返回 [[None]]（has_null=True），而参考结果为 [['right']]。"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "What is the preferred foot when attacking of the player with the lowest potential?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "Player_Attributes"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "先剔除潜力未知的记录，再排序取球员偏好脚。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT p.preferred_foot FROM Player_Attributes p WHERE p.potential IS NOT NULL ORDER BY p.potential ASC LIMIT 1"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、修订 SQL、参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较实际查询结果；EX 使用 SQLite 精确结果集。"
+    }
+  ]
+}

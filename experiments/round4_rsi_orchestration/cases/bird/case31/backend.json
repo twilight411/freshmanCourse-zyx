@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 31,
+  "case_id": "D24-1178",
+  "database": "thrombosis_prediction",
+  "question": "What was the gender of the first AORTITIS diagnosed patient?",
+  "dialect": "sqlite",
+  "tables": [
+    "Patient"
+  ],
+  "adjustment": {
+    "title": "排除缺失的首次就诊日期",
+    "reason": "要求最早实际日期，先过滤 First Date 为空的 AORTITIS 记录，再升序选第一条。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 1178,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "模型未过滤 `` `First Date` IS NOT NULL ``，在 SQLite 中 `ORDER BY ASC` 会将 `NULL` 排在最前，导致误取 `First Date` 为 NULL 的男性患者 `[['M']]`（Gold 为 `[['F']]`）。"
+  },
+  "sql": {
+    "baseline": "SELECT SEX\nFROM Patient\nWHERE Diagnosis = 'AORTITIS'\nORDER BY `First Date` ASC\nLIMIT 1;",
+    "adjusted": "SELECT p.SEX FROM Patient p WHERE p.Diagnosis='AORTITIS' AND p.`First Date` IS NOT NULL ORDER BY p.`First Date` LIMIT 1",
+    "reference": "SELECT SEX FROM Patient WHERE Diagnosis = 'AORTITIS' AND `First Date` IS NOT NULL ORDER BY `First Date` ASC LIMIT 1"
+  }
+}

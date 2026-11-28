@@ -1,0 +1,136 @@
+{
+  "dataset": "bird",
+  "number": 26,
+  "case_id": "D24-0887",
+  "time": "2026-11-28T17:43:24.969+08:00",
+  "database": "formula_1",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "913856ded0a7dfbcd3c8d14f77055dfe3a1421b23c3f135c55c03e33c8632901",
+    "backend.json": "054a914ad3b7806eb96423cd6ad43e6c8aa1d89b8f74e2561aa1d6ad62a3125b"
+  },
+  "stages": {
+    "N1": {
+      "question": "Name the races in year 2017 that are not hosted in year 2000."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "races"
+        ],
+        "adjusted": [
+          "races"
+        ],
+        "reference": [
+          "races"
+        ]
+      }
+    },
+    "N3": {
+      "title": "跨赛季用赛事名匹配",
+      "reason": "2000 和 2017 的赛事可能更换赛道，以赛事名判断 2000 年是否出现过。",
+      "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+      "source_run": "full_sqlite_deepseek",
+      "source_question_id": 887,
+      "source_primary_error": "Schema Linking",
+      "source_ambiguities": [],
+      "archived_diagnosis": "模型在 NOT IN 子查询中误用赛道主键 races.circuitId 而非比赛名称 races.name 进行对比，导致 2000 年举办过但 2017 年更换了赛道的奥地利大奖赛和美国大奖赛被误判为未举办，多返回 2 行（预测 9 行 vs 参考 7 行）。"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT curr.name FROM races curr WHERE curr.year=2017 AND NOT EXISTS(SELECT 1 FROM races old WHERE old.year=2000 AND old.name=curr.name)"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "name"
+        ],
+        "row_count": 9,
+        "distinct_rows": 9,
+        "row_set_sha256": "94578d0510ac10a28f2a51d582cef1953781877ebe8812a8f51723ba94af4492",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "Chinese Grand Prix"
+          ],
+          [
+            "Bahrain Grand Prix"
+          ],
+          [
+            "Russian Grand Prix"
+          ],
+          [
+            "Azerbaijan Grand Prix"
+          ],
+          [
+            "Austrian Grand Prix"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "name"
+        ],
+        "row_count": 7,
+        "distinct_rows": 7,
+        "row_set_sha256": "50014da7fcdfbc93f07cd2967a6ca4c7fbc93865354f26d5fc686bd01d5afadd",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "Chinese Grand Prix"
+          ],
+          [
+            "Bahrain Grand Prix"
+          ],
+          [
+            "Russian Grand Prix"
+          ],
+          [
+            "Azerbaijan Grand Prix"
+          ],
+          [
+            "Singapore Grand Prix"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "name"
+        ],
+        "row_count": 7,
+        "distinct_rows": 7,
+        "row_set_sha256": "50014da7fcdfbc93f07cd2967a6ca4c7fbc93865354f26d5fc686bd01d5afadd",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "Chinese Grand Prix"
+          ],
+          [
+            "Bahrain Grand Prix"
+          ],
+          [
+            "Russian Grand Prix"
+          ],
+          [
+            "Azerbaijan Grand Prix"
+          ],
+          [
+            "Singapore Grand Prix"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

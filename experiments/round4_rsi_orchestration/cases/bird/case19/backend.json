@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 19,
+  "case_id": "D24-0393",
+  "database": "card_games",
+  "question": "On how many cards designed by John Avon is its foil non-powerful?",
+  "dialect": "sqlite",
+  "tables": [
+    "cards"
+  ],
+  "adjustment": {
+    "title": "对两项同时非空条件取反",
+    "reason": "非强力闪卡包括任意一个 ID 缺失的情形，使用 OR 而非固定要求其中一列非空。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 393,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "Evidence 定义 powerful foils 为两列均非 NULL，取反（non-powerful）应为 cardKingdomId IS NULL OR cardKingdomFoilId IS NULL；模型误写为 cardKingdomFoilId IS NOT NULL AND cardKingdomId IS NULL，导致预测值大幅偏少（37 vs 参考 739）。"
+  },
+  "sql": {
+    "baseline": "SELECT COUNT(*)\nFROM cards\nWHERE artist = 'John Avon'\n  AND cardKingdomFoilId IS NOT NULL\n  AND cardKingdomId IS NULL;",
+    "adjusted": "SELECT COUNT(c.id) FROM cards c WHERE c.artist='John Avon' AND (c.cardKingdomFoilId IS NULL OR c.cardKingdomId IS NULL)",
+    "reference": "SELECT COUNT(id) FROM cards WHERE (cardKingdomId IS NULL OR cardKingdomFoilId IS NULL) AND artist = 'John Avon'"
+  }
+}

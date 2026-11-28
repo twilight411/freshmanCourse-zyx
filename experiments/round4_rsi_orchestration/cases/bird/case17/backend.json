@@ -1,0 +1,26 @@
+{
+  "dataset": "bird",
+  "number": 17,
+  "case_id": "D24-0359",
+  "database": "card_games",
+  "question": "What is the type of the card \"Ancestor's Chosen\" as originally printed?",
+  "dialect": "sqlite",
+  "tables": [
+    "cards"
+  ],
+  "adjustment": {
+    "title": "排除缺失的原始卡牌类型",
+    "reason": "该卡的多个版本可能缺少 originalType。保留具有实际原始类型的记录。",
+    "source": "本次根据审阅页错因补写的 SQL，数据库已复核",
+    "source_run": "full_sqlite_deepseek",
+    "source_question_id": 359,
+    "source_primary_error": "Predicate & Filtering",
+    "source_ambiguities": [],
+    "archived_diagnosis": "遗漏 `originalType IS NOT NULL` 过滤条件，导致比 Gold（3 行）多返回了 1 行 `NULL`（共 4 行）。"
+  },
+  "sql": {
+    "baseline": "SELECT originalType\nFROM cards\nWHERE name = 'Ancestor''s Chosen';",
+    "adjusted": "SELECT c.originalType AS original_type FROM cards c WHERE c.name='Ancestor''s Chosen' AND c.originalType IS NOT NULL",
+    "reference": "SELECT originalType FROM cards WHERE name = 'Ancestor''s Chosen' AND originalType IS NOT NULL"
+  }
+}
