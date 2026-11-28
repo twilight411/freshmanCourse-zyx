@@ -130,7 +130,8 @@ export default function FullN0Page() {
               <div className={styles.kpiCard}><span>模型</span><strong>{report.model}</strong></div>
             </section>
             <section className={styles.emptyPanel}>
-              <h2>逐题结果</h2>
+              <h2>精选案例明细</h2>
+              <p>统计覆盖 {report.summary.questions} 题，此处随仓提供 10 道案例。</p>
               <div className={styles.metaRow}>
                 <label>搜索题号、数据库或题目 <input value={search} onChange={(event) => { setSearch(event.target.value); setSelected(""); }} /></label>
                 {active && (
