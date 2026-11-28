@@ -1,0 +1,191 @@
+{
+  "dataset": "beaver",
+  "number": 4,
+  "case_id": "dw_19",
+  "time": "2026-11-28T16:56:40.617+08:00",
+  "database": "dw",
+  "dialect": "mysql",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
+  "files_sha256": {
+    "frontend.json": "a02661b47808e95e63d3a43af19e828e366ba7520ba3cb0b42e6e0368e98ee75",
+    "backend.json": "dd3c97436ec869d9eeab2267e714f3f94d14e595aa51d77db7b6013ca10fffdb"
+  },
+  "stages": {
+    "N1": {
+      "question": "For each department, list the department name, the average, range, and variance of the total units for subjects offered in the 2022 academic year that are degree granting and have at least one subject with more than 9 total units, but only include departments that are not 'Mathematics' (Course 18). Do not return any rounded answers."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "academic_terms",
+          "sis_department",
+          "subject_summary"
+        ],
+        "adjusted": [
+          "course_catalog_subject_offered",
+          "sis_course_description",
+          "sis_subject_code"
+        ],
+        "reference": [
+          "course_catalog_subject_offered",
+          "sis_course_description",
+          "sis_subject_code"
+        ]
+      }
+    },
+    "N3": {
+      "title": "超过 9 学分是部门资格，均值使用完整课程群",
+      "reason": "用 HAVING MAX(total_units)>9 筛部门。若把条件放入 WHERE total_units>9，均值、极差和方差的输入同时被改写。 初答把课程快照映射到按学期关联的 SUBJECT_SUMMARY，结果有 25 组。修订对齐标注的三张目录表和 COURSE/SUBJECT_CODE 关系，并保留组内完整学分。",
+      "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "WITH x AS (SELECT d.department_name,c.total_units FROM sis_course_description d JOIN sis_subject_code s ON s.course_number=d.course JOIN course_catalog_subject_offered c ON c.subject_code=d.course WHERE c.academic_year=2022 AND d.is_degree_granting='Y' AND d.department_name<>'Mathematics' AND d.department<>'18') SELECT department_name,AVG(total_units),MAX(total_units)-MIN(total_units),VARIANCE(total_units) FROM x GROUP BY department_name HAVING MAX(total_units)>9"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "department_name",
+          "AVG(s.total_units)",
+          "MAX(s.total_units)-MIN(s.total_units)",
+          "VARIANCE(s.total_units)"
+        ],
+        "row_count": 25,
+        "distinct_rows": 25,
+        "row_set_sha256": "deb28ab305ab9595e8e24c6cd9561f812ed0220d643ffdddd42e43946878cc51",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "[文本省略]",
+            "6.5000",
+            11,
+            30.25
+          ],
+          [
+            "[文本省略]",
+            "6.1875",
+            11,
+            14.777343749999998
+          ],
+          [
+            "[文本省略]",
+            "12.0000",
+            0,
+            0.0
+          ],
+          [
+            "[文本省略]",
+            "9.5714",
+            11,
+            16.53061224489796
+          ],
+          [
+            "[文本省略]",
+            "7.0000",
+            9,
+            14.0
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "department_name",
+          "AVG(total_units)",
+          "MAX(total_units)-MIN(total_units)",
+          "VARIANCE(total_units)"
+        ],
+        "row_count": 24,
+        "distinct_rows": 24,
+        "row_set_sha256": "ec61bb2cfcc9e697614c781c0dea1918796451a2af35656e0d676d9a77f8942b",
+        "elapsed_ms": 32,
+        "sample": [
+          [
+            "[文本省略]",
+            "7.4000",
+            12,
+            27.439999999999998
+          ],
+          [
+            "[文本省略]",
+            "4.1667",
+            12,
+            24.972222222222218
+          ],
+          [
+            "[文本省略]",
+            "10.5500",
+            13,
+            7.847500000000001
+          ],
+          [
+            "[文本省略]",
+            "8.4000",
+            12,
+            23.04
+          ],
+          [
+            "[文本省略]",
+            "7.2000",
+            12,
+            20.16
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "DEPARTMENT_NAME",
+          "avg_total_units",
+          "total_units_range",
+          "total_units_variance"
+        ],
+        "row_count": 24,
+        "distinct_rows": 24,
+        "row_set_sha256": "ec61bb2cfcc9e697614c781c0dea1918796451a2af35656e0d676d9a77f8942b",
+        "elapsed_ms": 47,
+        "sample": [
+          [
+            "[文本省略]",
+            "5.0000",
+            18,
+            37.142857142857146
+          ],
+          [
+            "[文本省略]",
+            "7.8679",
+            15,
+            20.114631541473837
+          ],
+          [
+            "[文本省略]",
+            "6.9500",
+            15,
+            14.747499999999997
+          ],
+          [
+            "[文本省略]",
+            "10.3636",
+            15,
+            18.59504132231405
+          ],
+          [
+            "[文本省略]",
+            "4.7273",
+            15,
+            37.47107438016529
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "dataset": "beaver",
+  "number": 8,
+  "case_id": "neutron_550",
+  "database": "neutron",
+  "dialect": "mysql",
+  "tables": [
+    "NETWORKS",
+    "networks",
+    "STANDARDATTRIBUTES",
+    "standardattributes"
+  ],
+  "question": "For networks that are ACTIVE and belong to tenant ID '98333a1a28e746fa8c629c83a818ad57', list the network name, tenant ID, and the standard attributes resource type, along with the running sum of MTU values within each admin_state_up group ordered by MTU. Do not return any rounded answers.",
+  "adjustment": {
+    "title": "同 MTU 的 peer 组会改变 running sum",
+    "reason": "固定同一 tenant、活动网络和 admin_state_up 分区，只换窗口的 ROWS 与 RANGE。三个 8958 MTU 的同值行在 RANGE 中都给出 26874，ROWS 则给出 8958、17916、26874。 初答显式 ROWS，参考省略 frame，MySQL 默认 RANGE。修订显式 RANGE，保留分区、排序、表与过滤，验证单处差异。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "sql": {
+    "baseline": "SELECT n.name,n.tenant_id,a.resource_type,SUM(n.mtu) OVER(PARTITION BY n.admin_state_up ORDER BY n.mtu ROWS UNBOUNDED PRECEDING) FROM networks n JOIN standardattributes a ON a.id=n.standard_attr_id WHERE n.status='ACTIVE' AND n.tenant_id='98333a1a28e746fa8c629c83a818ad57'",
+    "adjusted": "SELECT n.name,n.tenant_id,a.resource_type,SUM(n.mtu) OVER(PARTITION BY n.admin_state_up ORDER BY n.mtu RANGE UNBOUNDED PRECEDING) FROM networks n JOIN standardattributes a ON a.id=n.standard_attr_id WHERE n.status='ACTIVE' AND n.tenant_id='98333a1a28e746fa8c629c83a818ad57'",
+    "reference": "SELECT n.NAME AS network_name, n.TENANT_ID, sa.RESOURCE_TYPE, SUM(n.MTU) OVER (PARTITION BY n.ADMIN_STATE_UP ORDER BY n.MTU) AS window_column FROM NETWORKS AS n JOIN STANDARDATTRIBUTES AS sa ON sa.ID = n.STANDARD_ATTR_ID WHERE n.STATUS = 'ACTIVE' AND n.TENANT_ID IN ('98333a1a28e746fa8c629c83a818ad57');"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "dataset": "bird",
+  "number": 3,
+  "case_id": "D24-0199",
+  "time": "2026-11-28T16:56:39.117+08:00",
+  "database": "toxicology",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "df70f6ec5aa53e7989f84344f3d1db5d63cbcedc03b023f31f6b9b8b549854bf",
+    "backend.json": "d2b2206657634fb2e073c627c34d687238153ebca4179b1d33f36cf3971af0fb"
+  },
+  "stages": {
+    "N1": {
+      "question": "In the molecule containing sodium atoms, how many are non-carcinogenic?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "atom",
+          "molecule"
+        ],
+        "adjusted": [
+          "atom",
+          "molecule"
+        ],
+        "reference": [
+          "atom",
+          "molecule"
+        ]
+      }
+    },
+    "N3": {
+      "title": "按分子去重计数",
+      "reason": "atom 与 molecule 是多对一关系。把匹配钠的原子行映射到负类分子，再按 molecule_id 去重，避免多颗原子重复计数。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT COUNT(DISTINCT a.molecule_id) FROM atom a JOIN molecule m ON a.molecule_id = m.molecule_id WHERE a.element = 'na' AND m.label = '-'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "COUNT(*)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "3dd8063a24a4e65e8b2c1e76db1d32cf59a7b00a0a52aaf5ab90b602d2f84074",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            17
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "COUNT(DISTINCT a.molecule_id)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "da7cb8433ba358bf5279ba6c66e3daa24c4eae39a6160823b14d01abcb758131",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            11
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "COUNT(DISTINCT T2.molecule_id)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "da7cb8433ba358bf5279ba6c66e3daa24c4eae39a6160823b14d01abcb758131",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            11
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "dataset": "beaver",
+  "number": 5,
+  "case_id": "dw_5181",
+  "question": "For each department, provide the department's full name and calculate the range and variance of the total units for subjects offered by that department in the academic year 2024, but only include departments that are degree-granting and exclude the Biology department (Course 7). Do not return any rounded answers.",
+  "database": "dw",
+  "adjustment": {
+    "title": "学年目录与学期快照的覆盖不同",
+    "reason": "先数具有非空学分的部门代码。学年课程目录有 44 个，按学期拼 SUBJECT_SUMMARY 仅有 26 个，之后再应用学位和排除 Biology 条件。 我的快照路径得到 24 组。修订用直接存 ACADEMIC_YEAR 的开课目录，再按部门全名统计。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "For each department, provide the department's full name and calculate the range and variance of the total units for subjects offered by that department in the academic year 2024, but only include departments that are degree-granting and exclude the Biology department (Course 7). Do not return any rounded answers."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "academic_terms, COURSE_CATALOG_SUBJECT_OFFERED, course_catalog_subject_offered, sis_department, SIS_DEPARTMENT, subject_summary"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "先数具有非空学分的部门代码。学年课程目录有 44 个，按学期拼 SUBJECT_SUMMARY 仅有 26 个，之后再应用学位和排除 Biology 条件。 我的快照路径得到 24 组。修订用直接存 ACADEMIC_YEAR 的开课目录，再按部门全名统计。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT d.department_full_name,MAX(s.total_units)-MIN(s.total_units),VARIANCE(s.total_units) FROM course_catalog_subject_offered s JOIN sis_department d USING(department_code) WHERE s.academic_year=2024 AND d.is_degree_granting='Y' AND d.department_code<>'7' AND s.total_units IS NOT NULL GROUP BY d.department_full_name"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较三次实际查询结果。"
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "dataset": "beaver",
+  "number": 9,
+  "case_id": "nova_395",
+  "time": "2026-11-28T16:56:42.889+08:00",
+  "database": "nova",
+  "dialect": "mysql",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
+  "files_sha256": {
+    "frontend.json": "870fcb2199688a4b7f46986d3a62500d9fcf8f6c872a077e0f57e1746d1198de",
+    "backend.json": "6303238c7a195dd1ea4bd45c2e778ecc77858b7d9c69a88f433b0d34edc735e9"
+  },
+  "stages": {
+    "N1": {
+      "question": "For each VM state, list the VM state, the total number of instances that are on host 'blaze8-12' and have at least one instance system metadata entry where the metadata key is 'image_image_type', and the number of distinct users for those instances. Do not repeat the VM state if it is the same as the previous row. Include a grand total row. Do not return any rounded answers."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "instance_system_metadata",
+          "instances"
+        ],
+        "adjusted": [
+          "instance_system_metadata",
+          "instances"
+        ],
+        "reference": [
+          "instance_system_metadata",
+          "instances"
+        ]
+      }
+    },
+    "N3": {
+      "title": "状态总计要跨状态把用户再次去重",
+      "reason": "metadata 是实例资格，COUNT DISTINCT UUID 保留实例粒度。GRAND TOTAL 对原始合格集合重算 distinct user，不能把各状态的 distinct count 相加。 初答 ROLLUP 计算总计但给状态列 NULL。修订用 GROUPING 识别总计，将其标成 TOTAL，并显式以 UUID 去重。",
+      "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT IF(GROUPING(i.vm_state)=1,'TOTAL',i.vm_state),COUNT(DISTINCT i.uuid),COUNT(DISTINCT i.user_id) FROM instances i WHERE i.host='blaze8-12' AND EXISTS(SELECT 1 FROM instance_system_metadata m WHERE m.instance_uuid=i.uuid AND m.`key`='image_image_type') GROUP BY i.vm_state WITH ROLLUP"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "vm_state",
+          "COUNT(*)",
+          "COUNT(DISTINCT i.user_id)"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "a555ccfc77405f80cb07ba47d57a7934c38b2089f188c2f53ffa225d3f4e9e97",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "[文本省略]",
+            36,
+            16
+          ],
+          [
+            "[文本省略]",
+            108,
+            30
+          ],
+          [
+            "[文本省略]",
+            9,
+            7
+          ],
+          [
+            null,
+            153,
+            46
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "IF(GROUPING(i.vm_state)=1,'TOTAL',i.vm_state)",
+          "COUNT(DISTINCT i.uuid)",
+          "COUNT(DISTINCT i.user_id)"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "4014f538fbdac46baa529315b04f18cdac5be49f78a8227c6102f655640007b6",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "[文本省略]",
+            36,
+            16
+          ],
+          [
+            "[文本省略]",
+            108,
+            30
+          ],
+          [
+            "[文本省略]",
+            9,
+            7
+          ],
+          [
+            "[文本省略]",
+            153,
+            46
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "vm_state",
+          "total_instances",
+          "distinct_users"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "4014f538fbdac46baa529315b04f18cdac5be49f78a8227c6102f655640007b6",
+        "elapsed_ms": 31,
+        "sample": [
+          [
+            "[文本省略]",
+            36,
+            16
+          ],
+          [
+            "[文本省略]",
+            108,
+            30
+          ],
+          [
+            "[文本省略]",
+            9,
+            7
+          ],
+          [
+            "[文本省略]",
+            153,
+            46
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

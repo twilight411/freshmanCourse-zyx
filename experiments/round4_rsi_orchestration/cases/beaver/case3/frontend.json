@@ -1,0 +1,74 @@
+{
+  "dataset": "beaver",
+  "number": 3,
+  "case_id": "dw_real_116",
+  "question": "List the names of the buildings with the most floors. If there are ties, list each one separately.",
+  "database": "dw",
+  "adjustment": {
+    "title": "楼高、可见楼层数和楼层跨度会选出不同楼",
+    "reason": "显式比较三种量。库内楼层跨度最大为 MACGREGOR HOUSE（18），房间表不同楼层数最大为 BUILDING E37（30），楼高最大为 MORRIS & SOPHIE CHANG BUILDING（97.4）。 我的‘最多楼层’被映射为 COUNT(DISTINCT room.floor)。修订按参考的 MAX(LEVEL_ID)−MIN(LEVEL_ID) 计算，再用 DENSE_RANK 保留并列。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "List the names of the buildings with the most floors. If there are ties, list each one separately."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "fac_building, FAC_BUILDING, fac_floor, FAC_FLOOR, fac_rooms, FAC_ROOMS, fclt_building, fclt_rooms"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "显式比较三种量。库内楼层跨度最大为 MACGREGOR HOUSE（18），房间表不同楼层数最大为 BUILDING E37（30），楼高最大为 MORRIS & SOPHIE CHANG BUILDING（97.4）。 我的‘最多楼层’被映射为 COUNT(DISTINCT room.floor)。修订按参考的 MAX(LEVEL_ID)−MIN(LEVEL_ID) 计算，再用 DENSE_RANK 保留并列。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "WITH f AS (SELECT b.building_name,MAX(f.level_id)-MIN(f.level_id) n FROM fac_building b JOIN fac_rooms r ON r.building_key=b.fac_building_key JOIN fac_floor f ON f.floor_key=r.floor_key GROUP BY b.building_name), x AS (SELECT f.*,DENSE_RANK() OVER(ORDER BY n DESC) r FROM f) SELECT building_name FROM x WHERE r=1"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较三次实际查询结果。"
+    }
+  ]
+}

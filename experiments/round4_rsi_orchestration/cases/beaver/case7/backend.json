@@ -1,0 +1,26 @@
+{
+  "dataset": "beaver",
+  "number": 7,
+  "case_id": "neutron_480",
+  "database": "neutron",
+  "dialect": "mysql",
+  "tables": [
+    "IPALLOCATIONPOOLS",
+    "ipallocationpools",
+    "SUBNETROUTES",
+    "subnetroutes",
+    "SUBNETS",
+    "subnets"
+  ],
+  "question": "For subnets that have DHCP enabled and whose subnet ID is in ('012993ae-5d73-4aad-834b-e87a31e99d48'), what is the minimum subnet IP version and the total number of IP allocation pools associated with those subnets, considering only subnets that also have at least one subnet route? Do not return any rounded answers.",
+  "adjustment": {
+    "title": "有路由是资格，连接路由会重复计地址池",
+    "reason": "目标子网有 1 个不同地址池、2 条不同路由目的地。子网同时连接两侧后，实际扩大到 2 行。 初答的 EXISTS 保留有路由的子网，同时返回实际地址池数 1。附上的第二份 SQL 故意复现 JOIN 膨胀，用来验证参考为何得到 2。业务解仍选择初答。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "sql": {
+    "baseline": "SELECT MIN(s.ip_version),COUNT(a.id) FROM subnets s LEFT JOIN ipallocationpools a ON a.subnet_id=s.id WHERE s.enable_dhcp=1 AND s.id='012993ae-5d73-4aad-834b-e87a31e99d48' AND EXISTS(SELECT 1 FROM subnetroutes r WHERE r.subnet_id=s.id)",
+    "adjusted": "SELECT MIN(s.ip_version),SUM(a.id IS NOT NULL) FROM subnets s JOIN ipallocationpools a ON a.subnet_id=s.id JOIN subnetroutes r ON r.subnet_id=s.id WHERE s.enable_dhcp=1 AND s.id='012993ae-5d73-4aad-834b-e87a31e99d48'",
+    "reference": "SELECT MIN(s.IP_VERSION) AS min_ip_version, SUM(CASE WHEN p.ID IS NOT NULL THEN 1 ELSE 0 END) AS total_allocation_pools FROM SUBNETROUTES r JOIN SUBNETS s ON r.SUBNET_ID = s.ID JOIN IPALLOCATIONPOOLS p ON s.ID = p.SUBNET_ID WHERE s.ENABLE_DHCP = 1 AND s.ID IN ('012993ae-5d73-4aad-834b-e87a31e99d48');"
+  }
+}

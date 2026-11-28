@@ -1,0 +1,74 @@
+{
+  "dataset": "beaver",
+  "number": 4,
+  "case_id": "dw_19",
+  "question": "For each department, list the department name, the average, range, and variance of the total units for subjects offered in the 2022 academic year that are degree granting and have at least one subject with more than 9 total units, but only include departments that are not 'Mathematics' (Course 18). Do not return any rounded answers.",
+  "database": "dw",
+  "adjustment": {
+    "title": "超过 9 学分是部门资格，均值使用完整课程群",
+    "reason": "用 HAVING MAX(total_units)>9 筛部门。若把条件放入 WHERE total_units>9，均值、极差和方差的输入同时被改写。 初答把课程快照映射到按学期关联的 SUBJECT_SUMMARY，结果有 25 组。修订对齐标注的三张目录表和 COURSE/SUBJECT_CODE 关系，并保留组内完整学分。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "For each department, list the department name, the average, range, and variance of the total units for subjects offered in the 2022 academic year that are degree granting and have at least one subject with more than 9 total units, but only include departments that are not 'Mathematics' (Course 18). Do not return any rounded answers."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "academic_terms, course_catalog_subject_offered, COURSE_CATALOG_SUBJECT_OFFERED, sis_course_description, SIS_COURSE_DESCRIPTION, sis_department, SIS_SUBJECT_CODE, sis_subject_code, subject_summary"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "用 HAVING MAX(total_units)>9 筛部门。若把条件放入 WHERE total_units>9，均值、极差和方差的输入同时被改写。 初答把课程快照映射到按学期关联的 SUBJECT_SUMMARY，结果有 25 组。修订对齐标注的三张目录表和 COURSE/SUBJECT_CODE 关系，并保留组内完整学分。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "WITH x AS (SELECT d.department_name,c.total_units FROM sis_course_description d JOIN sis_subject_code s ON s.course_number=d.course JOIN course_catalog_subject_offered c ON c.subject_code=d.course WHERE c.academic_year=2022 AND d.is_degree_granting='Y' AND d.department_name<>'Mathematics' AND d.department<>'18') SELECT department_name,AVG(total_units),MAX(total_units)-MIN(total_units),VARIANCE(total_units) FROM x GROUP BY department_name HAVING MAX(total_units)>9"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较三次实际查询结果。"
+    }
+  ]
+}

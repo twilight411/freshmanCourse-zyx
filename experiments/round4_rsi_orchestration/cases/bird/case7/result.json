@@ -1,0 +1,97 @@
+{
+  "dataset": "bird",
+  "number": 7,
+  "case_id": "D24-1015",
+  "time": "2026-11-28T16:56:46.744+08:00",
+  "database": "formula_1",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "f0c242692a5e94cf13b50607034ef5ab20edfc2175412644cb4fc4098981af56",
+    "backend.json": "197bdd1cae5a2c2bda9b588794701ebfd412fc141d8b94360333e30a196e45f5"
+  },
+  "stages": {
+    "N1": {
+      "question": "In which Formula_1 race was the lap record for the Austrian Grand Prix Circuit set?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "circuits",
+          "races",
+          "results"
+        ],
+        "adjusted": [
+          "circuits",
+          "races",
+          "results"
+        ],
+        "reference": [
+          "circuits",
+          "races",
+          "results"
+        ]
+      }
+    },
+    "N3": {
+      "title": "赛事范围同时约束速度与车手",
+      "reason": "在指定赛事及年份的圈速记录里计算极值，再关联该记录的车手。旧轨迹记录 N4 首次硬拦和第二次通过，避免从无关站点取极值。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT r.name FROM results res JOIN races r ON res.raceId = r.raceId JOIN circuits c ON r.circuitId = c.circuitId WHERE r.name = 'Austrian Grand Prix' AND res.rank = 1 ORDER BY res.fastestLapTime ASC LIMIT 1"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "name"
+        ],
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 15,
+        "sample": []
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "name"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "7f4f002eaa3d34e1010c4790f0baf11fb98cfdc25f519033e54ec4d3b7e74598",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "Austrian Grand Prix"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "name"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "7f4f002eaa3d34e1010c4790f0baf11fb98cfdc25f519033e54ec4d3b7e74598",
+        "elapsed_ms": 3906,
+        "sample": [
+          [
+            "Austrian Grand Prix"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

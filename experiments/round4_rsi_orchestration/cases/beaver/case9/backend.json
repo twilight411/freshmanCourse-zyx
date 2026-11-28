@@ -1,0 +1,24 @@
+{
+  "dataset": "beaver",
+  "number": 9,
+  "case_id": "nova_395",
+  "database": "nova",
+  "dialect": "mysql",
+  "tables": [
+    "INSTANCE_SYSTEM_METADATA",
+    "instance_system_metadata",
+    "INSTANCES",
+    "instances"
+  ],
+  "question": "For each VM state, list the VM state, the total number of instances that are on host 'blaze8-12' and have at least one instance system metadata entry where the metadata key is 'image_image_type', and the number of distinct users for those instances. Do not repeat the VM state if it is the same as the previous row. Include a grand total row. Do not return any rounded answers.",
+  "adjustment": {
+    "title": "状态总计要跨状态把用户再次去重",
+    "reason": "metadata 是实例资格，COUNT DISTINCT UUID 保留实例粒度。GRAND TOTAL 对原始合格集合重算 distinct user，不能把各状态的 distinct count 相加。 初答 ROLLUP 计算总计但给状态列 NULL。修订用 GROUPING 识别总计，将其标成 TOTAL，并显式以 UUID 去重。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "sql": {
+    "baseline": "SELECT i.vm_state,COUNT(*),COUNT(DISTINCT i.user_id) FROM instances i WHERE i.host='blaze8-12' AND EXISTS(SELECT 1 FROM instance_system_metadata m WHERE m.instance_uuid=i.uuid AND m.`key`='image_image_type') GROUP BY i.vm_state WITH ROLLUP",
+    "adjusted": "SELECT IF(GROUPING(i.vm_state)=1,'TOTAL',i.vm_state),COUNT(DISTINCT i.uuid),COUNT(DISTINCT i.user_id) FROM instances i WHERE i.host='blaze8-12' AND EXISTS(SELECT 1 FROM instance_system_metadata m WHERE m.instance_uuid=i.uuid AND m.`key`='image_image_type') GROUP BY i.vm_state WITH ROLLUP",
+    "reference": "WITH inner_cte AS ( SELECT COUNT(*) AS shelved_instances_with_image_type_metadata FROM INSTANCES i JOIN INSTANCE_SYSTEM_METADATA ism ON i.UUID = ism.INSTANCE_UUID WHERE i.VM_STATE = 'shelved_offloaded' AND i.HOST = 'blaze8-12' AND ism.KEY = 'image_image_type' ) SELECT CASE WHEN LAG(vm_state_name) OVER (ORDER BY vm_state_sort, vm_state_name) = vm_state_name THEN NULL ELSE vm_state_name END AS vm_state, total_instances, distinct_users FROM ( SELECT CASE WHEN GROUPING(i.VM_STATE) = 1 THEN 'zzz' ELSE i.VM_STATE END AS vm_state_sort, CASE WHEN GROUPING(i.VM_STATE) = 1 THEN 'TOTAL' ELSE i.VM_STATE END AS vm_state_name, COUNT(DISTINCT i.UUID) AS total_instances, COUNT(DISTINCT i.USER_ID) AS distinct_users FROM INSTANCES i JOIN INSTANCE_SYSTEM_METADATA ism ON i.UUID = ism.INSTANCE_UUID AND ism.KEY = 'image_image_type' CROSS JOIN inner_cte WHERE i.HOST = 'blaze8-12' GROUP BY i.VM_STATE WITH ROLLUP ) AS tbltmp ORDER BY vm_state_sort, vm_state_name;"
+  }
+}

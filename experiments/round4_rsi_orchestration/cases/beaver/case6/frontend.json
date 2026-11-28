@@ -1,0 +1,74 @@
+{
+  "dataset": "beaver",
+  "number": 6,
+  "case_id": "neutron_258",
+  "question": "For load balancers provided by “haproxy”, list only those whose total connections are greater than the average total connections across all “haproxy” load balancers, and return the load balancer name, VIP address, bytes in, total connections, and the same row number ordered by load balancer name using a window frame of 2 preceding and 1 following rows. Do not return any rounded answers.",
+  "database": "neutron",
+  "adjustment": {
+    "title": "先编号还是先过滤，可用同一条记录识别",
+    "reason": "HAProxy 身份来自 PROVIDERRESOURCEASSOCIATIONS.PROVIDER_NAME。用同一批符合厂商条件的 4 条输出，比较平均阈值筛选前后的 row number。 厂商关系对了，但先筛了 total_connections>a。首个保留的 bjuakvpbywrsmksufdmw 在原始队列是第 2 行，在筛后成了第 1 行。修订把 ROW_NUMBER 移到阈值之前。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "For load balancers provided by “haproxy”, list only those whose total connections are greater than the average total connections across all “haproxy” load balancers, and return the load balancer name, VIP address, bytes in, total connections, and the same row number ordered by load balancer name using a window frame of 2 preceding and 1 following rows. Do not return any rounded answers."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "LBAAS_LOADBALANCER_STATISTICS, lbaas_loadbalancer_statistics, LBAAS_LOADBALANCERS, lbaas_loadbalancers, PROVIDERRESOURCEASSOCIATIONS, providerresourceassociations"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "HAProxy 身份来自 PROVIDERRESOURCEASSOCIATIONS.PROVIDER_NAME。用同一批符合厂商条件的 4 条输出，比较平均阈值筛选前后的 row number。 厂商关系对了，但先筛了 total_connections>a。首个保留的 bjuakvpbywrsmksufdmw 在原始队列是第 2 行，在筛后成了第 1 行。修订把 ROW_NUMBER 移到阈值之前。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "WITH b AS (SELECT l.name,l.vip_address,s.bytes_in,s.total_connections,AVG(s.total_connections) OVER() avg_n,ROW_NUMBER() OVER(ORDER BY l.name) rn FROM lbaas_loadbalancers l JOIN lbaas_loadbalancer_statistics s ON s.loadbalancer_id=l.id WHERE EXISTS(SELECT 1 FROM providerresourceassociations p WHERE p.resource_id=l.id AND p.provider_name='haproxy')) SELECT name,vip_address,bytes_in,total_connections,rn FROM b WHERE total_connections>avg_n ORDER BY name"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较三次实际查询结果。"
+    }
+  ]
+}

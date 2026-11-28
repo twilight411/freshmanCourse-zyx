@@ -1,0 +1,188 @@
+{
+  "dataset": "beaver",
+  "number": 6,
+  "case_id": "neutron_258",
+  "time": "2026-11-28T17:01:35.620+08:00",
+  "database": "neutron",
+  "dialect": "mysql",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
+  "files_sha256": {
+    "frontend.json": "78824b5ac3f4b2d7d19a6c99b9c17f66b864143c273a779216029c41ffacf782",
+    "backend.json": "b10bfc7bcd7796a6dae7b362bc0bd5ff9cac0262b9586b92dfab897ba4abce09"
+  },
+  "stages": {
+    "N1": {
+      "question": "For load balancers provided by “haproxy”, list only those whose total connections are greater than the average total connections across all “haproxy” load balancers, and return the load balancer name, VIP address, bytes in, total connections, and the same row number ordered by load balancer name using a window frame of 2 preceding and 1 following rows. Do not return any rounded answers."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "lbaas_loadbalancer_statistics",
+          "lbaas_loadbalancers",
+          "providerresourceassociations"
+        ],
+        "adjusted": [
+          "lbaas_loadbalancer_statistics",
+          "lbaas_loadbalancers",
+          "providerresourceassociations"
+        ],
+        "reference": [
+          "lbaas_loadbalancer_statistics",
+          "lbaas_loadbalancers",
+          "providerresourceassociations"
+        ]
+      }
+    },
+    "N3": {
+      "title": "先编号还是先过滤，可用同一条记录识别",
+      "reason": "HAProxy 身份来自 PROVIDERRESOURCEASSOCIATIONS.PROVIDER_NAME。用同一批符合厂商条件的 4 条输出，比较平均阈值筛选前后的 row number。 厂商关系对了，但先筛了 total_connections>a。首个保留的 bjuakvpbywrsmksufdmw 在原始队列是第 2 行，在筛后成了第 1 行。修订把 ROW_NUMBER 移到阈值之前。",
+      "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "WITH b AS (SELECT l.name,l.vip_address,s.bytes_in,s.total_connections,AVG(s.total_connections) OVER() avg_n,ROW_NUMBER() OVER(ORDER BY l.name) rn FROM lbaas_loadbalancers l JOIN lbaas_loadbalancer_statistics s ON s.loadbalancer_id=l.id WHERE EXISTS(SELECT 1 FROM providerresourceassociations p WHERE p.resource_id=l.id AND p.provider_name='haproxy')) SELECT name,vip_address,bytes_in,total_connections,rn FROM b WHERE total_connections>avg_n ORDER BY name"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "name",
+          "vip_address",
+          "bytes_in",
+          "total_connections",
+          "ROW_NUMBER() OVER(ORDER BY name ROWS BETWEEN 2 PRECEDING AND 1 FOLLOWING)"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "8fabe3ebf7cb5fde6e73c6f7313a71ba5a831dbdb39d9d8f4e47f367984b2526",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            3716370,
+            20412,
+            1
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            2692581,
+            14349,
+            2
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            3125949,
+            14698,
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            2933704,
+            15628,
+            4
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "name",
+          "vip_address",
+          "bytes_in",
+          "total_connections",
+          "rn"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "9a754612833296634817992c50adbc50e522c87fbb206495f18675c1628a8335",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            3716370,
+            20412,
+            2
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            2692581,
+            14349,
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            3125949,
+            14698,
+            4
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            2933704,
+            15628,
+            5
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "loadbalancer_name",
+          "vip_address",
+          "bytes_in",
+          "total_connections",
+          "window_column"
+        ],
+        "row_count": 4,
+        "distinct_rows": 4,
+        "row_set_sha256": "9a754612833296634817992c50adbc50e522c87fbb206495f18675c1628a8335",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            3716370,
+            20412,
+            2
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            2692581,
+            14349,
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            3125949,
+            14698,
+            4
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            2933704,
+            15628,
+            5
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

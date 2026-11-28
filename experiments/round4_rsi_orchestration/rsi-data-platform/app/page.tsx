@@ -15,6 +15,7 @@ export default function Login() {
         <Link className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm hover:bg-slate-50" href="/dev-examples-bird">
           BIRD 节点对照
         </Link>
+        <Link className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm hover:bg-slate-50" href="/case-workflows">BIRD / BEAVER 案例工作流</Link>
         <a className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm hover:bg-slate-50" href="/bird-dev-replay.html">
           BIRD Dev 回放
         </a>

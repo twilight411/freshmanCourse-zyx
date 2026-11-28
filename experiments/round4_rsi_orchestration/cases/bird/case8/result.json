@@ -1,0 +1,99 @@
+{
+  "dataset": "bird",
+  "number": 8,
+  "case_id": "D24-1016",
+  "time": "2026-11-28T16:56:50.772+08:00",
+  "database": "formula_1",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "5f9bf29e8c27df4069339172e9f734c7b3b221238de98794e18b9f34cd9f5a58",
+    "backend.json": "bd430a4e6cdc7f6a0da64043607f6248f6f1e396b2dd284f38f147f4a2b4d942"
+  },
+  "stages": {
+    "N1": {
+      "question": "In the race a driver set the lap record for the Austrian Grand Prix Circuit, how long did he spent at the pit stop at that same race?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "circuits",
+          "pitstops",
+          "races",
+          "results"
+        ],
+        "adjusted": [
+          "pitstops",
+          "races",
+          "results"
+        ],
+        "reference": [
+          "circuits",
+          "pitstops",
+          "races",
+          "results"
+        ]
+      }
+    },
+    "N3": {
+      "title": "定位单场赛事中的最快圈速",
+      "reason": "先使用赛事名和年份绑定目标 raceId，再区分圈速最小值与对应车手。赛事条件进入极值计算的输入集合。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT p.duration FROM pitStops p JOIN results r ON p.raceId = r.raceId AND p.driverId = r.driverId JOIN races ra ON r.raceId = ra.raceId WHERE ra.name = 'Austrian Grand Prix' AND r.fastestLapTime = (SELECT MIN(r2.fastestLapTime) FROM results r2 JOIN races ra2 ON r2.raceId = ra2.raceId WHERE ra2.name = 'Austrian Grand Prix')"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "duration"
+        ],
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 16,
+        "sample": []
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "duration"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "90d108876ddeefc7398300821e853cb02ac17d492ae658703ae0e48bef45442a",
+        "elapsed_ms": 47,
+        "sample": [
+          [
+            "20.761"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "duration"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "90d108876ddeefc7398300821e853cb02ac17d492ae658703ae0e48bef45442a",
+        "elapsed_ms": 3718,
+        "sample": [
+          [
+            "20.761"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

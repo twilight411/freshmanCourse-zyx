@@ -1,0 +1,74 @@
+{
+  "dataset": "beaver",
+  "number": 10,
+  "case_id": "nova_240",
+  "question": "For each VM state, show the VM state, the average/range/variance of instance memory (in MB) for instances that have a non-empty PCI requests value recorded in the instance extra table, along with the overall average of the per-VM-state average memory across all VM states. Do not return any rounded answers.",
+  "database": "nova",
+  "adjustment": {
+    "title": "空 JSON 数组的文本表示有两个字符",
+    "reason": "INSTANCE_EXTRA.PCI_REQUESTS 中 7171 条是 `[]`，77 条是 SQL NULL，只有 5 条是其他值。把 `[]` 视为非空文本会明显扩大样本。 原查询用了 NULLIF(TRIM(pci_requests),'')，误纳空 JSON 数组，得到 8 个状态。修订明确排掉 `[]`。然后对各 VM state 的均值再做无权平均。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "For each VM state, show the VM state, the average/range/variance of instance memory (in MB) for instances that have a non-empty PCI requests value recorded in the instance extra table, along with the overall average of the per-VM-state average memory across all VM states. Do not return any rounded answers."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "instance_extra, INSTANCE_EXTRA, INSTANCES, instances"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "INSTANCE_EXTRA.PCI_REQUESTS 中 7171 条是 `[]`，77 条是 SQL NULL，只有 5 条是其他值。把 `[]` 视为非空文本会明显扩大样本。 原查询用了 NULLIF(TRIM(pci_requests),'')，误纳空 JSON 数组，得到 8 个状态。修订明确排掉 `[]`。然后对各 VM state 的均值再做无权平均。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "WITH b AS (SELECT i.vm_state,AVG(i.memory_mb) a,MAX(i.memory_mb)-MIN(i.memory_mb) r,VARIANCE(i.memory_mb) v FROM instances i JOIN instance_extra e ON e.instance_uuid=i.uuid WHERE e.pci_requests<>'[]' GROUP BY i.vm_state) SELECT vm_state,a,r,v,(SELECT AVG(a) FROM b) FROM b"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较三次实际查询结果。"
+    }
+  ]
+}

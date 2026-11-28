@@ -1,0 +1,99 @@
+{
+  "dataset": "bird",
+  "number": 9,
+  "case_id": "D24-1258",
+  "time": "2026-11-28T16:56:50.966+08:00",
+  "database": "thrombosis_prediction",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "f9c634ebb83c5275720f4c0d4303c4a6c4bcc105133050ef0960b6e89b3ab76b",
+    "backend.json": "bd1fdb268fcf7b11ee708e134e27d8f1b9a237d6e7c4b49407ea7b1cd5d7099a"
+  },
+  "stages": {
+    "N1": {
+      "question": "How many patients with a normal Rhuematoid Factor has a positive measure of degree of coagulation?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "examination",
+          "laboratory"
+        ],
+        "adjusted": [
+          "examination",
+          "laboratory"
+        ],
+        "reference": [
+          "examination",
+          "laboratory",
+          "patient"
+        ]
+      }
+    },
+    "N3": {
+      "title": "区分 RF 和 RA 字段",
+      "reason": "改绑到 Laboratory.RA，并使用数据中表示正常的 '-' 和 '+-'。相似缩写 RF 对应另一列，查询会选错化验口径。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT COUNT(DISTINCT l.ID) FROM Laboratory l JOIN Examination e ON l.ID = e.ID WHERE l.RA IN ('-', '+-') AND e.KCT = '+'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "COUNT(DISTINCT Laboratory.ID)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "a01f775a8d190c2846bfd7e53ed60575d8294329d7e52f2db7108f2a54f5922b",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            0
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "COUNT(DISTINCT l.ID)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "2d9225aba2fae476d95cebd9c21865999cdaaa398b9d8da937fcf436bd02155d",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            1
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "COUNT(DISTINCT T1.ID)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "2d9225aba2fae476d95cebd9c21865999cdaaa398b9d8da937fcf436bd02155d",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            1
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

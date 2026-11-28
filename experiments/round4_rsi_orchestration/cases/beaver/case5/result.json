@@ -1,0 +1,171 @@
+{
+  "dataset": "beaver",
+  "number": 5,
+  "case_id": "dw_5181",
+  "time": "2026-11-28T16:56:41.084+08:00",
+  "database": "dw",
+  "dialect": "mysql",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
+  "files_sha256": {
+    "frontend.json": "866a7b1792ca6cf7215f8c57ac6da5bc9e0aedecf83650efb117c2dd0e3504a9",
+    "backend.json": "3c2164a66908f83675d7f73449d8ecf970a22513c92e04525fe21c20cb077420"
+  },
+  "stages": {
+    "N1": {
+      "question": "For each department, provide the department's full name and calculate the range and variance of the total units for subjects offered by that department in the academic year 2024, but only include departments that are degree-granting and exclude the Biology department (Course 7). Do not return any rounded answers."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "academic_terms",
+          "sis_department",
+          "subject_summary"
+        ],
+        "adjusted": [
+          "course_catalog_subject_offered",
+          "sis_department"
+        ],
+        "reference": [
+          "course_catalog_subject_offered",
+          "sis_department"
+        ]
+      }
+    },
+    "N3": {
+      "title": "学年目录与学期快照的覆盖不同",
+      "reason": "先数具有非空学分的部门代码。学年课程目录有 44 个，按学期拼 SUBJECT_SUMMARY 仅有 26 个，之后再应用学位和排除 Biology 条件。 我的快照路径得到 24 组。修订用直接存 ACADEMIC_YEAR 的开课目录，再按部门全名统计。",
+      "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT d.department_full_name,MAX(s.total_units)-MIN(s.total_units),VARIANCE(s.total_units) FROM course_catalog_subject_offered s JOIN sis_department d USING(department_code) WHERE s.academic_year=2024 AND d.is_degree_granting='Y' AND d.department_code<>'7' AND s.total_units IS NOT NULL GROUP BY d.department_full_name"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "department_full_name",
+          "MAX(s.total_units)-MIN(s.total_units)",
+          "VARIANCE(s.total_units)"
+        ],
+        "row_count": 24,
+        "distinct_rows": 24,
+        "row_set_sha256": "468b38e5983ba01b738af98f357cde6fe98aae970a744ff74805f64eea9ff65c",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "[文本省略]",
+            11,
+            26.88888888888889
+          ],
+          [
+            "[文本省略]",
+            11,
+            20.222222222222225
+          ],
+          [
+            "[文本省略]",
+            5,
+            6.0
+          ],
+          [
+            "[文本省略]",
+            0,
+            0.0
+          ],
+          [
+            "[文本省略]",
+            8,
+            9.673469387755103
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "department_full_name",
+          "MAX(s.total_units)-MIN(s.total_units)",
+          "VARIANCE(s.total_units)"
+        ],
+        "row_count": 35,
+        "distinct_rows": 35,
+        "row_set_sha256": "c15733e177d3363cd72bcaac8479f44faa28701356ab215bfb900682c837856c",
+        "elapsed_ms": 31,
+        "sample": [
+          [
+            "[文本省略]",
+            12,
+            30.687499999999996
+          ],
+          [
+            "[文本省略]",
+            12,
+            19.6875
+          ],
+          [
+            "[文本省略]",
+            15,
+            21.75524274633726
+          ],
+          [
+            "[文本省略]",
+            12,
+            23.04
+          ],
+          [
+            "[文本省略]",
+            12,
+            27.40484429065744
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "DEPARTMENT_FULL_NAME",
+          "total_units_range",
+          "total_units_variance"
+        ],
+        "row_count": 35,
+        "distinct_rows": 35,
+        "row_set_sha256": "c15733e177d3363cd72bcaac8479f44faa28701356ab215bfb900682c837856c",
+        "elapsed_ms": 31,
+        "sample": [
+          [
+            "[文本省略]",
+            12,
+            30.687499999999996
+          ],
+          [
+            "[文本省略]",
+            12,
+            19.6875
+          ],
+          [
+            "[文本省略]",
+            15,
+            21.75524274633726
+          ],
+          [
+            "[文本省略]",
+            12,
+            23.04
+          ],
+          [
+            "[文本省略]",
+            12,
+            27.40484429065744
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

@@ -8,6 +8,9 @@
 
 在 `rsi-data-platform` 及其配套 Java / Visual / Python 执行栈上完成 `N1 → N6` 人工结构编排、两代查询记忆机制（范围恢复规则 + 双库隔离 BM25 影子架构）及 N0 意图守卫探索，并给出 BIRD Dev 2024 的受控开关对照、负结果拆因与下一阶段去人工化受约束 DAG 方案。
 
+- **独立仓库**：[Spring Boot 与案例服务](https://github.com/twilight411/rsi-data-spring-boot) · [Next.js 前端](https://github.com/twilight411/rsi-data-platform) · [前端编排画布](https://github.com/twilight411/rsi-data-visual) · [Java 流程编排](https://github.com/twilight411/rsi-flow)
+- **当前前端实况**：[运行截图与工作流源码](docs/第4轮前端实况与工作流源码.md)
+- **BIRD 与 BEAVER 各 10 题工作流案例**：[前后端配置、实际运行与逐题解释](experiments/round4_rsi_orchestration/cases/README.md)
 - **阶段验收主报告（面向评审优先阅读）**：[experiments/round4_rsi_orchestration/汇总.md](experiments/round4_rsi_orchestration/汇总.md)（索引页：[reports/round4_bird_orchestration_summary.md](reports/round4_bird_orchestration_summary.md)）
 - **源代码统计、目录导航与复现说明**：[experiments/round4_rsi_orchestration/README.md](experiments/round4_rsi_orchestration/README.md)
 - **自研/适配源码规模**：83 个源码文件（19,324 行）+ 4 个节点提示词模板 + 8 个编排/规则 JSON + 11 个轻量化复现与浏览器实测证据文件

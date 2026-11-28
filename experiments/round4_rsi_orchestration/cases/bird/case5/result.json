@@ -1,0 +1,96 @@
+{
+  "dataset": "bird",
+  "number": 5,
+  "case_id": "D24-0882",
+  "time": "2026-11-28T16:56:42.134+08:00",
+  "database": "formula_1",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "95e51c7e6fe0ee9ea121ed2cdda986980733ef0a28fe54eeb11475ff3e385cb8",
+    "backend.json": "181a7da4fa1e7a03b010fa888b2a61969086e46fd1fdb19693bc4158e1c7e9c9"
+  },
+  "stages": {
+    "N1": {
+      "question": "Which year was the first Singapore Grand Prix?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "circuits",
+          "races"
+        ],
+        "adjusted": [
+          "races"
+        ],
+        "reference": [
+          "races"
+        ]
+      }
+    },
+    "N3": {
+      "title": "以赛事名筛选首年",
+      "reason": "用 races.name 锁定 Singapore Grand Prix，再按年份取最早一届。赛道地点或赛道名无法等同于特定赛事。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT MIN(year) AS year FROM races WHERE name = 'Singapore Grand Prix'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "year"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            null
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "year"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "0e4e60399270c27c75999781594af4b98d829737e302d9f4b6e49b37ff74ecb5",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            2008
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "year"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "0e4e60399270c27c75999781594af4b98d829737e302d9f4b6e49b37ff74ecb5",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            2008
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

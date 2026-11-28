@@ -1,0 +1,74 @@
+{
+  "dataset": "beaver",
+  "number": 2,
+  "case_id": "dw_real_24",
+  "question": "Retrieve information about the IAP subjects, including their titles, categories, session titles, session start time, session end time, sponsor names, and total number of sessions.",
+  "database": "dw",
+  "adjustment": {
+    "title": "同为 797 行时，会话数仍可因分组层级而不同",
+    "reason": "返回六项明细和一个会话计数。先确定‘总会话数’是每个活动、每个学期的活动，还是返回的明细组合？ 我先在活动×学期层求计数，再把它广播到明细。参考按活动、类别、会话名、开始结束时间及主办者分组，并在这一层数不同会话键。修订到参考的分组层。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Retrieve information about the IAP subjects, including their titles, categories, session titles, session start time, session end time, sponsor names, and total number of sessions."
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "iap_subject_category, IAP_SUBJECT_CATEGORY, iap_subject_detail, IAP_SUBJECT_DETAIL, IAP_SUBJECT_SESSION, iap_subject_session, IAP_SUBJECT_SPONSOR, iap_subject_sponsor"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "返回六项明细和一个会话计数。先确定‘总会话数’是每个活动、每个学期的活动，还是返回的明细组合？ 我先在活动×学期层求计数，再把它广播到明细。参考按活动、类别、会话名、开始结束时间及主办者分组，并在这一层数不同会话键。修订到参考的分组层。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT d.activity_title,c.iap_category_name,s.session_title,s.session_start_time,s.session_end_time,p.sponsor_name,COUNT(DISTINCT s.iap_subject_session_key) FROM iap_subject_detail d JOIN iap_subject_category c USING(iap_subject_category_key) JOIN iap_subject_session s USING(iap_subject_session_key) JOIN iap_subject_sponsor p USING(iap_subject_sponsor_key) GROUP BY d.activity_title,c.iap_category_name,s.session_title,s.session_start_time,s.session_end_time,p.sponsor_name"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较三次实际查询结果。"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "dataset": "bird",
+  "number": 7,
+  "case_id": "D24-1015",
+  "question": "In which Formula_1 race was the lap record for the Austrian Grand Prix Circuit set?",
+  "database": "formula_1",
+  "adjustment": {
+    "title": "赛事范围同时约束速度与车手",
+    "reason": "在指定赛事及年份的圈速记录里计算极值，再关联该记录的车手。旧轨迹记录 N4 首次硬拦和第二次通过，避免从无关站点取极值。",
+    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "In which Formula_1 race was the lap record for the Austrian Grand Prix Circuit set?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "circuits, races, results"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "在指定赛事及年份的圈速记录里计算极值，再关联该记录的车手。旧轨迹记录 N4 首次硬拦和第二次通过，避免从无关站点取极值。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT r.name FROM results res JOIN races r ON res.raceId = r.raceId JOIN circuits c ON r.circuitId = c.circuitId WHERE r.name = 'Austrian Grand Prix' AND res.rank = 1 ORDER BY res.fastestLapTime ASC LIMIT 1"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较三次实际查询结果。"
+    }
+  ]
+}

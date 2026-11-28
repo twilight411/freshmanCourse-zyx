@@ -1,0 +1,92 @@
+{
+  "dataset": "bird",
+  "number": 4,
+  "case_id": "D24-0440",
+  "time": "2026-11-28T17:01:34.959+08:00",
+  "database": "card_games",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "619c7f1d6b3a6d595ffa8fb5bb67faf6d4e9a6d8e39092fa79b640757d360901",
+    "backend.json": "02f9e5f46e17bb28e5399a633c52a4852d83819326be90d06c3c44fe1376e4f6"
+  },
+  "stages": {
+    "N1": {
+      "question": "Which foreign language used by \"A Pedra Fellwar\"?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "cards",
+          "foreign_data"
+        ],
+        "adjusted": [
+          "foreign_data"
+        ],
+        "reference": [
+          "foreign_data"
+        ]
+      }
+    },
+    "N3": {
+      "title": "译名绑定到 foreign_data",
+      "reason": "外语标题用 foreign_data.name 精确匹配，语言取同一表的 language。cards.name 保存的是原卡名，不能按译名在该列直接查语言。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT DISTINCT fd.language FROM foreign_data fd WHERE fd.name = 'A Pedra Fellwar'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "language"
+        ],
+        "row_count": 0,
+        "distinct_rows": 0,
+        "row_set_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "elapsed_ms": 1375,
+        "sample": []
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "language"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "d346c713ebe715c0087604907fefe7aedc105aaa244d07998a1e9f7412e22e5b",
+        "elapsed_ms": 282,
+        "sample": [
+          [
+            "Portuguese (Brazil)"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "language"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "d346c713ebe715c0087604907fefe7aedc105aaa244d07998a1e9f7412e22e5b",
+        "elapsed_ms": 265,
+        "sample": [
+          [
+            "Portuguese (Brazil)"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

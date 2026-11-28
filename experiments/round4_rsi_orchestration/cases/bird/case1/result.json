@@ -1,0 +1,98 @@
+{
+  "dataset": "bird",
+  "number": 1,
+  "case_id": "D24-0009",
+  "time": "2026-11-28T16:56:38.487+08:00",
+  "database": "california_schools",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "ed80a77131f9402efc894971227e7ad7f1004ae8bdbc5b73755f16b1c6f039b2",
+    "backend.json": "438c8abe46a5042c3d9006413a93c701a5fab54c333b4e9470948e0860fc3583"
+  },
+  "stages": {
+    "N1": {
+      "question": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "satscores",
+          "schools"
+        ],
+        "adjusted": [
+          "frpm",
+          "satscores"
+        ],
+        "reference": [
+          "frpm",
+          "satscores"
+        ]
+      }
+    },
+    "N3": {
+      "title": "跨表字段与存储值重绑",
+      "reason": "数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT COUNT(*) FROM (SELECT frpm.CDSCode FROM frpm JOIN satscores ON satscores.cds = frpm.CDSCode WHERE satscores.AvgScrMath > 560 AND frpm.\"Charter Funding Type\" = 'Directly funded' GROUP BY frpm.CDSCode)"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "COUNT(*)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "a01f775a8d190c2846bfd7e53ed60575d8294329d7e52f2db7108f2a54f5922b",
+        "elapsed_ms": 47,
+        "sample": [
+          [
+            0
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "COUNT(*)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "d9f3e4877be1c16511fd8ebb8db368142c6216d07647778ba96d87757a947ffd",
+        "elapsed_ms": 31,
+        "sample": [
+          [
+            2
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "COUNT(T2.`School Code`)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "d9f3e4877be1c16511fd8ebb8db368142c6216d07647778ba96d87757a947ffd",
+        "elapsed_ms": 32,
+        "sample": [
+          [
+            2
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

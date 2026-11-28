@@ -1,0 +1,23 @@
+{
+  "dataset": "bird",
+  "number": 1,
+  "case_id": "D24-0009",
+  "database": "california_schools",
+  "dialect": "sqlite",
+  "tables": [
+    "frpm",
+    "satscores",
+    "schools"
+  ],
+  "question": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?",
+  "adjustment": {
+    "title": "跨表字段与存储值重绑",
+    "reason": "数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。",
+    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+  },
+  "sql": {
+    "baseline": "SELECT COUNT(*) FROM satscores JOIN schools ON satscores.cds = schools.CDSCode WHERE satscores.AvgScrMath > 560 AND schools.FundingType = 'Directly Funded'",
+    "adjusted": "SELECT COUNT(*) FROM (SELECT frpm.CDSCode FROM frpm JOIN satscores ON satscores.cds = frpm.CDSCode WHERE satscores.AvgScrMath > 560 AND frpm.\"Charter Funding Type\" = 'Directly funded' GROUP BY frpm.CDSCode)",
+    "reference": "SELECT COUNT(T2.`School Code`) FROM satscores AS T1 INNER JOIN frpm AS T2 ON T1.cds = T2.CDSCode WHERE T1.AvgScrMath > 560 AND T2.`Charter Funding Type` = 'Directly funded'"
+  }
+}

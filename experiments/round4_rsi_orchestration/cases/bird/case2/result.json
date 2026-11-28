@@ -1,0 +1,95 @@
+{
+  "dataset": "bird",
+  "number": 2,
+  "case_id": "D24-0048",
+  "time": "2026-11-28T16:56:38.930+08:00",
+  "database": "california_schools",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "3746ca13ce49d80e54f3ba574381265c521d20b61b4980ce6e1ae5188cc9a958",
+    "backend.json": "3b2e1756959fd7830208e07942529e3650364b0a60e017f952cf8c6b468abf87"
+  },
+  "stages": {
+    "N1": {
+      "question": "What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "schools"
+        ],
+        "adjusted": [
+          "schools"
+        ],
+        "reference": [
+          "schools"
+        ]
+      }
+    },
+    "N3": {
+      "title": "比率共用同一总体",
+      "reason": "分子、分母都限定为 Orange County 的 Merged 学校，分别统计目标 DOC 类型。原查询没有把合并状态一致地应用到两类学校。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END) FROM schools WHERE County = 'Orange' AND StatusType = 'Merged' AND DOC IN ('52','54')"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "f2a416917ed4149afec59b1636dab463632e8ce3e70198d3c6371df80bd55db7",
+        "elapsed_ms": 125,
+        "sample": [
+          [
+            2.3946188340807173
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "3a768972c1b22aed0fe226ea39753ce20a7111c42c2078a0ede49fac8d706007",
+        "elapsed_ms": 31,
+        "sample": [
+          [
+            0.5714285714285714
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "CAST(SUM(CASE WHEN DOC = 54 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = 52 THEN 1 ELSE 0 END)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "3a768972c1b22aed0fe226ea39753ce20a7111c42c2078a0ede49fac8d706007",
+        "elapsed_ms": 32,
+        "sample": [
+          [
+            0.5714285714285714
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

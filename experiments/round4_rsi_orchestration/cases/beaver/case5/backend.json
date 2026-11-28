@@ -1,0 +1,26 @@
+{
+  "dataset": "beaver",
+  "number": 5,
+  "case_id": "dw_5181",
+  "database": "dw",
+  "dialect": "mysql",
+  "tables": [
+    "academic_terms",
+    "COURSE_CATALOG_SUBJECT_OFFERED",
+    "course_catalog_subject_offered",
+    "sis_department",
+    "SIS_DEPARTMENT",
+    "subject_summary"
+  ],
+  "question": "For each department, provide the department's full name and calculate the range and variance of the total units for subjects offered by that department in the academic year 2024, but only include departments that are degree-granting and exclude the Biology department (Course 7). Do not return any rounded answers.",
+  "adjustment": {
+    "title": "学年目录与学期快照的覆盖不同",
+    "reason": "先数具有非空学分的部门代码。学年课程目录有 44 个，按学期拼 SUBJECT_SUMMARY 仅有 26 个，之后再应用学位和排除 Biology 条件。 我的快照路径得到 24 组。修订用直接存 ACADEMIC_YEAR 的开课目录，再按部门全名统计。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "sql": {
+    "baseline": "SELECT d.department_full_name,MAX(s.total_units)-MIN(s.total_units),VARIANCE(s.total_units) FROM subject_summary s JOIN academic_terms t USING(term_code) JOIN sis_department d USING(department_code) WHERE t.academic_year=2024 AND d.is_degree_granting='Y' AND d.department_code<>'7' GROUP BY d.department_code,d.department_full_name",
+    "adjusted": "SELECT d.department_full_name,MAX(s.total_units)-MIN(s.total_units),VARIANCE(s.total_units) FROM course_catalog_subject_offered s JOIN sis_department d USING(department_code) WHERE s.academic_year=2024 AND d.is_degree_granting='Y' AND d.department_code<>'7' AND s.total_units IS NOT NULL GROUP BY d.department_full_name",
+    "reference": "SELECT sd.DEPARTMENT_FULL_NAME, MAX(ccso.TOTAL_UNITS) - MIN(ccso.TOTAL_UNITS) AS total_units_range, VARIANCE(ccso.TOTAL_UNITS) AS total_units_variance FROM SIS_DEPARTMENT sd JOIN COURSE_CATALOG_SUBJECT_OFFERED ccso ON sd.DEPARTMENT_CODE = ccso.DEPARTMENT_CODE WHERE ccso.ACADEMIC_YEAR = 2024 AND sd.IS_DEGREE_GRANTING = 'Y' AND sd.DEPARTMENT_CODE <> '7' GROUP BY sd.DEPARTMENT_FULL_NAME HAVING COUNT(ccso.TOTAL_UNITS) > 0"
+  }
+}

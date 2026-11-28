@@ -1,0 +1,23 @@
+{
+  "dataset": "bird",
+  "number": 9,
+  "case_id": "D24-1258",
+  "database": "thrombosis_prediction",
+  "dialect": "sqlite",
+  "tables": [
+    "Examination",
+    "Laboratory",
+    "Patient"
+  ],
+  "question": "How many patients with a normal Rhuematoid Factor has a positive measure of degree of coagulation?",
+  "adjustment": {
+    "title": "区分 RF 和 RA 字段",
+    "reason": "改绑到 Laboratory.RA，并使用数据中表示正常的 '-' 和 '+-'。相似缩写 RF 对应另一列，查询会选错化验口径。",
+    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+  },
+  "sql": {
+    "baseline": "SELECT COUNT(DISTINCT Laboratory.ID) FROM Laboratory JOIN Examination ON Laboratory.ID = Examination.ID WHERE Laboratory.RF IN ('-', '+-') AND Examination.KCT = '+'",
+    "adjusted": "SELECT COUNT(DISTINCT l.ID) FROM Laboratory l JOIN Examination e ON l.ID = e.ID WHERE l.RA IN ('-', '+-') AND e.KCT = '+'",
+    "reference": "SELECT COUNT(DISTINCT T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID INNER JOIN Examination AS T3 ON T3.ID = T2.ID WHERE (T2.RA = '-' OR T2.RA = '+-') AND T3.KCT = '+'"
+  }
+}

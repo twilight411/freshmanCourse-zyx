@@ -1,0 +1,74 @@
+{
+  "dataset": "bird",
+  "number": 1,
+  "case_id": "D24-0009",
+  "question": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?",
+  "database": "california_schools",
+  "adjustment": {
+    "title": "跨表字段与存储值重绑",
+    "reason": "数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。",
+    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+  },
+  "edges": [
+    {
+      "source": "start",
+      "target": "N1"
+    },
+    {
+      "source": "N1",
+      "target": "N2"
+    },
+    {
+      "source": "N2",
+      "target": "N3"
+    },
+    {
+      "source": "N3",
+      "target": "N4"
+    },
+    {
+      "source": "N4",
+      "target": "N5"
+    },
+    {
+      "source": "N5",
+      "target": "N6"
+    },
+    {
+      "source": "N6",
+      "target": "end"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "N1",
+      "label": "理解题意",
+      "detail": "Among the schools with the average score in Math over 560 in the SAT test, how many schools are directly charter-funded?"
+    },
+    {
+      "id": "N2",
+      "label": "核对数据绑定",
+      "detail": "frpm, satscores, schools"
+    },
+    {
+      "id": "N3",
+      "label": "应用人工调整",
+      "detail": "数学成绩使用 satscores，资助类型改绑到 frpm 的 Charter Funding Type，并用学校代码连接。原查询在 schools 上找 FundingType，不能表达这道题的资助字段。"
+    },
+    {
+      "id": "N4",
+      "label": "校验 SQL",
+      "detail": "SELECT COUNT(*) FROM (SELECT frpm.CDSCode FROM frpm JOIN satscores ON satscores.cds = frpm.CDSCode WHERE satscores.AvgScrMath > 560 AND frpm.\"Charter Funding Type\" = 'Directly funded' GROUP BY frpm.CDSCode)"
+    },
+    {
+      "id": "N5",
+      "label": "只读执行",
+      "detail": "执行原 SQL、调整后 SQL 与数据集参考 SQL。"
+    },
+    {
+      "id": "N6",
+      "label": "比对并交付",
+      "detail": "比较三次实际查询结果。"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "dataset": "bird",
+  "number": 6,
+  "case_id": "D24-1013",
+  "time": "2026-11-28T16:56:42.454+08:00",
+  "database": "formula_1",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "c73644b5f78ab4bee86a3e63c64bc40d9c9cd90ac6a9f1433b6f81d0cc5b7264",
+    "backend.json": "a98adc0de0ae2804605cf44c3e98c9229daf9a29d6c924c84230b53c5fba6073"
+  },
+  "stages": {
+    "N1": {
+      "question": "What is the lap record for the Austrian Grand Prix Circuit?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "circuits",
+          "races",
+          "results"
+        ],
+        "adjusted": [
+          "races",
+          "results"
+        ],
+        "reference": [
+          "circuits",
+          "races",
+          "results"
+        ]
+      }
+    },
+    "N3": {
+      "title": "用赛事范围约束圈速计算",
+      "reason": "对 SQL 候选保留目标赛事和年份的约束。旧轨迹里 N4 首次候选被范围规则拦截，第二次候选在正确赛事的圈速集合上计算。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT MIN(results.fastestLapTime) AS lap_record FROM results JOIN races ON results.raceId = races.raceId WHERE races.name = 'Austrian Grand Prix'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "lap_record"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "6caf9b6eaf0d6a83e443597a554fffe32a873874ea6518885cb48d745b160f60",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            null
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "lap_record"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "a984161dd0ea24c6218debd44fff8b1ca13a50a5e87ce2c8d6b2bd4a96504792",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "1:07.411"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "lap_record"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "a984161dd0ea24c6218debd44fff8b1ca13a50a5e87ce2c8d6b2bd4a96504792",
+        "elapsed_ms": 15,
+        "sample": [
+          [
+            "1:07.411"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

@@ -1,0 +1,82 @@
+[
+  {
+    "route": "/",
+    "http": 200,
+    "headings": [
+      "RSI 数据平台"
+    ],
+    "http_errors": [],
+    "script_errors": []
+  },
+  {
+    "route": "/memory-flow",
+    "http": 200,
+    "headings": [
+      "人工 Memory 工作流"
+    ],
+    "http_errors": [
+      [
+        500,
+        "http://127.0.0.1:3001/rsi-memory-api/health"
+      ]
+    ],
+    "script_errors": []
+  },
+  {
+    "route": "/memory-flow/editor",
+    "http": 200,
+    "headings": [
+      "Memory 流程编辑器"
+    ],
+    "http_errors": [
+      [
+        500,
+        "http://127.0.0.1:3001/rsi-memory-api/health"
+      ]
+    ],
+    "script_errors": []
+  },
+  {
+    "route": "/visual-editor",
+    "http": 200,
+    "headings": [],
+    "http_errors": [],
+    "script_errors": []
+  },
+  {
+    "route": "/query-memory-lab",
+    "http": 200,
+    "headings": [
+      "N3 查询记忆对照回放"
+    ],
+    "http_errors": [],
+    "script_errors": []
+  },
+  {
+    "route": "/query-memory-lab/n0",
+    "http": 200,
+    "headings": [
+      "N0 意图提取对照回放（no_n0 vs with_n0）"
+    ],
+    "http_errors": [],
+    "script_errors": []
+  },
+  {
+    "route": "/query-memory-lab/n0/full",
+    "http": 200,
+    "headings": [
+      "全量 N0 评测"
+    ],
+    "http_errors": [],
+    "script_errors": []
+  },
+  {
+    "route": "/dev-examples-bird",
+    "http": 200,
+    "headings": [
+      "BIRD · dev_examples 工作流"
+    ],
+    "http_errors": [],
+    "script_errors": []
+  }
+]

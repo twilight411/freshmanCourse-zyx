@@ -1,0 +1,188 @@
+{
+  "dataset": "beaver",
+  "number": 8,
+  "case_id": "neutron_550",
+  "time": "2026-11-28T16:56:42.407+08:00",
+  "database": "neutron",
+  "dialect": "mysql",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
+  "files_sha256": {
+    "frontend.json": "8cb3511f7419dd1169829de7504626f6ef93a150b7289b0c780be88a79522ec8",
+    "backend.json": "95c417d8b98604b7bbaaa35112e96255a28bf395463fc12dc0b6e49ee8ca824e"
+  },
+  "stages": {
+    "N1": {
+      "question": "For networks that are ACTIVE and belong to tenant ID '98333a1a28e746fa8c629c83a818ad57', list the network name, tenant ID, and the standard attributes resource type, along with the running sum of MTU values within each admin_state_up group ordered by MTU. Do not return any rounded answers."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "networks",
+          "standardattributes"
+        ],
+        "adjusted": [
+          "networks",
+          "standardattributes"
+        ],
+        "reference": [
+          "networks",
+          "standardattributes"
+        ]
+      }
+    },
+    "N3": {
+      "title": "同 MTU 的 peer 组会改变 running sum",
+      "reason": "固定同一 tenant、活动网络和 admin_state_up 分区，只换窗口的 ROWS 与 RANGE。三个 8958 MTU 的同值行在 RANGE 中都给出 26874，ROWS 则给出 8958、17916、26874。 初答显式 ROWS，参考省略 frame，MySQL 默认 RANGE。修订显式 RANGE，保留分区、排序、表与过滤，验证单处差异。",
+      "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT n.name,n.tenant_id,a.resource_type,SUM(n.mtu) OVER(PARTITION BY n.admin_state_up ORDER BY n.mtu RANGE UNBOUNDED PRECEDING) FROM networks n JOIN standardattributes a ON a.id=n.standard_attr_id WHERE n.status='ACTIVE' AND n.tenant_id='98333a1a28e746fa8c629c83a818ad57'"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "name",
+          "tenant_id",
+          "resource_type",
+          "SUM(n.mtu) OVER(PARTITION BY n.admin_state_up ORDER BY n.mtu ROWS UNBOUNDED PRECEDING)"
+        ],
+        "row_count": 6,
+        "distinct_rows": 6,
+        "row_set_sha256": "763c7b1f9d058de385ef004a50b6c904ef535dca25181c33859e635efd777895",
+        "elapsed_ms": 16,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "8958"
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "17916"
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "name",
+          "tenant_id",
+          "resource_type",
+          "SUM(n.mtu) OVER(PARTITION BY n.admin_state_up ORDER BY n.mtu RANGE UNBOUNDED PRECEDING)"
+        ],
+        "row_count": 6,
+        "distinct_rows": 6,
+        "row_set_sha256": "bb6013e6f332f1dad69c4165b3c75d2ecdb66a02256f69b95bc44f248a77039e",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "26874"
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "26874"
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "network_name",
+          "TENANT_ID",
+          "RESOURCE_TYPE",
+          "window_column"
+        ],
+        "row_count": 6,
+        "distinct_rows": 6,
+        "row_set_sha256": "bb6013e6f332f1dad69c4165b3c75d2ecdb66a02256f69b95bc44f248a77039e",
+        "elapsed_ms": 0,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            null
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "26874"
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "26874"
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

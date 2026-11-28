@@ -1,0 +1,28 @@
+{
+  "dataset": "beaver",
+  "number": 1,
+  "case_id": "dw_real_2",
+  "database": "dw",
+  "dialect": "mysql",
+  "tables": [
+    "library_course_instructor",
+    "LIBRARY_COURSE_INSTRUCTOR",
+    "LIBRARY_RESERVE_CATALOG",
+    "library_reserve_catalog",
+    "LIBRARY_RESERVE_MATRL_DETAIL",
+    "library_reserve_matrl_detail",
+    "library_subject_offered",
+    "LIBRARY_SUBJECT_OFFERED"
+  ],
+  "question": "List the unique course instructor names, course titles, and the amount of material for each course instructor key and the key of subject offered.",
+  "adjustment": {
+    "title": "分组键可以参与计算而不进入输出",
+    "reason": "每个 instructor key × subject-offered key 算材料数，最后只输出教师名、题名和计数，然后去重。明细表的 822 条可连接记录中有 639 条非空 ISBN。 原查询用了正确的两把分组键，但 COUNT(*) 把题面未定义的‘材料量’解释为分配记录数。对齐标注时连目录表，用 COUNT(catalog_isbn)，再在三列投影上 DISTINCT。",
+    "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+  },
+  "sql": {
+    "baseline": "SELECT DISTINCT i.instructor_name,s.subject_title,COUNT(*) FROM library_reserve_matrl_detail r JOIN library_course_instructor i USING(library_course_instructor_key) JOIN library_subject_offered s USING(library_subject_offered_key) GROUP BY i.library_course_instructor_key,s.library_subject_offered_key,i.instructor_name,s.subject_title",
+    "adjusted": "WITH g AS (SELECT i.instructor_name,s.subject_title,COUNT(c.catalog_isbn) n FROM library_reserve_matrl_detail r JOIN library_course_instructor i USING(library_course_instructor_key) JOIN library_subject_offered s USING(library_subject_offered_key) JOIN library_reserve_catalog c USING(library_reserve_catalog_key) GROUP BY i.library_course_instructor_key,s.library_subject_offered_key,i.instructor_name,s.subject_title) SELECT DISTINCT instructor_name,subject_title,n FROM g",
+    "reference": "SELECT DISTINCT LIBRARY_COURSE_INSTRUCTOR.instructor_name, LIBRARY_SUBJECT_OFFERED.subject_title, COUNT(LIBRARY_RESERVE_CATALOG.catalog_isbn) OVER (PARTITION BY LIBRARY_COURSE_INSTRUCTOR.LIBRARY_COURSE_INSTRUCTOR_KEY, LIBRARY_SUBJECT_OFFERED.LIBRARY_SUBJECT_OFFERED_KEY) FROM LIBRARY_COURSE_INSTRUCTOR JOIN LIBRARY_RESERVE_MATRL_DETAIL ON LIBRARY_COURSE_INSTRUCTOR.LIBRARY_COURSE_INSTRUCTOR_KEY = LIBRARY_RESERVE_MATRL_DETAIL.LIBRARY_COURSE_INSTRUCTOR_KEY JOIN LIBRARY_SUBJECT_OFFERED ON LIBRARY_SUBJECT_OFFERED.LIBRARY_SUBJECT_OFFERED_KEY = LIBRARY_RESERVE_MATRL_DETAIL.LIBRARY_SUBJECT_OFFERED_KEY JOIN LIBRARY_RESERVE_CATALOG ON LIBRARY_RESERVE_CATALOG.LIBRARY_RESERVE_CATALOG_KEY = LIBRARY_RESERVE_MATRL_DETAIL.LIBRARY_RESERVE_CATALOG_KEY;"
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "dataset": "bird",
+  "number": 10,
+  "case_id": "D24-1475",
+  "time": "2026-11-28T16:56:52.394+08:00",
+  "database": "debit_card_specializing",
+  "dialect": "sqlite",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BIRD SQLite exact-set EX",
+  "files_sha256": {
+    "frontend.json": "ba0131b90bf75b709188bdeadf23167db19fcfbc3821c189babcc454052449e2",
+    "backend.json": "93e61a6ea599739a415d3c908310050e8de3e1bdea7e8718344ee9b82dc6b6ab"
+  },
+  "stages": {
+    "N1": {
+      "question": "How many customers in KAM had a consumption of less than 30,000 for the year 2012?"
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "customers",
+          "yearmonth"
+        ],
+        "adjusted": [
+          "customers",
+          "yearmonth"
+        ],
+        "reference": [
+          "customers",
+          "yearmonth"
+        ]
+      }
+    },
+    "N3": {
+      "title": "把月行重聚合为客户年度",
+      "reason": "先按客户汇总指定年的 Consumption，再用 HAVING 判断是否低于 30000。逐月过滤会把年度总额超过阈值的客户计入。",
+      "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT COUNT(*) FROM (SELECT ym.CustomerID FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' GROUP BY ym.CustomerID HAVING SUM(ym.Consumption) < 30000)"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "COUNT(DISTINCT ym.CustomerID)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "3fbee7671a8e3cf898f90f7d1d97acfd2fc180ad112c1ce2e0c89a670d66ea62",
+        "elapsed_ms": 500,
+        "sample": [
+          [
+            1746
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "COUNT(*)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "d2fb901fdd34c4dc62f537667dfbaa6523270c913fd4c4084b8b1f6beaa57659",
+        "elapsed_ms": 266,
+        "sample": [
+          [
+            1123
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "COUNT(*)"
+        ],
+        "row_count": 1,
+        "distinct_rows": 1,
+        "row_set_sha256": "d2fb901fdd34c4dc62f537667dfbaa6523270c913fd4c4084b8b1f6beaa57659",
+        "elapsed_ms": 422,
+        "sample": [
+          [
+            1123
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

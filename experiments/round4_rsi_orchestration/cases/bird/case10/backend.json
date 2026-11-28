@@ -1,0 +1,22 @@
+{
+  "dataset": "bird",
+  "number": 10,
+  "case_id": "D24-1475",
+  "database": "debit_card_specializing",
+  "dialect": "sqlite",
+  "tables": [
+    "customers",
+    "yearmonth"
+  ],
+  "question": "How many customers in KAM had a consumption of less than 30,000 for the year 2012?",
+  "adjustment": {
+    "title": "把月行重聚合为客户年度",
+    "reason": "先按客户汇总指定年的 Consumption，再用 HAVING 判断是否低于 30000。逐月过滤会把年度总额超过阈值的客户计入。",
+    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+  },
+  "sql": {
+    "baseline": "SELECT COUNT(DISTINCT ym.CustomerID) FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' AND ym.Consumption < 30000",
+    "adjusted": "SELECT COUNT(*) FROM (SELECT ym.CustomerID FROM yearmonth ym JOIN customers c ON ym.CustomerID = c.CustomerID WHERE c.Segment = 'KAM' AND ym.Date BETWEEN '201201' AND '201212' GROUP BY ym.CustomerID HAVING SUM(ym.Consumption) < 30000)",
+    "reference": "SELECT COUNT(*) FROM ( SELECT T2.CustomerID FROM customers AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID WHERE T1.Segment = 'KAM' AND SUBSTRING(T2.Date, 1, 4) = '2012' GROUP BY T2.CustomerID HAVING SUM(T2.Consumption) < 30000 ) AS t1"
+  }
+}

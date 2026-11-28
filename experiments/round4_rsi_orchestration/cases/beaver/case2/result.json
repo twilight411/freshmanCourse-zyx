@@ -1,0 +1,248 @@
+{
+  "dataset": "beaver",
+  "number": 2,
+  "case_id": "dw_real_24",
+  "time": "2026-11-28T16:56:39.654+08:00",
+  "database": "dw",
+  "dialect": "mysql",
+  "execution": "fresh_local_sql_replay",
+  "metric": "BEAVER local MySQL exact-set EX (NULL preserved)",
+  "files_sha256": {
+    "frontend.json": "8774edf21d41c9c6aa61653b4963d4b227ad96262a0a9aea5f6045215f0d706f",
+    "backend.json": "a6f05233bcade973ca5929243d26108a806701690d25f7dc96e84d48581c011b"
+  },
+  "stages": {
+    "N1": {
+      "question": "Retrieve information about the IAP subjects, including their titles, categories, session titles, session start time, session end time, sponsor names, and total number of sessions."
+    },
+    "N2": {
+      "tables_by_query": {
+        "baseline": [
+          "iap_subject_category",
+          "iap_subject_detail",
+          "iap_subject_session",
+          "iap_subject_sponsor"
+        ],
+        "adjusted": [
+          "iap_subject_category",
+          "iap_subject_detail",
+          "iap_subject_session",
+          "iap_subject_sponsor"
+        ],
+        "reference": [
+          "iap_subject_category",
+          "iap_subject_detail",
+          "iap_subject_session",
+          "iap_subject_sponsor"
+        ]
+      }
+    },
+    "N3": {
+      "title": "同为 797 行时，会话数仍可因分组层级而不同",
+      "reason": "返回六项明细和一个会话计数。先确定‘总会话数’是每个活动、每个学期的活动，还是返回的明细组合？ 我先在活动×学期层求计数，再把它广播到明细。参考按活动、类别、会话名、开始结束时间及主办者分组，并在这一层数不同会话键。修订到参考的分组层。",
+      "source": "BEAVER 本地逐题审计的初稿与人工规则化修订 SQL，参考 SQL 独立用于评分"
+    },
+    "N4": {
+      "status": "validated",
+      "adjusted_sql": "SELECT d.activity_title,c.iap_category_name,s.session_title,s.session_start_time,s.session_end_time,p.sponsor_name,COUNT(DISTINCT s.iap_subject_session_key) FROM iap_subject_detail d JOIN iap_subject_category c USING(iap_subject_category_key) JOIN iap_subject_session s USING(iap_subject_session_key) JOIN iap_subject_sponsor p USING(iap_subject_sponsor_key) GROUP BY d.activity_title,c.iap_category_name,s.session_title,s.session_start_time,s.session_end_time,p.sponsor_name"
+    },
+    "N5": {
+      "baseline": {
+        "status": "ok",
+        "columns": [
+          "activity_title",
+          "iap_category_name",
+          "session_title",
+          "session_start_time",
+          "session_end_time",
+          "sponsor_name",
+          "cnt"
+        ],
+        "row_count": 797,
+        "distinct_rows": 797,
+        "row_set_sha256": "7417697e36a35f05bf75a1a23906815b1c4d88c5ed4df431fd6459fee1d41aff",
+        "elapsed_ms": 46,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            3
+          ]
+        ]
+      },
+      "adjusted": {
+        "status": "ok",
+        "columns": [
+          "activity_title",
+          "iap_category_name",
+          "session_title",
+          "session_start_time",
+          "session_end_time",
+          "sponsor_name",
+          "COUNT(DISTINCT s.iap_subject_session_key)"
+        ],
+        "row_count": 797,
+        "distinct_rows": 797,
+        "row_set_sha256": "35c8541a5def6db19efc8c3fa4ad3f9c9479de6d3fd520e6ef5f9aa567f9b141",
+        "elapsed_ms": 47,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            2
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            1
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            2
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            2
+          ]
+        ]
+      },
+      "reference": {
+        "status": "ok",
+        "columns": [
+          "ACTIVITY_TITLE",
+          "IAP_CATEGORY_NAME",
+          "SESSION_TITLE",
+          "SESSION_START_TIME",
+          "SESSION_END_TIME",
+          "SPONSOR_NAME",
+          "Total_Sessions"
+        ],
+        "row_count": 797,
+        "distinct_rows": 797,
+        "row_set_sha256": "35c8541a5def6db19efc8c3fa4ad3f9c9479de6d3fd520e6ef5f9aa567f9b141",
+        "elapsed_ms": 47,
+        "sample": [
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            2
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            1
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            2
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            3
+          ],
+          [
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            "[文本省略]",
+            2
+          ]
+        ]
+      }
+    },
+    "N6": {
+      "ex": {
+        "baseline": false,
+        "adjusted": true
+      },
+      "verified": true
+    }
+  }
+}

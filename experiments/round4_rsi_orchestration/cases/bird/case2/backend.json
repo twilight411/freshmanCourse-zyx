@@ -1,0 +1,21 @@
+{
+  "dataset": "bird",
+  "number": 2,
+  "case_id": "D24-0048",
+  "database": "california_schools",
+  "dialect": "sqlite",
+  "tables": [
+    "schools"
+  ],
+  "question": "What is the ratio of merged Unified School District schools in Orange County to merged Elementary School District schools?",
+  "adjustment": {
+    "title": "比率共用同一总体",
+    "reason": "分子、分母都限定为 Orange County 的 Merged 学校，分别统计目标 DOC 类型。原查询没有把合并状态一致地应用到两类学校。",
+    "source": "BIRD Dev 2024 + 第 4 轮 N3 关/开历史轨迹的 N4 候选，复用相同题号既有人工规则"
+  },
+  "sql": {
+    "baseline": "SELECT CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END) FROM schools WHERE County = 'Orange' AND DOC IN ('52','54')",
+    "adjusted": "SELECT CAST(SUM(CASE WHEN DOC = '54' THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = '52' THEN 1 ELSE 0 END) FROM schools WHERE County = 'Orange' AND StatusType = 'Merged' AND DOC IN ('52','54')",
+    "reference": "SELECT CAST(SUM(CASE WHEN DOC = 54 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN DOC = 52 THEN 1 ELSE 0 END) FROM schools WHERE StatusType = 'Merged' AND County = 'Orange'"
+  }
+}
