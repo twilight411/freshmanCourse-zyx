@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+
+% ACL / ARR submission format: strict 8-page main body + unlimited Limitations, References, and Appendices.
+\usepackage[review]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\IfFileExists{inconsolata.sty}{\usepackage{inconsolata}}{}
+\usepackage{graphicx}
+
+% --- Packages used by GrainSQL ---
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xspace}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,shapes.geometric}
+
+% --- Macros ---
+\newcommand{\sys}{\textsc{GrainSQL}\xspace}
+\newcommand{\sql}[1]{\texttt{#1}}
+\newcommand{\EX}{\textsc{EX}\xspace}
+\newcommand{\tone}{\textup{Tier-1}\xspace}
+\newcommand{\ttwo}{\textup{Tier-2}\xspace}
+
+\title{\sys: Granularity-Constrained Compilation, Gated Reuse, and\\
+Dual De-Anchored Verification for Cross-Database Text-to-SQL}
+
+\author{Anonymous ACL submission}
+
+\begin{document}
+\maketitle
+
+\input{00_abstract}
+\input{01_introduction}
+\input{02_related_work}
+\input{03_method}
+\input{04_experiments}
+\input{05_conclusion}
+\input{06_limitations}
+
+\bibliography{references}
+
+\appendix
+\input{07_appendix}
+
+\end{document}

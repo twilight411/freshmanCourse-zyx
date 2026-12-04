@@ -1,0 +1,1539 @@
+{
+  "experiment": {
+    "model": "gpt-6-luna",
+    "endpoint": "https://api.openai.com/v1/chat/completions",
+    "settings": {
+      "model": "gpt-6-luna",
+      "reasoning_effort": "high",
+      "store": false
+    },
+    "dataset_sha256": "630272f2b1c44d8cef2c3b246f623355cf0bbc1e832c81061df895530dfc2f06",
+    "n1_schema_memory": false,
+    "n3_memory": false,
+    "n0": false,
+    "reflection": false,
+    "thinking_stages": [
+      "N1",
+      "N4"
+    ],
+    "generation_budgets": [
+      8192,
+      16384,
+      32768
+    ],
+    "version": 1,
+    "freeze": [
+      "N1",
+      "N2"
+    ],
+    "n5_timeout_rewrite": false,
+    "baseline_source": "bird_dev2024_gpt6_luna_n1_n6_1534",
+    "baseline_trace_sha256": "9c520709431705860d4cff6fe2a9f6bd0c2b33ff2965faa599c02d17bbb737f5",
+    "baseline_score_sha256": "5367913ea51c297ca17e1bd7f399d36042fdee895f87c7e686b95a4cfd047589",
+    "pilot": "stage6-expanded-confirmation-v1",
+    "pilot_case_ids": [
+      "D24-0117",
+      "D24-0126",
+      "D24-0155",
+      "D24-0186",
+      "D24-0201",
+      "D24-0218",
+      "D24-0263",
+      "D24-0286",
+      "D24-0317",
+      "D24-0371",
+      "D24-0403",
+      "D24-0614",
+      "D24-0775",
+      "D24-1149",
+      "D24-1160",
+      "D24-1190",
+      "D24-1218",
+      "D24-1279",
+      "D24-0344",
+      "D24-0346",
+      "D24-0349",
+      "D24-0362",
+      "D24-0385",
+      "D24-0390",
+      "D24-0392",
+      "D24-0406",
+      "D24-0410",
+      "D24-0483",
+      "D24-0485",
+      "D24-0494",
+      "D24-0515",
+      "D24-0521",
+      "D24-0522",
+      "D24-0525",
+      "D24-0857",
+      "D24-0978",
+      "D24-0012",
+      "D24-0084",
+      "D24-0099",
+      "D24-0188",
+      "D24-0510",
+      "D24-0513",
+      "D24-0666",
+      "D24-0707",
+      "D24-0985",
+      "D24-1135",
+      "D24-1164",
+      "D24-1175",
+      "D24-1224",
+      "D24-1253",
+      "D24-1263",
+      "D24-1284",
+      "D24-1300",
+      "D24-1406"
+    ],
+    "rules_authored_on": "stage6_replay_53",
+    "shared_draft": true,
+    "frozen_expanded_memory": "ba01c62afcb5c20b78b24db614f65af3093c8e069ad9727c1cb12005c4eb1c43",
+    "confirmation_manifest": "baa1b4312dd1db2493ca61f4dd437b52bc7bcfe81639865b09da3cdd179172bf",
+    "memory_cards": [
+      "percent_scale",
+      "requested_projection",
+      "extremum_scope"
+    ],
+    "expanded_memory": true
+  },
+  "summary": {
+    "questions": 54,
+    "off_correct": 27,
+    "on_correct": 27,
+    "gains": 0,
+    "losses": 0,
+    "changed": 2,
+    "gold_errors": [],
+    "off_delivered": 50,
+    "on_delivered": 50
+  },
+  "cases": [
+    {
+      "case_id": "D24-0117",
+      "stratum": "percent",
+      "db_id": "financial",
+      "question": "What is the percentage of loan amount that has been fully paid with no issue.",
+      "off_sql": "SELECT 100.0 * SUM(CASE WHEN status = 'A' THEN amount ELSE 0 END) / NULLIF(SUM(amount), 0) AS percentage_of_loan_amount_fully_paid_without_issue FROM loan",
+      "on_sql": "SELECT 100.0 * SUM(CASE WHEN status = 'A' THEN amount ELSE 0 END) / NULLIF(SUM(amount), 0) AS percentage_of_loan_amount_fully_paid_without_issue FROM loan",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0126",
+      "stratum": "percent",
+      "db_id": "financial",
+      "question": "Calculate the percentage of account from 'Decin' district for all accounts are opened in 1993.",
+      "off_sql": "SELECT 100.0 * SUM(CASE WHEN d.A2 = 'Decin' THEN 1 ELSE 0 END) / COUNT(*) AS percentage\nFROM account AS a\nLEFT JOIN district AS d ON a.district_id = d.district_id\nWHERE a.date >= '1993-01-01' AND a.date < '1994-01-01'",
+      "on_sql": "SELECT 100.0 * SUM(CASE WHEN d.A2 = 'Decin' THEN 1 ELSE 0 END) / COUNT(*) AS percentage\nFROM account AS a\nLEFT JOIN district AS d ON a.district_id = d.district_id\nWHERE a.date >= '1993-01-01' AND a.date < '1994-01-01'",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0155",
+      "stratum": "percent",
+      "db_id": "financial",
+      "question": "How many percent of 'Gold' cards were issued prior to 1998?",
+      "off_sql": "SELECT 100.0 * COUNT(CASE WHEN type = 'gold' AND issued < '1998-01-01' THEN 1 END) / COUNT(*) AS percent FROM card",
+      "on_sql": "SELECT 100.0 * COUNT(CASE WHEN type = 'gold' AND issued < '1998-01-01' THEN 1 END) / COUNT(*) AS percent FROM card",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0186",
+      "stratum": "percent",
+      "db_id": "financial",
+      "question": "What percentage of male clients request for weekly statements to be issued?",
+      "off_sql": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN c.gender = 'M' THEN c.client_id END) / COUNT(DISTINCT c.client_id) AS percentage FROM disp AS d JOIN client AS c ON d.client_id = c.client_id JOIN account AS a ON d.account_id = a.account_id WHERE a.frequency = 'POPLATEK TYDNE'",
+      "on_sql": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN c.gender = 'M' THEN c.client_id END) / COUNT(DISTINCT c.client_id) AS percentage FROM disp AS d JOIN client AS c ON d.client_id = c.client_id JOIN account AS a ON d.account_id = a.account_id WHERE a.frequency = 'POPLATEK TYDNE'",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0201",
+      "stratum": "percent",
+      "db_id": "toxicology",
+      "question": "What is the percentage of carbon in double-bond molecules?",
+      "off_sql": "SELECT 1.0 * SUM(a.element = 'c') / COUNT(a.atom_id) AS percentage\nFROM atom AS a\nWHERE EXISTS (\n  SELECT 1\n  FROM bond AS b\n  WHERE b.molecule_id = a.molecule_id\n    AND b.bond_type = '='\n)",
+      "on_sql": "SELECT 1.0 * SUM(a.element = 'c') / COUNT(a.atom_id) AS percentage\nFROM atom AS a\nWHERE EXISTS (\n  SELECT 1\n  FROM bond AS b\n  WHERE b.molecule_id = a.molecule_id\n    AND b.bond_type = '='\n)",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 9.672
+        }
+      }
+    },
+    {
+      "case_id": "D24-0218",
+      "stratum": "percent",
+      "db_id": "toxicology",
+      "question": "What percentage of carcinogenic-type molecules does not contain fluorine?",
+      "off_sql": "SELECT 100.0 * COUNT(*) / NULLIF((SELECT COUNT(*) FROM molecule WHERE label = '+'), 0) AS percentage FROM molecule AS m WHERE m.label = '+' AND NOT EXISTS (SELECT 1 FROM atom AS a WHERE a.molecule_id = m.molecule_id AND a.element = 'f')",
+      "on_sql": "SELECT 100.0 * COUNT(*) / NULLIF((SELECT COUNT(*) FROM molecule WHERE label = '+'), 0) AS percentage FROM molecule AS m WHERE m.label = '+' AND NOT EXISTS (SELECT 1 FROM atom AS a WHERE a.molecule_id = m.molecule_id AND a.element = 'f')",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.25
+        }
+      }
+    },
+    {
+      "case_id": "D24-0263",
+      "stratum": "percent",
+      "db_id": "toxicology",
+      "question": "What is the composition of element chlorine in percentage among the single bond molecules?",
+      "off_sql": "SELECT 1.0 * SUM(CASE WHEN atom.element = 'cl' THEN 1 ELSE 0 END) / COUNT(atom.atom_id) AS percent FROM atom WHERE EXISTS (SELECT 1 FROM bond WHERE bond.molecule_id = atom.molecule_id AND bond.bond_type = '-')",
+      "on_sql": "SELECT 1.0 * SUM(CASE WHEN atom.element = 'cl' THEN 1 ELSE 0 END) / COUNT(atom.atom_id) AS percent FROM atom WHERE EXISTS (SELECT 1 FROM bond WHERE bond.molecule_id = atom.molecule_id AND bond.bond_type = '-')",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 9.844
+        }
+      }
+    },
+    {
+      "case_id": "D24-0286",
+      "stratum": "percent",
+      "db_id": "toxicology",
+      "question": "Among all chemical compounds identified in the database, what percent of compounds form a triple-bond.",
+      "off_sql": "SELECT 100.0 * COUNT(CASE WHEN EXISTS (SELECT 1 FROM bond b WHERE b.molecule_id = m.molecule_id AND b.bond_type = '#') THEN 1 END) / NULLIF(COUNT(*), 0) AS percent_compounds_form_triple_bond FROM molecule m",
+      "on_sql": "SELECT 100.0 * COUNT(CASE WHEN EXISTS (SELECT 1 FROM bond b WHERE b.molecule_id = m.molecule_id AND b.bond_type = '#') THEN 1 END) / NULLIF(COUNT(*), 0) AS percent_compounds_form_triple_bond FROM molecule m",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.579
+        }
+      }
+    },
+    {
+      "case_id": "D24-0317",
+      "stratum": "percent",
+      "db_id": "toxicology",
+      "question": "Calculate the percentage of carcinogenic molecules which contain the Chlorine element.",
+      "off_sql": "SELECT 1.0 * SUM(CASE WHEN EXISTS (SELECT 1 FROM atom a WHERE a.molecule_id = m.molecule_id AND a.element = 'cl') THEN 1 ELSE 0 END) / COUNT(*) AS percentage FROM molecule m WHERE m.label = '+'",
+      "on_sql": "SELECT CAST(100.0 * (1.0 * SUM(CASE WHEN EXISTS(SELECT 1 FROM atom AS a WHERE a.molecule_id = m.molecule_id AND a.element = 'cl') THEN 1 ELSE 0 END)) AS REAL) / COUNT(*) AS percentage FROM molecule AS m WHERE m.label = '+'",
+      "status": "changed",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "applied",
+          "evidence": {
+            "mode": "computed_fraction",
+            "observed_unscaled": [
+              [
+                0.2894736842105263
+              ]
+            ],
+            "request": "explicit percentage",
+            "probe_sql": "SELECT 1.0 * SUM(CASE WHEN EXISTS(SELECT 1 FROM atom AS a WHERE a.molecule_id = m.molecule_id AND a.element = 'cl') THEN 1 ELSE 0 END) / COUNT(*) FROM molecule AS m WHERE m.label = '+'"
+          },
+          "before_sql": "SELECT 1.0 * SUM(CASE WHEN EXISTS (SELECT 1 FROM atom a WHERE a.molecule_id = m.molecule_id AND a.element = 'cl') THEN 1 ELSE 0 END) / COUNT(*) AS percentage FROM molecule m WHERE m.label = '+'",
+          "after_sql": "SELECT CAST(100.0 * (1.0 * SUM(CASE WHEN EXISTS(SELECT 1 FROM atom AS a WHERE a.molecule_id = m.molecule_id AND a.element = 'cl') THEN 1 ELSE 0 END)) AS REAL) / COUNT(*) AS percentage FROM molecule AS m WHERE m.label = '+'",
+          "after_rows": 1,
+          "after_sample": [
+            [
+              28.94736842105263
+            ]
+          ]
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.281
+        },
+        "on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.219
+        }
+      }
+    },
+    {
+      "case_id": "D24-0371",
+      "stratum": "percent",
+      "db_id": "card_games",
+      "question": "What is the percentage of cards whose language is French among the Story Spotlight cards?",
+      "off_sql": "SELECT 100.0 * (SELECT COUNT(DISTINCT c.id) FROM cards AS c JOIN foreign_data AS fd ON fd.uuid = c.uuid WHERE c.isStorySpotlight = 1 AND fd.language = 'French') / (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1) AS percentage",
+      "on_sql": "SELECT 100.0 * (SELECT COUNT(DISTINCT c.id) FROM cards AS c JOIN foreign_data AS fd ON fd.uuid = c.uuid WHERE c.isStorySpotlight = 1 AND fd.language = 'French') / (SELECT COUNT(*) FROM cards WHERE isStorySpotlight = 1) AS percentage",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.954
+        }
+      }
+    },
+    {
+      "case_id": "D24-0403",
+      "stratum": "percent",
+      "db_id": "card_games",
+      "question": "Calculate the percentage of cards in Spanish. List them by name.",
+      "off_sql": "SELECT fd.name, 100.0 * SUM(fd.id) / (SELECT COUNT(id) FROM cards) AS percentage FROM foreign_data AS fd JOIN cards AS c ON c.uuid = fd.uuid WHERE fd.language = 'Spanish' GROUP BY fd.name ORDER BY fd.name",
+      "on_sql": "SELECT fd.name, 100.0 * SUM(fd.id) / (SELECT COUNT(id) FROM cards) AS percentage FROM foreign_data AS fd JOIN cards AS c ON c.uuid = fd.uuid WHERE fd.language = 'Spanish' GROUP BY fd.name ORDER BY fd.name",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": false,
+      "on_delivered": false,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.844
+        }
+      }
+    },
+    {
+      "case_id": "D24-0614",
+      "stratum": "percent",
+      "db_id": "codebase_community",
+      "question": "Among the users who obtained the \"Teacher\" badge, calculate their percentage of users",
+      "off_sql": "SELECT 100.0 * COUNT(DISTINCT UserId) / (SELECT COUNT(*) FROM users) AS percentage FROM badges WHERE Name = 'Teacher'",
+      "on_sql": "SELECT 100.0 * COUNT(DISTINCT UserId) / (SELECT COUNT(*) FROM users) AS percentage FROM badges WHERE Name = 'Teacher'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        }
+      }
+    },
+    {
+      "case_id": "D24-0775",
+      "stratum": "percent",
+      "db_id": "superhero",
+      "question": "What is the percentage of blue female superheroes among all female superheroes?",
+      "off_sql": "SELECT 100.0 * SUM(CASE WHEN colour.colour = 'Blue' THEN 1 ELSE 0 END) / COUNT(superhero.id) AS percentage\nFROM superhero\nJOIN gender ON superhero.gender_id = gender.id\nLEFT JOIN colour ON superhero.skin_colour_id = colour.id\nWHERE gender.gender = 'Female'",
+      "on_sql": "SELECT 100.0 * SUM(CASE WHEN colour.colour = 'Blue' THEN 1 ELSE 0 END) / COUNT(superhero.id) AS percentage\nFROM superhero\nJOIN gender ON superhero.gender_id = gender.id\nLEFT JOIN colour ON superhero.skin_colour_id = colour.id\nWHERE gender.gender = 'Female'",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1149",
+      "stratum": "percent",
+      "db_id": "thrombosis_prediction",
+      "question": "Are there more in-patient or outpatient who were male? What is the deviation in percentage?",
+      "off_sql": "WITH male_counts AS (SELECT COUNT(CASE WHEN Admission = '+' THEN ID END) AS inpatient_count, COUNT(CASE WHEN Admission = '-' THEN ID END) AS outpatient_count FROM Patient WHERE SEX = 'M') SELECT CASE WHEN inpatient_count > outpatient_count THEN 'In-patient' WHEN outpatient_count > inpatient_count THEN 'Outpatient' ELSE 'Equal' END AS more_male_patients, 100.0 * inpatient_count / NULLIF(outpatient_count, 0) AS inpatient_to_outpatient_percentage FROM male_counts",
+      "on_sql": "WITH male_counts AS (SELECT COUNT(CASE WHEN Admission = '+' THEN ID END) AS inpatient_count, COUNT(CASE WHEN Admission = '-' THEN ID END) AS outpatient_count FROM Patient WHERE SEX = 'M') SELECT CASE WHEN inpatient_count > outpatient_count THEN 'In-patient' WHEN outpatient_count > inpatient_count THEN 'Outpatient' ELSE 'Equal' END AS more_male_patients, 100.0 * inpatient_count / NULLIF(outpatient_count, 0) AS inpatient_to_outpatient_percentage FROM male_counts",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1160",
+      "stratum": "percent",
+      "db_id": "thrombosis_prediction",
+      "question": "What is the percentage of female patient had total protein not within the normal range?",
+      "off_sql": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN p.SEX = 'F' AND (l.TP < 6.0 OR l.TP > 8.5) THEN p.ID END) / (SELECT COUNT(*) FROM Patient) AS percentage FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID",
+      "on_sql": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN p.SEX = 'F' AND (l.TP < 6.0 OR l.TP > 8.5) THEN p.ID END) / (SELECT COUNT(*) FROM Patient) AS percentage FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      }
+    },
+    {
+      "case_id": "D24-1190",
+      "stratum": "percent",
+      "db_id": "thrombosis_prediction",
+      "question": "What percentage of patients with a proteinuria level within the normal range have a uric acid level below the normal range?",
+      "off_sql": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN UA <= 6.5 THEN ID END) / NULLIF(COUNT(DISTINCT ID), 0) AS percentage FROM Laboratory WHERE CAST(\"U-PRO\" AS REAL) > 0 AND CAST(\"U-PRO\" AS REAL) < 30",
+      "on_sql": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN UA <= 6.5 THEN ID END) / NULLIF(COUNT(DISTINCT ID), 0) AS percentage FROM Laboratory WHERE CAST(\"U-PRO\" AS REAL) > 0 AND CAST(\"U-PRO\" AS REAL) < 30",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1218",
+      "stratum": "percent",
+      "db_id": "thrombosis_prediction",
+      "question": "What is the percentage of the female patient whose uric acid (UA) beyond the normal range?",
+      "off_sql": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN L.UA > 6.5 THEN P.ID END) / NULLIF(COUNT(DISTINCT P.ID), 0) AS percentage FROM Patient AS P LEFT JOIN Laboratory AS L ON L.ID = P.ID WHERE P.SEX = 'F'",
+      "on_sql": "SELECT 100.0 * COUNT(DISTINCT CASE WHEN L.UA > 6.5 THEN P.ID END) / NULLIF(COUNT(DISTINCT P.ID), 0) AS percentage FROM Patient AS P LEFT JOIN Laboratory AS L ON L.ID = P.ID WHERE P.SEX = 'F'",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "abstained",
+          "reason": "no bounded FRPM projection with an explicit unit"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1279",
+      "stratum": "percent",
+      "db_id": "thrombosis_prediction",
+      "question": "What is the percentage of patient who has a abnormal level of glutamic oxaloacetic transaminase level, yet he or she is diagnosed with SLE?",
+      "off_sql": "SELECT 1.0 * COUNT(CASE WHEN Patient.Diagnosis = 'SLE' THEN Laboratory.ID END) / COUNT(Laboratory.ID) AS percentage FROM Laboratory JOIN Patient ON Laboratory.ID = Patient.ID WHERE Laboratory.GOT >= 60",
+      "on_sql": "SELECT CAST(100.0 * (1.0 * COUNT(CASE WHEN Patient.Diagnosis = 'SLE' THEN Laboratory.ID END)) AS REAL) / COUNT(Laboratory.ID) AS percentage FROM Laboratory JOIN Patient ON Laboratory.ID = Patient.ID WHERE Laboratory.GOT >= 60",
+      "status": "changed",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "applied",
+          "evidence": {
+            "mode": "computed_fraction",
+            "observed_unscaled": [
+              [
+                0.32162661737523107
+              ]
+            ],
+            "request": "explicit percentage",
+            "probe_sql": "SELECT 1.0 * COUNT(CASE WHEN Patient.Diagnosis = 'SLE' THEN Laboratory.ID END) / COUNT(Laboratory.ID) FROM Laboratory JOIN Patient ON Laboratory.ID = Patient.ID WHERE Laboratory.GOT >= 60"
+          },
+          "before_sql": "SELECT 1.0 * COUNT(CASE WHEN Patient.Diagnosis = 'SLE' THEN Laboratory.ID END) / COUNT(Laboratory.ID) AS percentage FROM Laboratory JOIN Patient ON Laboratory.ID = Patient.ID WHERE Laboratory.GOT >= 60",
+          "after_sql": "SELECT CAST(100.0 * (1.0 * COUNT(CASE WHEN Patient.Diagnosis = 'SLE' THEN Laboratory.ID END)) AS REAL) / COUNT(Laboratory.ID) AS percentage FROM Laboratory JOIN Patient ON Laboratory.ID = Patient.ID WHERE Laboratory.GOT >= 60",
+          "after_rows": 1,
+          "after_sample": [
+            [
+              32.1626617375231
+            ]
+          ]
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        },
+        "on": {
+          "execution_error": null,
+          "result_group": 1,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0344",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "List all the mythic rarity print cards banned in gladiator format.",
+      "off_sql": "SELECT c.name FROM cards AS c JOIN legalities AS l ON l.uuid = c.uuid WHERE c.rarity = 'mythic' AND l.format = 'gladiator' AND l.status = 'Banned'",
+      "on_sql": "SELECT c.name FROM cards AS c JOIN legalities AS l ON l.uuid = c.uuid WHERE c.rarity = 'mythic' AND l.format = 'gladiator' AND l.status = 'Banned'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.141
+        }
+      }
+    },
+    {
+      "case_id": "D24-0346",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "List all the card id and artist with unknown power which are legal for commander play format.",
+      "off_sql": "SELECT c.id, c.artist FROM cards AS c WHERE (c.power = '*' OR c.power IS NULL) AND EXISTS (SELECT 1 FROM legalities AS l WHERE l.uuid = c.uuid AND l.format = 'commander' AND l.status = 'Legal')",
+      "on_sql": "SELECT c.id, c.artist FROM cards AS c WHERE (c.power = '*' OR c.power IS NULL) AND EXISTS (SELECT 1 FROM legalities AS l WHERE l.uuid = c.uuid AND l.format = 'commander' AND l.status = 'Legal')",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": false,
+      "on_delivered": false,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": "SQLITE_INTERRUPT",
+          "result_group": null,
+          "ex": 0,
+          "seconds": 30.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0349",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Name the card and artist with the most ruling information. Also state if the card is a promotional printing.",
+      "off_sql": "WITH ruling_counts AS (SELECT c.uuid, c.name, c.artist, c.isPromo, COUNT(r.uuid) AS ruling_count FROM cards AS c JOIN rulings AS r ON r.uuid = c.uuid WHERE c.isPromo = 1 GROUP BY c.uuid, c.name, c.artist, c.isPromo) SELECT name, artist, isPromo FROM ruling_counts WHERE ruling_count = (SELECT MAX(ruling_count) FROM ruling_counts)",
+      "on_sql": "WITH ruling_counts AS (SELECT c.uuid, c.name, c.artist, c.isPromo, COUNT(r.uuid) AS ruling_count FROM cards AS c JOIN rulings AS r ON r.uuid = c.uuid WHERE c.isPromo = 1 GROUP BY c.uuid, c.name, c.artist, c.isPromo) SELECT name, artist, isPromo FROM ruling_counts WHERE ruling_count = (SELECT MAX(ruling_count) FROM ruling_counts)",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no explicit local population or query scope is complex; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.734
+        }
+      }
+    },
+    {
+      "case_id": "D24-0362",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "What is the description about the ruling of card \"Condemn\"?",
+      "off_sql": "SELECT rulings.text FROM cards JOIN rulings ON rulings.uuid = cards.uuid WHERE cards.name = 'Condemn'",
+      "on_sql": "SELECT rulings.text FROM cards JOIN rulings ON rulings.uuid = cards.uuid WHERE cards.name = 'Condemn'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.672
+        }
+      }
+    },
+    {
+      "case_id": "D24-0385",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Write down the ruling of Beacon of Immortality.",
+      "off_sql": "SELECT r.text FROM cards AS c JOIN rulings AS r ON r.uuid = c.uuid WHERE c.name = 'Beacon of Immortality'",
+      "on_sql": "SELECT r.text FROM cards AS c JOIN rulings AS r ON r.uuid = c.uuid WHERE c.name = 'Beacon of Immortality'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.656
+        }
+      }
+    },
+    {
+      "case_id": "D24-0390",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "What are the colors of cards from ID 1-20? What are the format of these cards?",
+      "off_sql": "SELECT c.colors, l.format FROM cards AS c JOIN legalities AS l ON l.uuid = c.uuid WHERE c.id BETWEEN 1 AND 20",
+      "on_sql": "SELECT c.colors, l.format FROM cards AS c JOIN legalities AS l ON l.uuid = c.uuid WHERE c.id BETWEEN 1 AND 20",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.859
+        }
+      }
+    },
+    {
+      "case_id": "D24-0392",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Pick 3 cards with rarity of uncommon, list down name these cards according to ascending order of it's ruling date.",
+      "off_sql": "SELECT c.name\nFROM cards AS c\nJOIN rulings AS r ON r.uuid = c.uuid\nWHERE c.rarity = 'uncommon'\nGROUP BY c.uuid\nORDER BY MIN(r.date) ASC\nLIMIT 3",
+      "on_sql": "SELECT c.name\nFROM cards AS c\nJOIN rulings AS r ON r.uuid = c.uuid\nWHERE c.rarity = 'uncommon'\nGROUP BY c.uuid\nORDER BY MIN(r.date) ASC\nLIMIT 3",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.625
+        }
+      }
+    },
+    {
+      "case_id": "D24-0406",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Lists by ID all Creature-type cards with legal status.",
+      "off_sql": "SELECT DISTINCT c.id\nFROM cards AS c\nJOIN legalities AS l ON l.uuid = c.uuid\nWHERE c.types = 'Creature'\n  AND l.status = 'legal' COLLATE NOCASE",
+      "on_sql": "SELECT DISTINCT c.id\nFROM cards AS c\nJOIN legalities AS l ON l.uuid = c.uuid\nWHERE c.types = 'Creature'\n  AND l.status = 'legal' COLLATE NOCASE",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": false,
+      "on_delivered": false,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 1.5
+        }
+      }
+    },
+    {
+      "case_id": "D24-0410",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Is there any card from Erica Yang artist in pauper format and available in paper? If so, indicate its ID.",
+      "off_sql": "SELECT c.id\nFROM cards AS c\nWHERE c.artist = 'Erica Yang'\n  AND c.availability = 'paper'\n  AND EXISTS (\n    SELECT 1\n    FROM legalities AS l\n    WHERE l.uuid = c.uuid\n      AND l.format = 'pauper'\n      AND l.status = 'Legal'\n  )",
+      "on_sql": "SELECT c.id\nFROM cards AS c\nWHERE c.artist = 'Erica Yang'\n  AND c.availability = 'paper'\n  AND EXISTS (\n    SELECT 1\n    FROM legalities AS l\n    WHERE l.uuid = c.uuid\n      AND l.format = 'pauper'\n      AND l.status = 'Legal'\n  )",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 2.656
+        }
+      }
+    },
+    {
+      "case_id": "D24-0483",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Please list the Italian text ruling of all the cards in the set Coldsnap.",
+      "off_sql": "SELECT fd.text\nFROM foreign_data AS fd\nJOIN cards AS c ON fd.uuid = c.uuid\nJOIN sets AS s ON c.setCode = s.code\nWHERE fd.language = 'Italian'\n  AND s.name = 'Coldsnap'",
+      "on_sql": "SELECT fd.text\nFROM foreign_data AS fd\nJOIN cards AS c ON fd.uuid = c.uuid\nJOIN sets AS s ON c.setCode = s.code\nWHERE fd.language = 'Italian'\n  AND s.name = 'Coldsnap'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.703
+        }
+      }
+    },
+    {
+      "case_id": "D24-0485",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "When was the ruling for the card 'Reminisce' created?",
+      "off_sql": "SELECT r.date FROM cards AS c JOIN rulings AS r ON r.uuid = c.uuid WHERE c.name = 'Reminisce'",
+      "on_sql": "SELECT r.date FROM cards AS c JOIN rulings AS r ON r.uuid = c.uuid WHERE c.name = 'Reminisce'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.578
+        }
+      }
+    },
+    {
+      "case_id": "D24-0494",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "For all cards illustrated by Jim Pavelec. and describe the text of the ruling of these cards. Do these cards have missing or degraded properties and values.",
+      "off_sql": "SELECT c.name AS card_name, r.text AS ruling_text, c.hasContentWarning AS has_content_warning FROM cards AS c LEFT JOIN rulings AS r ON r.uuid = c.uuid WHERE c.artist = 'Jim Pavelec'",
+      "on_sql": "SELECT c.name AS card_name, r.text AS ruling_text, c.hasContentWarning AS has_content_warning FROM cards AS c LEFT JOIN rulings AS r ON r.uuid = c.uuid WHERE c.artist = 'Jim Pavelec'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 2.859
+        }
+      }
+    },
+    {
+      "case_id": "D24-0515",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "When was the oldest mythic card released and what are its legal play formats?",
+      "off_sql": "WITH oldest AS (SELECT MIN(originalReleaseDate) AS release_date FROM cards WHERE rarity = 'mythic') SELECT DISTINCT c.originalReleaseDate, l.format FROM cards AS c JOIN oldest AS o ON c.originalReleaseDate = o.release_date JOIN legalities AS l ON l.uuid = c.uuid WHERE c.rarity = 'mythic' AND l.status COLLATE NOCASE = 'legal'",
+      "on_sql": "WITH oldest AS (SELECT MIN(originalReleaseDate) AS release_date FROM cards WHERE rarity = 'mythic') SELECT DISTINCT c.originalReleaseDate, l.format FROM cards AS c JOIN oldest AS o ON c.originalReleaseDate = o.release_date JOIN legalities AS l ON l.uuid = c.uuid WHERE c.rarity = 'mythic' AND l.status COLLATE NOCASE = 'legal'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 1.657
+        }
+      }
+    },
+    {
+      "case_id": "D24-0521",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Among the cards whose version of frame style is 1997, what is the status of the card illustrated by D. Alexander Gregory in legacy play format that has sensitive content or Wizards of the Coast?",
+      "off_sql": "SELECT l.status\nFROM cards AS c\nJOIN legalities AS l ON l.uuid = c.uuid\nWHERE c.frameVersion = '1997'\n  AND c.hasContentWarning = 1\n  AND c.artist IN ('D. Alexander Gregory', 'Wizards of the Coast')\n  AND l.format = 'legacy'",
+      "on_sql": "SELECT l.status\nFROM cards AS c\nJOIN legalities AS l ON l.uuid = c.uuid\nWHERE c.frameVersion = '1997'\n  AND c.hasContentWarning = 1\n  AND c.artist IN ('D. Alexander Gregory', 'Wizards of the Coast')\n  AND l.format = 'legacy'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.906
+        }
+      }
+    },
+    {
+      "case_id": "D24-0522",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Which cards are ranked 1st on EDHRec? List all of the cards name and its banned play format.",
+      "off_sql": "SELECT DISTINCT cards.name, legalities.format FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.edhrecRank = 1 AND legalities.status = 'Banned'",
+      "on_sql": "SELECT DISTINCT cards.name, legalities.format FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.edhrecRank = 1 AND legalities.status = 'Banned'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.188
+        }
+      }
+    },
+    {
+      "case_id": "D24-0525",
+      "stratum": "projection",
+      "db_id": "card_games",
+      "question": "Find the uuid of cards in which the old school format is restricted or banned.",
+      "off_sql": "SELECT DISTINCT c.uuid FROM cards AS c JOIN legalities AS l ON l.uuid = c.uuid WHERE l.format = 'oldschool' AND LOWER(l.status) IN ('banned', 'restricted')",
+      "on_sql": "SELECT DISTINCT c.uuid FROM cards AS c JOIN legalities AS l ON l.uuid = c.uuid WHERE l.format = 'oldschool' AND LOWER(l.status) IN ('banned', 'restricted')",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.172
+        }
+      }
+    },
+    {
+      "case_id": "D24-0857",
+      "stratum": "projection",
+      "db_id": "formula_1",
+      "question": "Give the coordinate position for Abu Dhabi Grand Prix.",
+      "off_sql": "SELECT DISTINCT c.lat, c.lng FROM races AS r JOIN circuits AS c ON r.circuitId = c.circuitId WHERE r.name = 'Abu Dhabi Grand Prix'",
+      "on_sql": "SELECT DISTINCT c.lat, c.lng FROM races AS r JOIN circuits AS c ON r.circuitId = c.circuitId WHERE r.name = 'Abu Dhabi Grand Prix'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0978",
+      "stratum": "projection",
+      "db_id": "formula_1",
+      "question": "How many times the circuits were held in Austria? Please give their location and coordinates.",
+      "off_sql": null,
+      "on_sql": null,
+      "status": "no_draft",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": false,
+      "on_delivered": false,
+      "gold_error": null,
+      "candidate_scores": {}
+    },
+    {
+      "case_id": "D24-0012",
+      "stratum": "extremum",
+      "db_id": "california_schools",
+      "question": "Among the schools with an SAT excellence rate of over 0.3, what is the highest eligible free rate for students aged 5-17?",
+      "off_sql": "SELECT MAX(1.0 * f.\"Free Meal Count (Ages 5-17)\" / NULLIF(f.\"Enrollment (Ages 5-17)\", 0)) AS highest_eligible_free_rate_ages_5_17\nFROM frpm AS f\nJOIN satscores AS s ON s.cds = f.CDSCode\nWHERE 1.0 * s.NumGE1500 / NULLIF(s.NumTstTakr, 0) > 0.3",
+      "on_sql": "SELECT MAX(1.0 * f.\"Free Meal Count (Ages 5-17)\" / NULLIF(f.\"Enrollment (Ages 5-17)\", 0)) AS highest_eligible_free_rate_ages_5_17\nFROM frpm AS f\nJOIN satscores AS s ON s.cds = f.CDSCode\nWHERE 1.0 * s.NumGE1500 / NULLIF(s.NumTstTakr, 0) > 0.3",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no provable disconnected extreme with an empty result; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0084",
+      "stratum": "extremum",
+      "db_id": "california_schools",
+      "question": "What are the two most common first names among the school administrators? Indicate the district to which they administer.",
+      "off_sql": "WITH administrators AS (SELECT AdmFName1 AS first_name, District AS district FROM schools WHERE AdmFName1 IS NOT NULL AND TRIM(AdmFName1) <> '' UNION ALL SELECT AdmFName2, District FROM schools WHERE AdmFName2 IS NOT NULL AND TRIM(AdmFName2) <> '' UNION ALL SELECT AdmFName3, District FROM schools WHERE AdmFName3 IS NOT NULL AND TRIM(AdmFName3) <> ''), top_names AS (SELECT first_name FROM administrators GROUP BY first_name ORDER BY COUNT(*) DESC, first_name ASC LIMIT 2) SELECT DISTINCT a.first_name, a.district FROM administrators AS a JOIN top_names AS t ON a.first_name = t.first_name ORDER BY a.first_name, a.district",
+      "on_sql": "WITH administrators AS (SELECT AdmFName1 AS first_name, District AS district FROM schools WHERE AdmFName1 IS NOT NULL AND TRIM(AdmFName1) <> '' UNION ALL SELECT AdmFName2, District FROM schools WHERE AdmFName2 IS NOT NULL AND TRIM(AdmFName2) <> '' UNION ALL SELECT AdmFName3, District FROM schools WHERE AdmFName3 IS NOT NULL AND TRIM(AdmFName3) <> ''), top_names AS (SELECT first_name FROM administrators GROUP BY first_name ORDER BY COUNT(*) DESC, first_name ASC LIMIT 2) SELECT DISTINCT a.first_name, a.district FROM administrators AS a JOIN top_names AS t ON a.first_name = t.first_name ORDER BY a.first_name, a.district",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.125
+        }
+      }
+    },
+    {
+      "case_id": "D24-0099",
+      "stratum": "extremum",
+      "db_id": "financial",
+      "question": "Among the accounts who have loan validity more than 12 months, list out the accounts that have the highest approved amount and have account opening date in 1993.",
+      "off_sql": "WITH eligible AS (SELECT a.account_id, l.amount FROM account AS a JOIN loan AS l ON l.account_id = a.account_id WHERE l.duration > 12 AND a.date >= '1993-01-01' AND a.date < '1994-01-01') SELECT DISTINCT account_id FROM eligible WHERE amount = (SELECT MAX(amount) FROM eligible)",
+      "on_sql": "WITH eligible AS (SELECT a.account_id, l.amount FROM account AS a JOIN loan AS l ON l.account_id = a.account_id WHERE l.duration > 12 AND a.date >= '1993-01-01' AND a.date < '1994-01-01') SELECT DISTINCT account_id FROM eligible WHERE amount = (SELECT MAX(amount) FROM eligible)",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no explicit local population or query scope is complex; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        }
+      }
+    },
+    {
+      "case_id": "D24-0188",
+      "stratum": "extremum",
+      "db_id": "financial",
+      "question": "Among the accounts who have loan validity more than 24 months, list out the accounts that have the lowest approved amount and have account opening date before 1997.",
+      "off_sql": "SELECT DISTINCT a.account_id\nFROM account AS a\nJOIN loan AS l ON l.account_id = a.account_id\nWHERE l.duration > 24\n  AND a.date < '1997-01-01'\n  AND l.amount = (\n    SELECT MIN(l2.amount)\n    FROM account AS a2\n    JOIN loan AS l2 ON l2.account_id = a2.account_id\n    WHERE l2.duration > 24\n      AND a2.date < '1997-01-01'\n  )",
+      "on_sql": "SELECT DISTINCT a.account_id\nFROM account AS a\nJOIN loan AS l ON l.account_id = a.account_id\nWHERE l.duration > 24\n  AND a.date < '1997-01-01'\n  AND l.amount = (\n    SELECT MIN(l2.amount)\n    FROM account AS a2\n    JOIN loan AS l2 ON l2.account_id = a2.account_id\n    WHERE l2.duration > 24\n      AND a2.date < '1997-01-01'\n  )",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no provable disconnected extreme with an empty result; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0510",
+      "stratum": "extremum",
+      "db_id": "card_games",
+      "question": "Among the cards that doesn't have multiple faces on the same card, who is the illustrator of the card art that has the highest cost of converted mana?",
+      "off_sql": "SELECT artist FROM cards WHERE side IS NULL ORDER BY convertedManaCost DESC LIMIT 1",
+      "on_sql": "SELECT artist FROM cards WHERE side IS NULL ORDER BY convertedManaCost DESC LIMIT 1",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.156
+        }
+      }
+    },
+    {
+      "case_id": "D24-0513",
+      "stratum": "extremum",
+      "db_id": "card_games",
+      "question": "Among the sets whose expansion type is Commander, which set has the highest total number of cards including promotional and related supplemental products but excluding Alchemy modifications? Indicate the id of the set.",
+      "off_sql": "SELECT id FROM sets WHERE type = 'commander' AND totalSetSize = (SELECT MAX(totalSetSize) FROM sets WHERE type = 'commander')",
+      "on_sql": "SELECT id FROM sets WHERE type = 'commander' AND totalSetSize = (SELECT MAX(totalSetSize) FROM sets WHERE type = 'commander')",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no provable disconnected extreme with an empty result; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-0666",
+      "stratum": "extremum",
+      "db_id": "codebase_community",
+      "question": "Among the posts that were voted by user 1465, what is the id of the most valuable post?",
+      "off_sql": "SELECT p.Id AS id FROM posts AS p JOIN votes AS v ON v.PostId = p.Id WHERE v.UserId = 1465 ORDER BY p.FavoriteCount DESC LIMIT 1",
+      "on_sql": "SELECT p.Id AS id FROM posts AS p JOIN votes AS v ON v.PostId = p.Id WHERE v.UserId = 1465 ORDER BY p.FavoriteCount DESC LIMIT 1",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.015
+        }
+      }
+    },
+    {
+      "case_id": "D24-0707",
+      "stratum": "extremum",
+      "db_id": "codebase_community",
+      "question": "Among the posts with views ranging from 100 to 150, what is the comment with the highest score?",
+      "off_sql": "SELECT c.Text FROM comments AS c JOIN posts AS p ON c.PostId = p.Id WHERE p.ViewCount BETWEEN 100 AND 150 ORDER BY c.Score DESC LIMIT 1",
+      "on_sql": "SELECT c.Text FROM comments AS c JOIN posts AS p ON c.PostId = p.Id WHERE p.ViewCount BETWEEN 100 AND 150 ORDER BY c.Score DESC LIMIT 1",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.375
+        }
+      }
+    },
+    {
+      "case_id": "D24-0985",
+      "stratum": "extremum",
+      "db_id": "formula_1",
+      "question": "Among the drivers who participated in the French Grand Prix, who has the slowest time in the 3rd lap.",
+      "off_sql": "SELECT DISTINCT d.forename, d.surname FROM lapTimes AS l JOIN races AS r ON l.raceId = r.raceId JOIN drivers AS d ON l.driverId = d.driverId WHERE r.name = 'French Grand Prix' AND l.lap = 3 AND l.time = (SELECT MAX(l2.time) FROM lapTimes AS l2 JOIN races AS r2 ON l2.raceId = r2.raceId WHERE r2.name = 'French Grand Prix' AND l2.lap = 3)",
+      "on_sql": "SELECT DISTINCT d.forename, d.surname FROM lapTimes AS l JOIN races AS r ON l.raceId = r.raceId JOIN drivers AS d ON l.driverId = d.driverId WHERE r.name = 'French Grand Prix' AND l.lap = 3 AND l.time = (SELECT MAX(l2.time) FROM lapTimes AS l2 JOIN races AS r2 ON l2.raceId = r2.raceId WHERE r2.name = 'French Grand Prix' AND l2.lap = 3)",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.125
+        }
+      }
+    },
+    {
+      "case_id": "D24-1135",
+      "stratum": "extremum",
+      "db_id": "european_football_2",
+      "question": "Please provide top five football players' IDs who are among the lowest potential players and prefer to use the right foot when attacking.",
+      "off_sql": "SELECT p.id FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE pa.preferred_foot = 'right' GROUP BY p.id ORDER BY MIN(pa.potential) ASC LIMIT 5",
+      "on_sql": "SELECT p.id FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE pa.preferred_foot = 'right' GROUP BY p.id ORDER BY MIN(pa.potential) ASC LIMIT 5",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no explicit local population or query scope is complex; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.297
+        }
+      }
+    },
+    {
+      "case_id": "D24-1164",
+      "stratum": "extremum",
+      "db_id": "thrombosis_prediction",
+      "question": "How many of the patients with the most serious thrombosis cases examined in 1997 are women?",
+      "off_sql": "SELECT COUNT(DISTINCT p.ID) AS count FROM Examination AS e JOIN Patient AS p ON e.ID = p.ID WHERE e.\"Examination Date\" BETWEEN '1997-01-01' AND '1997-12-31' AND e.Thrombosis = 1 AND p.SEX = 'F'",
+      "on_sql": "SELECT COUNT(DISTINCT p.ID) AS count FROM Examination AS e JOIN Patient AS p ON e.ID = p.ID WHERE e.\"Examination Date\" BETWEEN '1997-01-01' AND '1997-12-31' AND e.Thrombosis = 1 AND p.SEX = 'F'",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1175",
+      "stratum": "extremum",
+      "db_id": "thrombosis_prediction",
+      "question": "How old was the patient who had the highest hemoglobin count at the time of the examination, and what is the doctor's diagnosis?",
+      "off_sql": "SELECT CAST(strftime('%Y', e.\"Examination Date\") AS INTEGER) - CAST(strftime('%Y', p.Birthday) AS INTEGER) AS age, e.Diagnosis AS diagnosis FROM Laboratory l JOIN Patient p ON p.ID = l.ID JOIN Examination e ON e.ID = p.ID AND e.\"Examination Date\" = l.\"Date\" WHERE l.HGB = (SELECT MAX(l2.HGB) FROM Laboratory l2 JOIN Examination e2 ON e2.ID = l2.ID AND e2.\"Examination Date\" = l2.\"Date\")",
+      "on_sql": "SELECT CAST(strftime('%Y', e.\"Examination Date\") AS INTEGER) - CAST(strftime('%Y', p.Birthday) AS INTEGER) AS age, e.Diagnosis AS diagnosis FROM Laboratory l JOIN Patient p ON p.ID = l.ID JOIN Examination e ON e.ID = p.ID AND e.\"Examination Date\" = l.\"Date\" WHERE l.HGB = (SELECT MAX(l2.HGB) FROM Laboratory l2 JOIN Examination e2 ON e2.ID = l2.ID AND e2.\"Examination Date\" = l2.\"Date\")",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no explicit local population or query scope is complex; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1224",
+      "stratum": "extremum",
+      "db_id": "thrombosis_prediction",
+      "question": "What is the highest total bilirubin level recorded? List out the patient details with ID, sex and birthday with that index.",
+      "off_sql": "SELECT DISTINCT L.\"T-BIL\", P.ID, P.SEX, P.Birthday FROM Laboratory AS L JOIN Patient AS P ON L.ID = P.ID WHERE L.\"T-BIL\" = (SELECT MAX(\"T-BIL\") FROM Laboratory)",
+      "on_sql": "SELECT DISTINCT L.\"T-BIL\", P.ID, P.SEX, P.Birthday FROM Laboratory AS L JOIN Patient AS P ON L.ID = P.ID WHERE L.\"T-BIL\" = (SELECT MAX(\"T-BIL\") FROM Laboratory)",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no explicit local population or query scope is complex; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1253",
+      "stratum": "extremum",
+      "db_id": "thrombosis_prediction",
+      "question": "For the patient who has the highest Ig A within the normal range, what is his or her diagnosis?",
+      "off_sql": "SELECT P.Diagnosis\nFROM Laboratory AS L\nJOIN Patient AS P ON P.ID = L.ID\nWHERE L.IGA BETWEEN 80 AND 500\nORDER BY L.IGA DESC\nLIMIT 1",
+      "on_sql": "SELECT P.Diagnosis\nFROM Laboratory AS L\nJOIN Patient AS P ON P.ID = L.ID\nWHERE L.IGA BETWEEN 80 AND 500\nORDER BY L.IGA DESC\nLIMIT 1",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1263",
+      "stratum": "extremum",
+      "db_id": "thrombosis_prediction",
+      "question": "Among the patients whose level of Hematoclit isn't normal, which patient has the highest anti-Cardiolipin antibody concentration? Please list his or her ID.",
+      "off_sql": "SELECT E.ID FROM Examination AS E WHERE E.`aCL IgA` IS NOT NULL AND EXISTS (SELECT 1 FROM Laboratory AS L WHERE L.ID = E.ID AND (L.HCT <= 29 OR L.HCT >= 52)) ORDER BY E.`aCL IgA` DESC LIMIT 1",
+      "on_sql": "SELECT E.ID FROM Examination AS E WHERE E.`aCL IgA` IS NOT NULL AND EXISTS (SELECT 1 FROM Laboratory AS L WHERE L.ID = E.ID AND (L.HCT <= 29 OR L.HCT >= 52)) ORDER BY E.`aCL IgA` DESC LIMIT 1",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1284",
+      "stratum": "extremum",
+      "db_id": "thrombosis_prediction",
+      "question": "For the patient with the highest lactate dehydrogenase in the normal range, when was his or her data first recorded?",
+      "off_sql": "SELECT MIN(P.\"First Date\") AS \"First Date\" FROM Patient AS P JOIN Laboratory AS L ON L.ID = P.ID WHERE L.LDH = (SELECT MAX(LDH) FROM Laboratory WHERE LDH < 500)",
+      "on_sql": "SELECT MIN(P.\"First Date\") AS \"First Date\" FROM Patient AS P JOIN Laboratory AS L ON L.ID = P.ID WHERE L.LDH = (SELECT MAX(LDH) FROM Laboratory WHERE LDH < 500)",
+      "status": "kept",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no provable disconnected extreme with an empty result; no explicit bounded patient metric with a single answer attribute"
+        }
+      ],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.016
+        }
+      }
+    },
+    {
+      "case_id": "D24-1300",
+      "stratum": "extremum",
+      "db_id": "thrombosis_prediction",
+      "question": "What is the disease name of the patient who has the highest level of triglyceride within the normal range?",
+      "off_sql": "SELECT Patient.Diagnosis FROM Patient JOIN Laboratory ON Patient.ID = Laboratory.ID WHERE Laboratory.TG < 200 ORDER BY Laboratory.TG DESC LIMIT 1",
+      "on_sql": "SELECT Patient.Diagnosis FROM Patient JOIN Laboratory ON Patient.ID = Laboratory.ID WHERE Laboratory.TG < 200 ORDER BY Laboratory.TG DESC LIMIT 1",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 0,
+      "on_ex": 0,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 0,
+          "seconds": 0.0
+        }
+      }
+    },
+    {
+      "case_id": "D24-1406",
+      "stratum": "extremum",
+      "db_id": "student_club",
+      "question": "Among the budgets for Food, which one has the highest budgeted amount?",
+      "off_sql": "SELECT budget_id FROM budget WHERE category = 'Food' ORDER BY amount DESC LIMIT 1",
+      "on_sql": "SELECT budget_id FROM budget WHERE category = 'Food' ORDER BY amount DESC LIMIT 1",
+      "status": "kept",
+      "decisions": [],
+      "off_ex": 1,
+      "on_ex": 1,
+      "off_delivered": true,
+      "on_delivered": true,
+      "gold_error": null,
+      "candidate_scores": {
+        "off": {
+          "execution_error": null,
+          "result_group": 0,
+          "ex": 1,
+          "seconds": 0.0
+        }
+      }
+    }
+  ]
+}

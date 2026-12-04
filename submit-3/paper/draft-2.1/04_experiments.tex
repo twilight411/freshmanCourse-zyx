@@ -1,0 +1,202 @@
+% Draft 2.1 (ACL 8-page) — High-density Experiments (~1,380 prose words + Tables 1-4 + Figure 3;
+% detailed Tables 5-8 cleanly referenced in Appendices B-D with zero information loss).
+\section{Experiments}
+\label{sec:exp}
+
+We evaluate \sys under a strictly cross-database, single-candidate ($K{=}1$) protocol across two backbones, examining main benchmark accuracy (Section~\ref{sec:exp:main}), component ablations and dual de-anchoring (Section~\ref{sec:exp:ablation}), cross-model transfer and eager vs.\ on-demand metadata (Section~\ref{sec:exp:crossmodel}), and efficiency, BIRD~2025.11 sensitivity, and per-DB generalization (Section~\ref{sec:exp:analysis}).
+
+\subsection{Experimental Setup}
+\label{sec:exp:setup}
+
+\paragraph{Benchmarks and splits.}
+We evaluate on full \textbf{BIRD Dev~2024}~\citep{li2023bird} (1{,}534 questions across 11 databases; 2 gold queries time out at 30s, leaving \textbf{1{,}532 scorable}: 925 Simple, 463 Moderate, 144 Challenging). All gating thresholds were tuned solely on a stratified 500-question development subset (499 scorable), leaving \textbf{1{,}034 questions (1{,}033 scorable)} as an untouched \textbf{held-out unseen split}. We also perform zero-generation re-scoring on revised \textbf{BIRD~2025.11} gold labels~\citep{birdteam2025dev,jin2026pervasive}.
+
+\paragraph{Offline libraries, backbones, and baselines.}
+Offline libraries are distilled solely from the 69 disjoint BIRD training databases (9{,}428 pairs): 196 \tone templates and 5{,}908 \ttwo skeletons stored as read-only SHA-256-verified SQLite artifacts (full construction and implementation details in Appendix~\ref{app:details}). We run paired $K{=}1$ (no voting) evaluations on \textbf{\texttt{gpt-6-luna}} (high reasoning effort, main) and \textbf{\texttt{deepseek-flash}} (temperature 0, cross-model), comparing against \textbf{Direct Baseline}, \textbf{Base-Pipeline} (legacy structured pipeline on \texttt{gpt-6-luna}), \textbf{DAIL-SQL} (1-stage Initial and 2-stage Final~\citep{gao2024dailsql}), and \textbf{MAC-SQL}~\citep{wang2025macsql}. Paired ablations use exact-request-hash Common Random Numbers (CRN)~\citep{glasserman1992crn}, and all significance tests use the exact two-sided McNemar test~\citep{mcnemar1947,dror2018hitchhikers}.
+
+\subsection{Main Results on \texttt{gpt-6-luna}}
+\label{sec:exp:main}
+
+Table~\ref{tab:main_gpt6} reports full and held-out results on \texttt{gpt-6-luna}. \sys reaches \textbf{66.12\% EX} (1{,}013/1{,}532), statistically significantly outperforming \emph{every} baseline: Direct (+7.25 pp, $p{=}3.39{\times}10^{-16}$), Base-Pipeline (+4.18 pp, $p{=}9.45{\times}10^{-8}$), DAIL-SQL Final (+3.72 pp, $p{=}4.50{\times}10^{-5}$) and Initial (+3.39 pp, $p{=}2.32{\times}10^{-4}$), and the strongest multi-agent baseline MAC-SQL (\textbf{+2.15 pp, +33 questions, $p{=}0.0109$}). Consistent with our motivation, DAIL-SQL's second-stage rewriting degrades EX (62.73\%$\to$62.40\%, $-5$) while doubling prompt tokens (1{,}602$\to$3{,}190). Against MAC-SQL, \sys wins on all three difficulty tiers---Simple (+15), Moderate (+15), and Challenging (+3)---while using 34.0\% fewer prompt tokens and 15.5\% fewer total tokens (Figure~\ref{fig:pareto}a).
+
+On the untouched 1{,}033-question held-out split, \sys reaches \textbf{66.41\% EX} (686/1{,}033) and widens its significant margin over MAC-SQL (\textbf{+2.52 pp, +26 questions, $p{=}0.0138$}). Notably, all 8 projection-pruning gains occur on the unseen split ($8{\to}0$, $p{=}0.0078$), ruling out development overfitting.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Main results on BIRD Dev~2024 (\texttt{gpt-6-luna}, strict $K{=}1$). Exact two-sided McNemar tests compare each method against \sys Full on both the 1{,}532-question scorable set and the 1{,}033-question held-out unseen split ($n_{01}/n_{10}$ = \sys wins/losses).}
+\label{tab:main_gpt6}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Method} & \textbf{EX (/1{,}534)} & \textbf{EX (/1{,}532)} & \textbf{Simple} & \textbf{Mod.} & \textbf{Chal.} & \textbf{vs.\ Full (Full)} & \textbf{Unseen (/1{,}033)} & \textbf{vs.\ Full (Unseen)} \\
+\midrule
+Direct Baseline & 58.80\% & 58.88\% (902) & 66.16\% & 49.24\% & 43.06\% & 152/41 (+111, $3.39{\times}10^{-16}$) & 58.76\% (607) & 107/28 (+79, $4.44{\times}10^{-12}$) \\
+Base-Pipeline & 61.86\% & 61.95\% (949) & 68.86\% & 52.70\% & 47.22\% & 104/40 (+64, $9.45{\times}10^{-8}$) & 62.15\% (642) & 73/29 (+44, $1.55{\times}10^{-5}$) \\
+DAIL-SQL Final~\citep{gao2024dailsql} & 62.32\% & 62.40\% (956) & 69.08\% & 52.70\% & 50.69\% & 124/67 (+57, $4.50{\times}10^{-5}$) & 62.15\% (642) & 89/45 (+44, $1.80{\times}10^{-4}$) \\
+DAIL-SQL Initial~\citep{gao2024dailsql} & 62.65\% & 62.73\% (961) & 69.41\% & 53.35\% & 50.00\% & 123/71 (+52, $2.32{\times}10^{-4}$) & 62.44\% (645) & 91/50 (+41, $6.99{\times}10^{-4}$) \\
+MAC-SQL~\citep{wang2025macsql} & 63.89\% & 63.97\% (980) & 71.03\% & 54.00\% & 50.69\% & 96/63 (+33, $0.0109$) & 63.89\% (660) & 65/39 (+26, $0.0138$) \\
+\midrule
+\sys w/o Repair \& Prune & 64.80\% & 64.88\% (994) & 71.35\% & 56.37\% & 50.69\% & 19/0 (+19, $3.81{\times}10^{-6}$) & 65.15\% (673) & 13/0 (+13, $2.44{\times}10^{-4}$) \\
+\sys w/o Prune (+Repair) & 65.51\% & 65.60\% (1{,}005) & 72.00\% & 56.80\% & \textbf{52.78\%} & 8/0 (+8, $0.0078$) & 65.63\% (678) & 8/0 (+8, $0.0078$) \\
+\textbf{\sys Full (+Repair +Prune)} & \textbf{66.04\%} & \textbf{66.12\% (1{,}013)} & \textbf{72.65\%} & \textbf{57.24\%} & \textbf{52.78\%} & --- & \textbf{66.41\% (686)} & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Progressive Ablation and Dual De-Anchoring}
+\label{sec:exp:ablation}
+
+Table~\ref{tab:ablation_gpt6} isolates upfront reuse and contracts (Stage~A) from dual de-anchored post-verification (Stage~B) on \texttt{gpt-6-luna}.
+
+\paragraph{Stage~A: Pattern reuse and structural contract.}
+Removing the two-tier library drops EX by \textbf{$-16$ questions} ($34{\to}18$, $p{=}0.0365$; Moderate $-12$, $p{=}0.0118$; Unseen $-15$, $p{=}0.0201$). On the 84 hardest \tone{}+\ttwo multi-stage queries (Direct EX 33.33\%), pattern injection lifts EX from 35.71\% to 42.86\% with zero regressions ($6{\to}0$, $p{=}0.0313$), while the 698 unguided queries maintain exact $0{\to}0$ variance under CRN. Removing the structural contract triples \tone trigger rate (5.54\%$\to$15.84\%), drops 115 first-round AST interceptions, and loses $-10$ questions. Targeted diagnostics (Appendix~\ref{app:details}) further confirm that multi-stage gating eliminates 51 flat-query mis-triggers ($1{\to}6$ regressions $\to$ $3{\to}0$ gain on dev-499), pre-compile probing blocks invalid compiles at 94.9\% precision (37/39) plus 9 zero-LLM \sql{DATE()} normalizations, and retry-then-deliver lifts selective accuracy to 65.73\%.
+
+\paragraph{Stage~B: Dual de-anchored post-verification.}
+\emph{Execution-feedback repair} triggers on just 4.11\% of queries (63 cases, 62 incorrect: \textbf{98.4\% precision}), cutting execution errors from 10 to 4 and yielding a zero-regression \textbf{$11{\to}0$ ($p{=}9.8{\times}10^{-4}$)} lift that breaks the Challenging ceiling (50.69\%$\to$52.78\%). Upfront patterns and post-repair are complementary: 9 of the 20 queries repaired by \texttt{w/o Pattern (+Exec-Repair)} were already solved in round~1 by patterns, keeping \sys's repair trigger rate lower (4.11\% vs.\ 4.82\%).
+\emph{Output-projection pruning} inspects 318 multi-column plain-\sql{SELECT} queries (20.73\%), modifies 21 (1.37\%) with \textbf{zero guard rejections}, and yields another zero-regression \textbf{$8{\to}0$ ($p{=}0.0078$)} lift---4 compiled CTEs via multi-hop lineage resolution and 4 fallback window-count queries. Together, dual de-anchoring delivers \textbf{$19{\to}0$ ($p{=}3.81{\times}10^{-6}$)} overall ($13{\to}0$, $p{=}2.44{\times}10^{-4}$ Unseen).
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Progressive ablation on BIRD Dev~2024 (\texttt{gpt-6-luna}, 1{,}532 scorable / 1{,}033 unseen). Stage~A isolates pattern reuse and contracts under CRN; Stage~B adds dual de-anchored post-verification.}
+\label{tab:ablation_gpt6}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Stage} & \textbf{Variant} & \textbf{EX (/1{,}532)} & \textbf{Unseen (/1{,}033)} & \textbf{$\Delta$ vs.\ Stage Full (Full)} & \textbf{Exec.\ Err.} & \textbf{Trigger / Accept} \\
+\midrule
+\multirow{3}{*}{\textbf{Stage A}} & w/o Pattern \& Post-Verif. & 63.84\% (978) & 63.70\% (658) & $-16$ ($p{=}0.0365$) & 11 & --- \\
+& w/o Structural Contract \& Post-Verif. & 64.23\% (984) & 64.76\% (669) & $-10$ ($p{=}0.1641$) & 9 & \tone 15.84\% \\
+& \sys w/o Post-Verif. & \textbf{64.88\% (994)} & \textbf{65.15\% (673)} & --- & 10 & \tone 5.54\% \\
+\midrule
+\multirow{4}{*}{\textbf{Stage B}} & w/o Pattern (+Exec-Repair) & 65.14\% (998) & 64.86\% (670) & $-15$ ($p{=}0.0534$) & 1 & Repair 4.82\% / 3.26\% \\
+& w/o Structural Contract (+Exec-Repair) & 65.01\% (996) & 65.34\% (675) & $-17$ ($p{=}0.0270$) & 4 & Repair 4.11\% / 2.22\% \\
+& \sys w/o Prune (+Exec-Repair) & 65.60\% (1{,}005) & 65.63\% (678) & $-8$ ($p{=}0.0078$) & 4 & Repair 4.11\% / 2.28\% \\
+& \textbf{\sys Full (+Repair +Prune)} & \textbf{66.12\% (1{,}013)} & \textbf{66.41\% (686)} & --- & \textbf{4} & Prune 20.73\% / 1.37\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\subsection{Cross-Model Transfer and Eager vs.\ On-Demand Metadata}
+\label{sec:exp:crossmodel}
+
+Table~\ref{tab:deepseek} repeats the full paired benchmark on \textbf{\texttt{deepseek-flash}} (MAC-SQL completed 1{,}531/1{,}532 scorable cases due to 1 provider error; both 1{,}532 and MAC-aligned 1{,}531 EX are shown). Every core phenomenon replicates: DAIL-SQL again drops across stages ($-9$ cases), while \sys's core pillars deliver zero-regression execution repair (\textbf{$15{\to}0$, $p{=}6.10{\times}10^{-5}$}), completeness-gate/plan-fallback (\textbf{$18{\to}0$, $p{=}7.63{\times}10^{-6}$}), and de-anchored projection pruning (\textbf{$30{\to}1$, $p{=}2.98{\times}10^{-8}$}, 45/328 modified, 0 guard rejections, +135p/+27c tokens amortized), reaching 68.54\% (1{,}050/1{,}532).
+
+\paragraph{Diagnostic extensions for lighter backbones.}
+Two lightweight-backbone extensions under the same de-anchoring principle---stripping unverified upstream bindings on 219 unresolved-binding fallbacks ($11{\to}5$, +6 while \emph{saving} 155 prompt tokens amortized) and a guarded evidence-formula arithmetic audit on 72 under-translated queries ($1{\to}0$)---lift \sys Full to \textbf{69.04\% (1{,}057/1{,}531)}, ranking \textbf{first overall}, significantly beating Direct (+5.75 pp) and DAIL-SQL (+2.68/+3.27 pp), and edging MAC-SQL (68.97\%) with \textbf{16.6\% fewer prompt tokens} (5{,}271 vs.\ 6{,}317; Figure~\ref{fig:pareto}b).
+
+\paragraph{Eager upfront vs.\ on-demand metadata.}
+To test whether \sys should inject column descriptions and sample values eagerly into every fallback prompt like MAC-SQL, we ran a controlled 942-query ablation on \texttt{deepseek-flash} (Table~\ref{tab:eager_vs_ondemand}). Eager injection \emph{degrades} accuracy ($22{\to}27$, $-5$, $p{=}0.5682$), raises undelivered-SQL failures from 1 to 13, and adds \textbf{+870 prompt tokens/query} (+140 completion). Supplying the identical metadata \emph{only on demand} during de-anchored anomaly repair (3.1\% of queries) achieves \textbf{$15{\to}0$ ($p{=}6.10{\times}10^{-5}$)}, confirming that broad upfront schema narration distracts generation~\citep{shi2023distracted}.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\caption{Cross-model evaluation on BIRD Dev~2024 (\texttt{deepseek-flash}, strict $K{=}1$). Exact McNemar tests compare against \sys Full on 1{,}532 scorable cases (1{,}531 for MAC-SQL).}
+\label{tab:deepseek}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Method / Progressive Configuration} & \textbf{EX (/1{,}532)} & \textbf{EX (/1{,}531)} & \textbf{Simple} & \textbf{Mod.} & \textbf{Chal.} & \textbf{Prompt / Total Tok.} & \textbf{vs.\ Full ($n_{01}/n_{10}$, $p$)} \\
+\midrule
+Direct Baseline & 63.25\% (969) & 63.29\% & 69.62\% & 54.43\% & 50.69\% & 635 / 1{,}450 & 140/52 (+88, $1.64{\times}10^{-10}$) \\
+DAIL-SQL Final~\citep{gao2024dailsql} & 65.73\% (1{,}007) & 65.77\% & 71.89\% & 56.37\% & 56.25\% & 3{,}331 / 4{,}602 & 126/76 (+50, $5.33{\times}10^{-4}$) \\
+DAIL-SQL Initial~\citep{gao2024dailsql} & 66.32\% (1{,}016) & 66.36\% & 72.65\% & 56.37\% & 57.64\% & --- & 122/81 (+41, $4.87{\times}10^{-3}$) \\
+MAC-SQL~\citep{wang2025macsql} & --- & 68.97\% (1{,}056) & 74.38\% & 60.17\% & \textbf{62.50\%} & 6{,}317 / 11{,}203 & 86/85 (+1, $1.000$) \\
+\midrule
+\sys Core Base (+Exec-Repair: $15{\to}0$) & 65.47\% (1{,}003) & 65.51\% & 71.46\% & 56.59\% & 55.56\% & --- & 58/4 (+54, $2.59{\times}10^{-13}$) \\
+\quad + Completeness Gate \& Plan-Fallback & 66.64\% (1{,}021) & 66.69\% & 72.65\% & 57.45\% & 57.64\% & 5{,}252 / 12{,}726 & 40/4 (+36, $1.71{\times}10^{-8}$) \\
+\quad + De-Anchored Projection Pruning & 68.54\% (1{,}050) & 68.58\% & 74.16\% & 60.26\% & 59.03\% & 5{,}387 / 12{,}888 & 12/5 (+7, $0.1435$) \\
+\quad + Unresolved-Binding De-Anchoring (ext.) & 68.93\% (1{,}056) & 68.97\% & \textbf{74.59\%} & 60.91\% & 58.33\% & 5{,}232 / 12{,}745 & 1/0 (+1, $1.000$) \\
+\textbf{\sys Full (+Formula Audit, ext.)} & \textbf{68.99\% (1{,}057)} & \textbf{69.04\% (1{,}057)} & \textbf{74.59\%} & \textbf{61.12\%} & 58.33\% & \textbf{5{,}271} / 12{,}805 & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Eager upfront metadata vs.\ on-demand de-anchored repair on \texttt{deepseek-flash} (identical metadata format).}
+\label{tab:eager_vs_ondemand}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Metadata Strategy} & \textbf{Scope} & \textbf{Win/Loss ($\Delta$)} & \textbf{Exact $p$} & \textbf{Prompt $\Delta$} \\
+\midrule
+Eager upfront injection & 942 fallback (61.4\%) & 22 / 27 ($-5$) & 0.5682 & +870 tok/q \\
+\textbf{On-demand de-anchored} & \textbf{47 anomaly (3.1\%)} & \textbf{15 / 0 (+15)} & \textbf{$6.10{\times}10^{-5}$} & \textbf{negligible} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Efficiency, BIRD~2025.11, and Per-DB Analysis}
+\label{sec:exp:analysis}
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\scriptsize]
+\begin{scope}[xshift=0cm]
+  \node[font=\scriptsize\bfseries] at (3.35,4.15) {(a) \texttt{gpt-6-luna} (BIRD Dev~2024, $N{=}1{,}532$)};
+  \foreach \y/\lbl in {0/58, 0.75/60, 1.50/62, 2.25/64, 3.00/66} {
+    \draw[gray!22] (0,\y) -- (6.6,\y);
+    \node[left, font=\tiny] at (0,\y) {\lbl\%};
+  }
+  \foreach \x/\lbl in {0/0, 1/1k, 2/2k, 3/3k, 4/4k, 5/5k, 6/6k} {
+    \draw[gray!22] (\x,0) -- (\x,3.45);
+    \node[below, font=\tiny] at (\x,0) {\lbl};
+  }
+  \draw[thick, ->] (0,0) -- (6.75,0) node[below, font=\tiny, pos=0.5, yshift=-7pt] {Avg.\ Prompt Tokens / Query};
+  \draw[thick, ->] (0,0) -- (0,3.62) node[above, font=\tiny] {EX (\%)};
+  \draw[dashed, blue!60, thick] (0.597,0.330) -- (1.602,1.774) -- (3.805,2.580) -- (4.081,3.045);
+  \fill[gray!70!black] (0.597,0.330) circle (2.2pt) node[right, font=\tiny] {Direct (58.9\%)};
+  \fill[teal!70!black] (1.602,1.774) circle (2.2pt) node[above left, font=\tiny] {DAIL-I (62.7\%)};
+  \fill[orange!85!black] (3.190,1.650) circle (2.2pt) node[below, font=\tiny, yshift=-1pt] {DAIL-F (62.4\%)};
+  \fill[red!75!black] (6.181,2.239) circle (2.2pt) node[below left, font=\tiny, yshift=-1pt] {MAC-SQL (64.0\%)};
+  \fill[blue!55] (3.805,2.580) circle (2.2pt) node[left, font=\tiny, xshift=-2pt] {\sys w/o Post (64.9\%)};
+  \fill[blue!80!black] (4.081,3.045) circle (3.0pt) node[above, font=\tiny\bfseries, yshift=2pt] {\sys Full (66.1\%)};
+  \draw[-{Stealth[length=1.8mm]}, blue!75!black, thick] (6.05,2.33) -- node[above right, font=\tiny, align=center, yshift=2pt] {+2.15 pp ($p{=}0.011$)\\ $-34.0\%$ prompt tok.} (4.22,3.00);
+\end{scope}
+
+\begin{scope}[xshift=8.4cm]
+  \node[font=\scriptsize\bfseries] at (3.35,4.15) {(b) \texttt{deepseek-flash} (BIRD Dev~2024, $N{=}1{,}532$/$1{,}531$)};
+  \foreach \y/\lbl in {0/62, 0.75/64, 1.50/66, 2.25/68, 3.00/70} {
+    \draw[gray!22] (0,\y) -- (6.6,\y);
+    \node[left, font=\tiny] at (0,\y) {\lbl\%};
+  }
+  \foreach \x/\lbl in {0/0, 1/1k, 2/2k, 3/3k, 4/4k, 5/5k, 6/6k} {
+    \draw[gray!22] (\x,0) -- (\x,3.45);
+    \node[below, font=\tiny] at (\x,0) {\lbl};
+  }
+  \draw[thick, ->] (0,0) -- (6.75,0) node[below, font=\tiny, pos=0.5, yshift=-7pt] {Avg.\ Prompt Tokens / Query};
+  \draw[thick, ->] (0,0) -- (0,3.62) node[above, font=\tiny] {EX (\%)};
+  \draw[dashed, blue!60, thick] (0.635,0.469) -- (3.331,1.399) -- (5.271,2.640);
+  \fill[gray!70!black] (0.635,0.469) circle (2.2pt) node[right, font=\tiny] {Direct (63.3\%)};
+  \fill[orange!85!black] (3.331,1.399) circle (2.2pt) node[below right, font=\tiny, yshift=-1pt] {DAIL-F (65.7\%)};
+  \fill[red!75!black] (6.317,2.614) circle (2.2pt) node[below, font=\tiny, yshift=-3pt] {MAC-SQL (69.0\%)};
+  \fill[blue!55] (5.252,1.740) circle (2.2pt) node[below, font=\tiny, yshift=-1pt] {\sys w/o Prune (66.6\%)};
+  \fill[blue!80!black] (5.271,2.640) circle (3.0pt) node[above left, font=\tiny\bfseries, xshift=-4pt, yshift=3pt] {\sys Full (69.04\%)};
+  \draw[-{Stealth[length=1.8mm]}, blue!75!black, thick] (6.18,2.63) -- node[above right, font=\tiny, xshift=-8pt, yshift=3pt] {$-16.6\%$ prompt tok.} (5.42,2.64);
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{Accuracy vs.\ prompt-token efficiency on BIRD Dev~2024 ($K{=}1$). On both backbones, \sys Full defines the upper-left Pareto frontier, strictly dominating MAC-SQL with higher EX and 34.0\% / 16.6\% fewer prompt tokens.}
+\label{fig:pareto}
+\end{figure*}
+
+\paragraph{Routing efficiency and Pareto frontier.}
+On \texttt{gpt-6-luna} (full four-route breakdown in Table~\ref{tab:efficiency}, Appendix~\ref{app:routing}), deterministic compilation resolves \textbf{45.24\% (694/1{,}534)} of queries with zero fallback LLM calls (614 via \tone templates, 80 via the built-in compiler), achieving \textbf{76.37\% EX} vs.\ 71.90\% Direct EX on the same subset (+31, $p{=}3.03{\times}10^{-4}$); on all 614 \tone-compiled queries, \sys and \texttt{w/o Pattern} match identically (475/614 each), confirming slot-binding equivalence. Dual de-anchoring adds only +276 prompt / +72 completion tokens amortized, yielding \textbf{4{,}081 prompt ($-34.0\%$)} and \textbf{6{,}395 total tokens ($-15.5\%$)} vs.\ MAC-SQL's 6{,}181 / 7{,}569 (Figure~\ref{fig:pareto}).
+
+\paragraph{BIRD~2025.11 sensitivity re-scoring.}
+Zero-generation re-scoring of archived \texttt{gpt-6-luna} SQLs against official BIRD~2025.11 gold labels (Table~\ref{tab:bird2025}, Appendix~\ref{app:routing}) confirms robustness to label noise: on the 1{,}120 scorable \emph{same-input} questions, \sys Full reaches \textbf{69.82\%} (782/1{,}120), beating Direct (+8.30 pp), DAIL-Final (+4.02 pp), and MAC-SQL (68.39\%, +16 cases). On the 738 same-input held-out questions, pruning adds $6{\to}0$ ($p{=}0.0313$) and lifts \sys Full to \textbf{70.33\%} (519/738), surpassing MAC-SQL (68.02\%) by \textbf{+2.30 pp (+17 cases)}.
+
+\paragraph{Per-database generalization and case studies.}
+Across all 11 BIRD Dev~2024 databases on \texttt{gpt-6-luna} (Table~\ref{tab:per_db}, Appendix~\ref{app:perdb}), \sys beats Direct on \textbf{11/11} databases, DAIL-Final on \textbf{10/11}, and MAC-SQL on \textbf{7/11}, with the largest gains on aggregation-heavy multi-table schemas (\texttt{formula\_1} +14, \texttt{student\_club} +11, \texttt{codebase\_community} +9, \texttt{thrombosis\_prediction} +7). MAC-SQL retains narrower leads on opaque-code schemas (\texttt{card\_games} $-7$, \texttt{debit\_card\_specializing} $-4$), where pruning narrows the gap without incurring the eager-metadata regression of Table~\ref{tab:eager_vs_ondemand}. Six representative case studies covering all mechanisms appear in Table~\ref{tab:cases} (Appendix~\ref{app:cases}).

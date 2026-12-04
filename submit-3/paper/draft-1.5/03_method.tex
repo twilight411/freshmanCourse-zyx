@@ -1,0 +1,166 @@
+% Draft 1.5 — Methodology (revised to remove defensive audit prose, run-on sentences,
+% and raw code flags while preserving full algorithmic and mathematical fidelity).
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Problem Formulation and Framework Overview}
+\label{sec:method:problem}
+
+\paragraph{Problem formulation.}
+Given a natural-language question $Q$, optional domain evidence $E$, and read-only access to a target relational database $\mathcal{D}=(\mathcal{S},\mathcal{I})$ with schema $\mathcal{S}$ and instance $\mathcal{I}$, cross-database Text-to-SQL asks for an executable SQL query $Y$ whose result set matches that of the gold query $Y^{*}$ on $\mathcal{D}$, i.e., $\mathrm{EX}(Y,Y^{*};\mathcal{D})=1$~\citep{li2023bird,yu-etal-2018-spider}. We address the \emph{strictly cross-database, single-candidate} setting: offline structural artifacts are distilled exclusively from a disjoint training database collection ($\mathcal{D}_{\mathrm{train}}\cap\mathcal{D}_{\mathrm{eval}}=\emptyset$), and online inference outputs a single SQL query per question without multi-sample voting.
+
+\paragraph{Framework overview.}
+As illustrated in Figure~\ref{fig:motivation}b, \sys decouples \emph{offline schema-agnostic pattern distillation} from \emph{online structured synthesis}. Offline, it extracts two complementary libraries from $\mathcal{D}_{\mathrm{train}}$: executable typed CTE templates (\tone) and identifier-anonymized SQL skeletons (\ttwo) (Section~\ref{sec:method:library}). Online, \sys first parses $(Q,E)$ into a staged logical plan with explicit input/output granularity types, grounded by lazy read-only content probes on $\mathcal{I}$ (Section~\ref{sec:method:plan}). Synthesis then proceeds through three progressive mechanisms (Section~\ref{sec:method:loop}):
+(i)~\textbf{deterministic compilation} for plans that bind completely and pass a structural completeness check, bypassing LLM SQL generation;
+(ii)~\textbf{gated structural fallback} for remaining queries, combining multi-stage-gated pattern retrieval with static AST granularity diagnostics; and
+(iii)~\textbf{dual de-anchored post-verification}, combining guard-protected execution-feedback repair (with failed pattern guidance stripped) on execution anomalies and lineage-aware AST output-projection pruning (with upstream planning roles stripped) on multi-column queries.
+
+\subsection{Content-Grounded Staged Planning and Granularity Diagnostics}
+\label{sec:method:plan}
+
+\subsubsection{Structured intent and staged logical plan}
+Rather than relying on free-text chain-of-thought decomposition~\citep{pourreza2023dinsql}, \sys first parses $(Q,E)$ against schema $\mathcal{S}$ into a typed structured intent $\mathcal{I}_{\mathrm{intent}}=(\mathcal{G},\mathcal{P},\mathcal{T},\mathcal{C},\mathcal{O})$. Here, $\mathcal{G}$ specifies the target output granularity $\mathit{kind}\in\{\texttt{rows},\texttt{column},\texttt{month},\texttt{scalar},\texttt{paired}\}$ together with its grouping keys; $\mathcal{P}$ and $\mathcal{T}$ record row-level predicates and temporal windows along with their logical time encoding (\texttt{year\_int}, \texttt{iso\_date}, or \texttt{yyyymm}); and $\mathcal{O}$ specifies the projected output shape. The core component $\mathcal{C}$ is a linear \emph{staged logical plan} composed from an eight-operator vocabulary: $\{\texttt{scan}, \texttt{filter\_rows}, \texttt{aggregate}, \texttt{filter\_aggregate}, \texttt{rank}, \texttt{count\_groups}, \texttt{project}, \texttt{subtract}\}$. Each operator carries an explicit input/output granularity signature (e.g., $\texttt{aggregate}:\texttt{rows}\!\to\!\texttt{column}$ and $\texttt{count\_groups}:\texttt{column}\!\to\!\texttt{scalar}$), making the nesting boundaries that SQL leaves implicit into a statically checkable chain of stage transitions.
+
+\subsubsection{Lazy read-only content probing}
+To reconcile logical predicates with physical database storage, \sys lazily probes only the filter and temporal columns bound in $\mathcal{I}_{\mathrm{intent}}$ against the read-only instance $\mathcal{I}$. Three physical--logical checks are performed:
+\begin{itemize}
+  \item \textbf{Value and domain probing.} Bounded distinct-value sampling verifies the stored spelling of bound literals and surfaces observed domain values for low-cardinality columns, preventing guessing over opaque enumerated codes.
+  \item \textbf{Temporal format probing and normalization.} Non-null samples of bound time columns are classified as \texttt{year\_int}, \texttt{iso\_date}, \texttt{timestamp}, or \texttt{other}. When a logical \texttt{year\_int} equality conflicts with a \texttt{timestamp} column, compilation is blocked and the query routes to fallback generation with observed format samples (e.g., guiding \sql{STRFTIME('\%Y', col)}). Conversely, when a closed \texttt{iso\_date} interval targets a \texttt{timestamp} column---where a raw string \sql{BETWEEN} would silently drop boundary-day rows---both compilation and verification deterministically normalize the predicate to \sql{DATE(col) BETWEEN ...} with no extra LLM call.
+  \item \textbf{Contradictory conjunction detection.} Static satisfiability checks reject mutually exclusive predicates bound to the same column (e.g., \sql{col IS NULL AND col = '*'} or conflicting equalities), aborting deterministic compilation in favor of fallback generation.
+\end{itemize}
+
+\subsubsection{Static AST granularity diagnostics}
+Before executing any fallback SQL candidate, a millisecond-level SQLGlot analyzer~\citep{sqlglot} verifies four stage-level invariants:
+(1)~\textbf{Grouping and stage consistency}, verifying alignment between outer and intermediate CTE/subquery scopes, post-aggregation filters, and \sql{GROUP BY} keys, while exempting functionally dependent groupings (e.g., \sql{GROUP BY pk, attr}) and date truncations to avoid spurious rejections;
+(2)~\textbf{Multiset preservation}, flagging unwarranted \sql{SELECT DISTINCT} or semi-join flattening when detail rows or multiset counts are required;
+(3)~\textbf{Cross-stage scope and alias tracking}, resolving column lineage across CTEs, correlated subqueries, and set operations; and
+(4)~\textbf{Read-only executability preflight} via \sql{EXPLAIN QUERY PLAN}, validating syntax, identifier existence, and read-only safety without scanning table data.
+We note that these checks enforce plan-to-AST stage alignment rather than data-driven foreign-key fan-out inference, which is complementary and studied separately~\citep{mahran2026grain}.
+
+\subsection{A Disjoint Two-Tier Schema-Independent Pattern Library}
+\label{sec:method:library}
+
+\subsubsection{Database-disjoint distillation}
+Both pattern tiers are extracted exclusively from $\mathcal{D}_{\mathrm{train}}$ and stored as immutable, read-only libraries. By construction, every source database contributing to a stored pattern satisfies $\mathcal{D}_{\mathrm{src}}\subseteq\mathcal{D}_{\mathrm{train}}$ and $\mathcal{D}_{\mathrm{src}}\cap\mathcal{D}_{\mathrm{eval}}=\emptyset$, ensuring that no target schema or evaluation instance can leak into offline patterns.
+
+\subsubsection{\tone: executable typed CTE templates}
+To distill reusable multi-stage workflows, we run structured-intent binding over $\mathcal{D}_{\mathrm{train}}$ and retain only verified traces whose execution matches the gold query under bag-level multiset equality. Every table, column, and literal is abstracted into a typed slot, and traces sharing the same canonical operator sequence and granularity signature are merged into a single executable CTE template. (On the 69 BIRD training databases, this distillation yields 196 templates from 2{,}286 verified traces across 67 databases, including 118 with multi-database support and 62 multi-stage templates spanning at least three steps.)
+
+\tone operates in two modes: \emph{strict compile binding} (typed slot unification and deterministic expansion on the compile path) and \emph{ordered subsequence matching} (abstract CTE-step guidance on the fallback path). Candidates satisfying operator-order and granularity-type compatibility are ranked by
+\begin{equation}
+S_{\tone}(k \mid q) =
+\begin{cases}
+4.0\,s_{\mathrm{dir}} + s_{\mathrm{int}} + \dfrac{0.5}{r_{\mathrm{lex}}}\,\mathbb{I}_{\mathrm{hit}} + 0.15\ln(1+c_{\mathrm{tr}}) + 0.15\ln(1+c_{\mathrm{db}}), & \text{compile mode} \\[8pt]
+3.0\,s_{\mathrm{dir}} + 1.2\,\mathbb{I}_{\mathrm{grain}} + 0.8\,\mathbb{I}_{\mathrm{fn}} + s_{\mathrm{int}} + \dfrac{0.8}{1+r_{\mathrm{lex}}}\,\mathbb{I}_{\mathrm{hit}} + 0.35\bigl(\ln(1+c_{\mathrm{db}}) + 0.5\ln(1+c_{\mathrm{tr}})\bigr), & \text{guidance mode}
+\end{cases}
+\label{eq:tier1}
+\end{equation}
+where $s_{\mathrm{dir}}$ measures operator coverage, $s_{\mathrm{int}}$ is the Jaccard overlap of intent terms, $r_{\mathrm{lex}}$ is the lexical retrieval rank, $\mathbb{I}_{\mathrm{grain}}$ and $\mathbb{I}_{\mathrm{fn}}$ indicate exact granularity match and aggregate-function overlap, and $c_{\mathrm{db}}, c_{\mathrm{tr}}$ count supporting training databases and traces. In guidance mode, retrieved candidates are deduplicated by operator sequence and output grain, exposing only abstract CTE steps paired with a compact grounded blueprint for the target database.
+
+\subsubsection{\ttwo: AST-anonymized SQL skeletons}
+While \tone captures canonical staged CTE workflows, long-tail SQL constructs---such as conditional ratios (\sql{CASE WHEN}), existence checks (\sql{EXISTS}), date-function compositions, and set operations---fall outside the eight-operator vocabulary. To cover these patterns without leaking source schemas, we parse training gold queries with SQLGlot~\citep{sqlglot}, deterministically replace every table, column, and alias with sequential placeholders (\sql{T1}, \sql{C1}, \sql{A1}), and normalize literals to \sql{<STR>} or \sql{<NUM>}. Each anonymized skeleton is paired with an L2-normalized dense embedding of the entity-masked question produced by a frozen MPNet encoder~\citep{song2020mpnet,reimers-gurevych-2019-sentence}. (On BIRD Train, 9{,}422 parsed queries yield 5{,}908 deduplicated schema-free skeletons, of which 559 occur across multiple training databases.)
+
+During online fallback, \sys retrieves the top-80 candidates by cosine similarity and discards entries below $\tau_{\cos}=0.45$ as well as low-information flat skeletons lacking any non-trivial structural feature (\sql{GROUP BY}, ordering/limit, \sql{CASE WHEN}, ratio, \sql{EXISTS}, CTE, date function, set operation, \sql{HAVING}, subquery, or multi-hop join). Remaining skeletons are reranked by
+\begin{equation}
+S_{\ttwo}(m \mid q) = \cos\bigl(\mathbf{e}(q), \mathbf{e}(m)\bigr) + 0.022\ln\bigl(c_{\mathrm{db}}(m)\bigr) + \sum_{f \in \mathcal{F}_{\mathrm{act}}(q)} w_f \cdot \delta\bigl(f \in \mathcal{F}(m),\, f \in \mathcal{F}(q)\bigr),
+\label{eq:tier2}
+\end{equation}
+where $\delta(a,b)=+1$ if $a=b=\mathrm{True}$, $-1$ if $a\neq b$, and $0$ otherwise; active structural feature weights are $w_{\text{group\_by}}=0.075$, $w_{\text{rank\_limit}}=w_{\text{ratio}}=0.065$, and $w_{\text{having}}=w_{\text{scalar\_agg}}=w_{\text{date\_func}}=0.045$.
+
+\subsubsection{Retrieval-side structural constraints}
+Together with the AST diagnostics of Section~\ref{sec:method:plan}, three retrieval-side constraints form \sys's \emph{structural contract} governing when patterns enter the prompt:
+\textbf{(1)~Multi-stage aggregation gating:} \tone guidance is enabled only when the parsed intent specifies a grouped granularity (\texttt{column}, \texttt{month}, or \texttt{paired}) or a post-aggregation operator, and the candidate template spans at least three stages, preventing multi-stage templates from corrupting flat queries.
+\textbf{(2)~\ttwo dual filtering:} candidates must pass both the cosine similarity threshold and the structural substance filter above.
+\textbf{(3)~Joint budget packing:} at most one gated \tone template and two structurally distinct \ttwo skeletons are packed within a 330-token budget, truncating natural-language examples before touching anonymized skeletons.
+
+\subsection{Hybrid Compilation, Diagnostic Retry, and Dual De-Anchored Verification}
+\label{sec:method:loop}
+
+\subsubsection{Deterministic compilation with safe fallback}
+When the staged plan binds completely with no content-probing conflicts, \sys attempts zero-LLM compilation: a compatible \tone template is expanded via typed slot unification, or else the built-in staged compiler expands the plan directly. To prevent silent failures from latent binding ambiguity or omitted query constraints, the compiled SQL is checked against a structural completeness gate (verifying explicit arithmetic formulas from $E$ and explicit ranking or extremum clauses from $Q$) and probed once via read-only execution. Any upstream plan-validation failure, compilation failure, completeness omission, or empty/all-\sql{NULL} probe outcome routes the query safely to the fallback path along with concise diagnostic context.
+
+\subsubsection{Fallback generation with diagnostic retry}
+Queries entering fallback generation receive the grounding summary, content-probe evidence, and the gated pattern block, and run a bounded two-attempt loop. (When upstream planning terminates with unresolved column bindings, those unverified bindings may likewise be omitted from the fallback prompt so that partial guesses do not anchor synthesis.) The first candidate is validated by \sql{EXPLAIN QUERY PLAN} preflight and static AST granularity diagnostics. If either check fails, structured diagnostic messages are fed back for a single repair retry. Under a \emph{retry-then-deliver} policy, the second candidate proceeds to execution verification as long as it passes preflight, even if non-fatal static warnings remain, avoiding unnecessary coverage loss from overly rigid rejection.
+
+\subsubsection{De-anchored execution-feedback repair}
+A small fraction of fallback candidates pass static checks yet exhibit execution-time anomalies. \sys invokes a single targeted repair step governed by three design principles:
+\begin{itemize}
+  \item \textbf{High-precision anomaly triggers.} Repair fires exclusively on four read-only execution outcomes: empty result sets, single-row all-\sql{NULL} outputs, execution timeouts or runtime errors (excluding benign preview row-limit truncation), and unaccepted fallback generations.
+  \item \textbf{De-anchoring with targeted schema context.} Crucially, the repair prompt \emph{strips} the cross-database pattern guidance that conditioned the failed attempt, breaking structural anchoring on an erroneous skeleton. In its place, the model receives only the execution diagnostics together with lightweight read-only metadata for the tables referenced by the candidate: official column descriptions and capped non-null sample values (at most 3 per ordinary column and 8 per predicate column).
+  \item \textbf{Monotone acceptance guard.} A repaired candidate must pass preflight and read-only execution. For empty or all-\sql{NULL} triggers, it replaces the original SQL only if it executes cleanly and returns a valid non-empty result; the repair instruction also notes that empty answers can occasionally be valid and prohibits dropping required query constraints merely to force rows.
+\end{itemize}
+
+\subsubsection{De-anchored output-projection pruning}
+Even when a compiled or fallback query computes the right relational result, intermediate scaffolding frequently leaks into the top-level \sql{SELECT} clause---for example, retaining a ranking aggregate alongside the requested entity identifier (\sql{SELECT g0, a0 ... ORDER BY a0 DESC LIMIT 4}) or appending a window count (\sql{COUNT(*) OVER ()}) to a single-column listing. Because execution accuracy enforces exact column-arity match, such over-projection is a recurring silent error. \sys addresses it with a lightweight, guard-protected post-pass:
+\begin{itemize}
+  \item \textbf{Scope and multi-hop CTE lineage resolution.} Pruning triggers only on plain, non-star single-\sql{SELECT} queries (excluding \sql{UNION}/\sql{INTERSECT}/\sql{EXCEPT}) projecting at least two expressions. Before invoking the LLM, a SQLGlot lineage resolver recursively traces opaque CTE aliases (such as \sql{c0}, \sql{g0}, and \sql{a0}) across multi-hop \sql{WITH} chains back to their underlying source tables, columns, and aggregate expressions.
+  \item \textbf{De-anchored index selection.} The model receives only $(Q, E)$, the candidate SQL, and the lineage-resolved column list---explicitly omitting upstream planning projection roles---and returns only a minimal JSON list of column indices directly requested by $Q$.
+  \item \textbf{Deterministic AST surgery and non-empty guard.} Rather than allowing unconstrained SQL rewriting, SQLGlot deterministically prunes omitted top-level projections while inlining any removed select-list aliases or ordinal references referenced by outer \sql{ORDER BY}, \sql{GROUP BY}, or \sql{HAVING} clauses. The edited query is accepted only if it passes read-only execution and returns a non-empty result.
+\end{itemize}
+For lighter backbones that occasionally drop explicit evidence equations on fallback queries, an optional single-step arithmetic completeness audit can likewise be applied when the SQL contains fewer arithmetic operators than explicit formulas in $E$, guarded by output-arity preservation and read-only non-empty execution. Algorithm~\ref{alg:grainsql} summarizes the complete online inference pipeline.
+
+\begin{algorithm}[t]
+\caption{\sys online inference: hybrid compilation, AST diagnostics, and dual de-anchored post-verification.}
+\label{alg:grainsql}
+\begin{algorithmic}[1]
+\Require Question $Q$, evidence $E$, read-only database $\mathcal{D}$, disjoint pattern libraries $(K_{\tone}, K_{\ttwo})$
+\Ensure Executable read-only SQL $Y^{*}$ and execution-path tag
+\State $I \gets \mathrm{ParseIntent}(Q, E, \mathrm{Schema}(\mathcal{D}))$
+\State $\mathit{Idx} \gets \mathrm{ProbeContent}(I, \mathcal{D})$
+  \Comment{value domains, date formats, satisfiability}
+\State $Y^{*} \gets \emptyset$; $\mathit{tag} \gets \textsc{fallback\_delivered}$
+\If{$\mathit{Idx}$ is conflict-free and plan $I$ is fully bindable}
+  \State $k^{*} \gets \mathrm{MatchCompileTemplate}(K_{\tone}, I, \mathit{Idx})$
+    \Comment{Eq.~\ref{eq:tier1}}
+  \State $Y_{\mathrm{comp}} \gets \mathrm{DeterministicCompile}(I, \mathit{Idx}, k^{*})$
+    \Comment{incl.\ \sql{DATE()} normalization}
+  \If{$\mathrm{CompletenessCheck}(Q, E, Y_{\mathrm{comp}})$ and $\mathrm{ReadOnlyNonEmpty}(Y_{\mathrm{comp}}, \mathcal{D})$}
+    \State $Y^{*} \gets Y_{\mathrm{comp}}$; $\mathit{tag} \gets \textsc{compiled\_direct}$
+  \Else
+    \State record compilation fallback reason
+  \EndIf
+\EndIf
+\If{$Y^{*} = \emptyset$}
+  \State $G_{\tone} \gets \mathrm{RetrieveGatedTier1}(K_{\tone}, I, \mathit{Idx})$
+    \Comment{Eq.~\ref{eq:tier1}, multi-stage gated}
+  \State $G_{\ttwo} \gets \mathrm{RetrieveFilteredTier2}(K_{\ttwo}, Q, \mathit{Idx})$
+    \Comment{Eq.~\ref{eq:tier2}, $\cos\ge 0.45$}
+  \State $\mathit{Guidance} \gets \mathrm{PackWithinBudget}(G_{\tone}, G_{\ttwo}, 330)$
+  \State $\mathit{feedback} \gets \emptyset$; $Y_{\mathrm{fb}} \gets \emptyset$
+  \For{$\mathit{attempt} \in \{1, 2\}$}
+    \State $Y \gets \mathrm{GenerateFallbackSQL}(Q, E, \mathit{Idx}, \mathit{Guidance}, \mathit{feedback})$
+    \State $(\mathit{ok}_{p}, \mathit{err}_{p}) \gets \mathrm{ExplainPreflight}(Y, \mathcal{D})$
+    \State $(\mathit{ok}_{a}, \mathit{viol}) \gets \mathrm{StaticASTCheck}(Y, I, \mathit{Idx})$
+    \If{$\mathit{ok}_{p} \wedge \mathit{ok}_{a}$}
+      \State $Y_{\mathrm{fb}} \gets Y$; \textbf{break}
+    \EndIf
+    \If{$\mathit{attempt} = 1$}
+      \State $\mathit{feedback} \gets \mathrm{FormatDiagnostics}(\mathit{err}_{p}, \mathit{viol})$
+    \ElsIf{$\mathit{ok}_{p}$}
+      \State $Y_{\mathrm{fb}} \gets Y$
+        \Comment{retry-then-deliver}
+    \EndIf
+  \EndFor
+  \State $Y^{*} \gets Y_{\mathrm{fb}}$
+  \State $\mathit{diag} \gets \mathrm{InspectExecutionAnomaly}(Y_{\mathrm{fb}}, \mathcal{D})$
+  \If{$\mathit{diag} \neq \emptyset$}
+    \State $\mathit{Ctx} \gets \mathrm{ReferencedDescriptionsAndSamples}(Y_{\mathrm{fb}}, I, \mathcal{D})$
+    \State $Y_{\mathrm{rep}} \gets \mathrm{GenerateRepairSQL}(Q, E, \mathit{Idx}, \mathit{diag}, \mathit{Ctx})$
+      \Comment{pattern guidance stripped}
+    \If{$\mathrm{MonotoneSafetyGuard}(Y_{\mathrm{rep}}, Y_{\mathrm{fb}}, \mathit{diag}, \mathcal{D})$}
+      \State $Y^{*} \gets Y_{\mathrm{rep}}$; $\mathit{tag} \gets \textsc{execution\_repair\_accepted}$
+    \EndIf
+  \EndIf
+\EndIf
+\If{$\mathrm{IsMultiColPlainSelect}(Y^{*})$}
+  \State $L \gets \mathrm{ResolveCTELineage}(Y^{*})$
+  \State $\mathit{idx} \gets \mathrm{SelectRequestedColumns}(Q, E, Y^{*}, L)$
+    \Comment{planning roles stripped}
+  \State $Y_{\mathrm{pr}} \gets \mathrm{ASTPruneAndInline}(Y^{*}, \mathit{idx})$
+  \If{$Y_{\mathrm{pr}} \neq Y^{*}$ and $\mathrm{ReadOnlyNonEmpty}(Y_{\mathrm{pr}}, \mathcal{D})$}
+    \State $Y^{*} \gets Y_{\mathrm{pr}}$
+  \EndIf
+\EndIf
+\State \Return $(Y^{*}, \mathit{tag})$
+\end{algorithmic}
+\end{algorithm}

@@ -1,0 +1,269 @@
+% Draft 1.5 — Experiments (dual-backbone, strictly single-candidate K=1 evaluation).
+\section{Experiments}
+\label{sec:exp}
+
+We evaluate \sys on BIRD Dev~2024 and its revised BIRD~2025.11 gold-label release across two distinct LLM backbones under a strictly cross-database, single-candidate ($K{=}1$) protocol. Our experiments answer five research questions:
+\textbf{(RQ1)}~Does \sys significantly outperform direct prompting, retrieval-augmented prompting, and multi-agent baselines under an identical single-candidate budget (Section~\ref{sec:exp:main})?
+\textbf{(RQ2)}~How much does each structural mechanism---two-tier pattern reuse, structural contracts, de-anchored execution repair, and de-anchored projection pruning---contribute independently and jointly (Section~\ref{sec:exp:ablation})?
+\textbf{(RQ3)}~Do the mechanisms transfer across backbones, and why does on-demand de-anchored metadata outperform eager upfront metadata injection (Section~\ref{sec:exp:crossmodel})?
+\textbf{(RQ4)}~What are the routing cost, token efficiency, and label-noise sensitivity under BIRD~2025.11 (Section~\ref{sec:exp:analysis})?
+\textbf{(RQ5)}~How does \sys perform across heterogeneous target databases and representative failure modes (Section~\ref{sec:exp:analysis})?
+
+\subsection{Experimental Setup and Implementation Details}
+\label{sec:exp:setup}
+
+\paragraph{Benchmarks and disjoint splits.}
+We evaluate on the full \textbf{BIRD Dev~2024} benchmark~\citep{li2023bird}, comprising 1{,}534 questions across 11 real-world databases (925 Simple, 463 Moderate, and 144 Challenging scorable questions). Two gold queries time out under the standard 30-second read-only SQLite execution limit; all paired execution accuracy (EX) scores and statistical tests are computed on the remaining \textbf{1{,}532 scorable questions} (with raw 1{,}534-question EX reported alongside in Table~\ref{tab:main_gpt6}). To guard against overfitting to development choices, all gating rules and thresholds were tuned solely on a stratified 500-question development subset (499 scorable), while the remaining \textbf{1{,}034 questions (1{,}033 scorable)} form a strictly untouched \textbf{held-out unseen split}. To test robustness against benchmark annotation noise~\citep{jin2026pervasive}, we further perform zero-generation re-scoring against the official \textbf{BIRD~2025.11} gold-label update~\citep{birdteam2025dev}.
+
+\paragraph{Offline artifact isolation and implementation.}
+All offline structural artifacts are distilled exclusively from the 69 BIRD training databases (9{,}428 question--SQL pairs), which are strictly disjoint from the 11 evaluation databases ($\mathcal{D}_{\mathrm{train}}\cap\mathcal{D}_{\mathrm{eval}}=\emptyset$): \tone contains 196 executable CTE templates extracted from 2{,}286 verified training traces across 67 databases (118 multi-database, 62 with $\ge 3$ stages), and \ttwo contains 5{,}908 deduplicated schema-anonymized skeletons from 9{,}422 parsed training queries (559 multi-database). Both libraries are stored as immutable read-only SQLite artifacts verified via SHA-256 manifests, and all online database probes and evaluation queries execute under \sql{PRAGMA query\_only = ON} with a 30-second timeout. Dense embeddings for \ttwo use a frozen 768-dimensional L2-normalized MPNet encoder~\citep{song2020mpnet,reimers-gurevych-2019-sentence}; static AST diagnostics, anonymization, and projection surgery use SQLGlot~\citep{sqlglot}.
+
+\paragraph{Backbones and single-candidate baselines.}
+To evaluate both a strong reasoning model and cross-model transfer, we run full paired evaluations on two backbones: \textbf{\texttt{gpt-6-luna}} (high reasoning effort, main backbone) and \textbf{\texttt{deepseek-flash}} (temperature 0, cross-model backbone). Every method outputs a single SQL query per question without multi-sample self-consistency voting. On each backbone we reproduce:
+(1)~\textbf{Direct Baseline}, zero-shot SQL generation from schema, question, and domain evidence;
+(2)~\textbf{Base-Pipeline} (on \texttt{gpt-6-luna}), a legacy structured pipeline without content probing, two-tier pattern reuse, diagnostic retry, or dual de-anchored verification;
+(3)~\textbf{DAIL-SQL}~\citep{gao2024dailsql}, reporting both its one-stage draft (\textbf{DAIL-Initial}) and two-stage skeleton-reranked output (\textbf{DAIL-Final}); and
+(4)~\textbf{MAC-SQL}~\citep{wang2025macsql}, a multi-agent Selector--Decomposer--Refiner baseline with full column descriptions, sample values, and execution-driven refinement.
+
+\paragraph{Variance control and significance testing.}
+To isolate structural effects from sampling variance across paired ablations, we apply exact-request-hash Common Random Numbers (CRN)~\citep{glasserman1992crn}: two variants reuse a cached LLM response only when model settings, token budgets, and full prompt messages are byte-identical (while independently accounting for per-call tokens and latency); any change in injected patterns, AST feedback, or repair diagnostics triggers fresh live inference. All pairwise comparisons use the exact two-sided McNemar test~\citep{mcnemar1947,dror2018hitchhikers}, reporting win/loss counts ($n_{01}/n_{10}$), net gain, and exact $p$-value ($p < 0.05$ significant; $p < 0.01$ highly significant).
+
+\subsection{Main Results on \texttt{gpt-6-luna}}
+\label{sec:exp:main}
+
+Table~\ref{tab:main_gpt6} compares \sys against all baselines on BIRD Dev~2024 using \texttt{gpt-6-luna}. Three findings stand out.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Main results on BIRD Dev~2024 with \texttt{gpt-6-luna} (high reasoning effort, single candidate $K{=}1$). Exact two-sided McNemar tests compare each method against \sys Full on both the 1{,}532-question scorable set and the 1{,}033-question held-out unseen split ($n_{01}/n_{10}$ denotes \sys wins/losses).}
+\label{tab:main_gpt6}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Method} & \textbf{EX (/1{,}534)} & \textbf{EX (/1{,}532)} & \textbf{Simple} & \textbf{Mod.} & \textbf{Chal.} & \textbf{vs.\ Full (Full)} & \textbf{Unseen (/1{,}033)} & \textbf{vs.\ Full (Unseen)} \\
+\midrule
+Direct Baseline & 58.80\% & 58.88\% (902) & 66.16\% & 49.24\% & 43.06\% & 152/41 (+111, $3.39{\times}10^{-16}$) & 58.76\% (607) & 107/28 (+79, $4.44{\times}10^{-12}$) \\
+Base-Pipeline & 61.86\% & 61.95\% (949) & 68.86\% & 52.70\% & 47.22\% & 104/40 (+64, $9.45{\times}10^{-8}$) & 62.15\% (642) & 73/29 (+44, $1.55{\times}10^{-5}$) \\
+DAIL-SQL Final~\citep{gao2024dailsql} & 62.32\% & 62.40\% (956) & 69.08\% & 52.70\% & 50.69\% & 124/67 (+57, $4.50{\times}10^{-5}$) & 62.15\% (642) & 89/45 (+44, $1.80{\times}10^{-4}$) \\
+DAIL-SQL Initial~\citep{gao2024dailsql} & 62.65\% & 62.73\% (961) & 69.41\% & 53.35\% & 50.00\% & 123/71 (+52, $2.32{\times}10^{-4}$) & 62.44\% (645) & 91/50 (+41, $6.99{\times}10^{-4}$) \\
+MAC-SQL~\citep{wang2025macsql} & 63.89\% & 63.97\% (980) & 71.03\% & 54.00\% & 50.69\% & 96/63 (+33, $0.0109$) & 63.89\% (660) & 65/39 (+26, $0.0138$) \\
+\midrule
+\sys w/o Repair \& Prune & 64.80\% & 64.88\% (994) & 71.35\% & 56.37\% & 50.69\% & 19/0 (+19, $3.81{\times}10^{-6}$) & 65.15\% (673) & 13/0 (+13, $2.44{\times}10^{-4}$) \\
+\sys w/o Prune (+Repair) & 65.51\% & 65.60\% (1{,}005) & 72.00\% & 56.80\% & \textbf{52.78\%} & 8/0 (+8, $0.0078$) & 65.63\% (678) & 8/0 (+8, $0.0078$) \\
+\textbf{\sys Full (+Repair +Prune)} & \textbf{66.04\%} & \textbf{66.12\% (1{,}013)} & \textbf{72.65\%} & \textbf{57.24\%} & \textbf{52.78\%} & --- & \textbf{66.41\% (686)} & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Statistically significant gains over every baseline.}
+\sys reaches \textbf{66.12\% EX} (1{,}013/1{,}532), outperforming the Direct Baseline by \textbf{+7.25 percentage points} (+111 questions, $p=3.39{\times}10^{-16}$), Base-Pipeline by \textbf{+4.18 pp} (+64, $p=9.45{\times}10^{-8}$), and both stages of DAIL-SQL (+3.72 pp over Final, $p=4.50{\times}10^{-5}$; +3.39 pp over Initial, $p=2.32{\times}10^{-4}$). Consistent with our motivation regarding unvalidated structural reuse, DAIL-SQL's second-stage skeleton rewriting degrades accuracy from 62.73\% to 62.40\% ($-5$ cases).
+
+\paragraph{Consistent superiority over MAC-SQL across all difficulty tiers.}
+MAC-SQL is the strongest external baseline at 63.97\% (980/1{,}532). \sys already leads MAC-SQL without post-verification (64.88\%, +14 questions) and widens the margin to \textbf{+2.15 pp (+33 questions, 96 wins vs.\ 63 losses, $p=0.0109$)} once dual de-anchored post-verification is enabled. The advantage holds across every difficulty tier: Simple (72.65\% vs.\ 71.03\%, +15), Moderate (57.24\% vs.\ 54.00\%, +15), and Challenging (52.78\% vs.\ 50.69\%, +3), while using 34.0\% fewer prompt tokens and 15.5\% fewer total tokens (Section~\ref{sec:exp:analysis}).
+
+\paragraph{Generalization on the held-out unseen split.}
+On the 1{,}033-question held-out split untouched during development, \sys achieves \textbf{66.41\% EX} (686/1{,}033)---slightly exceeding its full-set average---and widens its statistically significant lead over every baseline, including MAC-SQL (+2.52 pp, +26 questions, $p=0.0138$). Notably, all 8 gains from de-anchored projection pruning occur on the unseen split ($8{\to}0$, $p=0.0078$), ruling out development-set overfitting.
+
+\subsection{Progressive Ablation and Dual De-Anchoring Analysis}
+\label{sec:exp:ablation}
+
+Table~\ref{tab:ablation_gpt6} decomposes \sys across two stages on \texttt{gpt-6-luna}: Stage~A isolates upfront pattern reuse and structural contracts without post-verification, and Stage~B adds de-anchored execution-feedback repair and de-anchored output-projection pruning.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Progressive ablation on BIRD Dev~2024 (\texttt{gpt-6-luna}, 1{,}532 scorable / 1{,}033 unseen). Stage~A isolates pattern reuse and the structural contract under CRN control; Stage~B adds dual de-anchored post-verification.}
+\label{tab:ablation_gpt6}
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Stage} & \textbf{Variant} & \textbf{EX (/1{,}532)} & \textbf{Unseen (/1{,}033)} & \textbf{$\Delta$ vs.\ Stage Full (Full)} & \textbf{Exec.\ Err.} & \textbf{Trigger / Accept} \\
+\midrule
+\multirow{3}{*}{\textbf{Stage A}} & w/o Pattern \& Post-Verif. & 63.84\% (978) & 63.70\% (658) & $-16$ ($p=0.0365$) & 11 & --- \\
+& w/o Structural Contract \& Post-Verif. & 64.23\% (984) & 64.76\% (669) & $-10$ ($p=0.1641$) & 9 & \tone 15.84\% \\
+& \sys w/o Post-Verif. & \textbf{64.88\% (994)} & \textbf{65.15\% (673)} & --- & 10 & \tone 5.54\% \\
+\midrule
+\multirow{4}{*}{\textbf{Stage B}} & w/o Pattern (+Exec-Repair) & 65.14\% (998) & 64.86\% (670) & $-15$ ($p=0.0534$) & 1 & Repair 4.82\% / 3.26\% \\
+& w/o Structural Contract (+Exec-Repair) & 65.01\% (996) & 65.34\% (675) & $-17$ ($p=0.0270$) & 4 & Repair 4.11\% / 2.22\% \\
+& \sys w/o Prune (+Exec-Repair) & 65.60\% (1{,}005) & 65.63\% (678) & $-8$ ($p=0.0078$) & 4 & Repair 4.11\% / 2.28\% \\
+& \textbf{\sys Full (+Repair +Prune)} & \textbf{66.12\% (1{,}013)} & \textbf{66.41\% (686)} & --- & \textbf{4} & Prune 20.73\% / 1.37\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Upfront pattern reuse and structural contracts (Stage~A).}
+Removing the two-tier pattern library drops full-set EX by \textbf{$-16$ questions} ($34{\to}18$, $p=0.0365$; Moderate $-12$, $p=0.0118$; Unseen $-15$, $p=0.0201$). Stratified attribution confirms where the gain originates: on the 84 hardest multi-stage queries receiving joint \tone{}+\ttwo guidance (where Direct Baseline scores only 33.33\%), pattern injection lifts EX from 35.71\% to 42.86\% with zero regressions ($6{\to}0$, $p=0.0313$), while the 750 \ttwo-only queries gain $+10$ ($28{\to}18$) and the 698 unguided queries exhibit exact $0{\to}0$ variance under CRN. Removing the structural contract (disabling retrieval gating and AST granularity checks) nearly triples \tone trigger rate from 5.54\% to 15.84\%, removes 115 first-round AST interceptions, and drops EX by $-10$ questions.
+
+\paragraph{Dual de-anchored post-verification yields zero-regression gains (Stage~B).}
+Adding \textbf{de-anchored execution-feedback repair} triggers on only 4.11\% of queries (63 cases: 39 empty sets, 11 single-row all-\sql{NULL}, 10 timeouts, and 3 unaccepted candidates), of which 62/63 were incorrect (\textbf{98.4\% trigger precision}). Accepting 35 revisions (2.28\%) cuts execution errors from 10 to 4 and produces a zero-regression \textbf{$11{\to}0$ ($p=9.8{\times}10^{-4}$)} lift, breaking the Challenging ceiling from 50.69\% to 52.78\%. Upfront patterns and post-repair are complementary: of the 20 queries repaired by \texttt{w/o Pattern (+Exec-Repair)}, 9 were already solved in round~1 by pattern guidance, keeping \sys's repair trigger rate lower (4.11\% vs.\ 4.82\%) while maintaining a $+7$-question lead before pruning.
+
+Adding \textbf{de-anchored output-projection pruning} inspects the 318 multi-column plain-\sql{SELECT} queries (20.73\%), modifies 21 (1.37\%) with \textbf{zero safety-guard rejections}, and yields another zero-regression \textbf{$8{\to}0$ ($p=0.0078$)} lift---split evenly between 4 compiled CTE queries (e.g., pruning auxiliary ranking columns \sql{a0} via multi-hop lineage resolution) and 4 fallback queries (e.g., removing spurious \sql{COUNT(*) OVER ()} window columns). Combined, dual de-anchored post-verification delivers a \textbf{$19{\to}0$ ($p=3.81{\times}10^{-6}$)} zero-regression improvement overall ($13{\to}0$, $p=2.44{\times}10^{-4}$ on Unseen).
+
+\paragraph{Gating, content probing, and delivery-policy diagnostics.}
+Three targeted diagnostics verify the remaining design choices:
+(1)~\emph{Multi-stage aggregation gating:} on the 499-question development split (CRN-paired \tone guidance), disabling the gate mis-triggers 51 single-stage flat queries (41 scalar, 10 row-level), inducing $1{\to}6$ ($-5$) negative transfer and reducing overall EX from 62.73\% to 61.92\%; enabling the gate eliminates all 51 mis-triggers and converts the net effect to a zero-regression $3{\to}0$ gain ($+18$ vs.\ Direct, $p=0.0273$).
+(2)~\emph{Pre-compile content probing:} an offline precision audit over 733 deterministic compilation candidates shows that temporal-format and contradictory-predicate checks flag 48 queries (42 incorrect, 87.5\% precision), with \textbf{94.9\% precision (37/39)} on compilation-blocking fallbacks and 9 zero-LLM \sql{DATE(col)} interval normalizations.
+(3)~\emph{Retry-then-deliver:} compared with strict fail-closed rejection (30 refusals, 62.21\% raw EX on the base configuration), retry-then-deliver cuts refusals to 2 and lifts raw EX to 62.86\% (+10 recovered queries); in \sys Full, selective accuracy on delivered queries reaches 65.73\% alongside 66.12\% full-set EX.
+
+\subsection{Cross-Model Generalization and Eager vs.\ On-Demand Metadata}
+\label{sec:exp:crossmodel}
+
+To verify that \sys's mechanisms are not tied to a single reasoning backbone, we repeat the full 1{,}534-question paired benchmark on \textbf{\texttt{deepseek-flash}} (Table~\ref{tab:deepseek}). MAC-SQL completed 1{,}531 of 1{,}532 scorable cases (1 unrecoverable provider error); we report both full 1{,}532-question EX and MAC-aligned 1{,}531-question EX for exact fairness.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.8pt}
+\caption{Cross-model evaluation on BIRD Dev~2024 with \texttt{deepseek-flash} (strict $K{=}1$). Exact McNemar tests compare each system against \sys Full on 1{,}532 scorable cases (1{,}531 for MAC-SQL). Progressive rows decompose each mechanism on this backbone.}
+\label{tab:deepseek}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Method / Progressive Configuration} & \textbf{EX (/1{,}532)} & \textbf{EX (/1{,}531)} & \textbf{Simple} & \textbf{Mod.} & \textbf{Chal.} & \textbf{Prompt / Total Tok.} & \textbf{vs.\ Full ($n_{01}/n_{10}$, $p$)} \\
+\midrule
+Direct Baseline & 63.25\% (969) & 63.29\% & 69.62\% & 54.43\% & 50.69\% & 635 / 1{,}450 & 140/52 (+88, $1.64{\times}10^{-10}$) \\
+DAIL-SQL Final~\citep{gao2024dailsql} & 65.73\% (1{,}007) & 65.77\% & 71.89\% & 56.37\% & 56.25\% & 3{,}331 / 4{,}602 & 126/76 (+50, $5.33{\times}10^{-4}$) \\
+DAIL-SQL Initial~\citep{gao2024dailsql} & 66.32\% (1{,}016) & 66.36\% & 72.65\% & 56.37\% & 57.64\% & --- & 122/81 (+41, $4.87{\times}10^{-3}$) \\
+MAC-SQL~\citep{wang2025macsql} & --- & 68.97\% (1{,}056) & 74.38\% & 60.17\% & \textbf{62.50\%} & 6{,}317 / 11{,}203 & 86/85 (+1, $1.000$) \\
+\midrule
+\sys Base (+Exec-Repair: $15{\to}0$) & 65.47\% (1{,}003) & 65.51\% & 71.46\% & 56.59\% & 55.56\% & --- & 58/4 (+54, $2.59{\times}10^{-13}$) \\
+\quad + Completeness Gate \& Plan-Fallback & 66.64\% (1{,}021) & 66.69\% & 72.65\% & 57.45\% & 57.64\% & 5{,}252 / 12{,}726 & 40/4 (+36, $1.71{\times}10^{-8}$) \\
+\quad + De-Anchored Projection Pruning & 68.54\% (1{,}050) & 68.58\% & 74.16\% & 60.26\% & 59.03\% & 5{,}387 / 12{,}888 & 12/5 (+7, $0.1435$) \\
+\quad + Unresolved-Binding De-Anchoring & 68.93\% (1{,}056) & 68.97\% & \textbf{74.59\%} & 60.91\% & 58.33\% & 5{,}232 / 12{,}745 & 1/0 (+1, $1.000$) \\
+\textbf{\sys Full (+Evidence-Formula Audit)} & \textbf{68.99\% (1{,}057)} & \textbf{69.04\% (1{,}057)} & \textbf{74.59\%} & \textbf{61.12\%} & 58.33\% & \textbf{5{,}271} / 12{,}805 & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Every core phenomenon replicates across backbones.}
+On \texttt{deepseek-flash}, DAIL-SQL again suffers a two-stage accuracy drop (66.32\%$\to$65.73\%, $-9$ cases). Meanwhile, every \sys mechanism delivers large, clean gains:
+(1)~de-anchored execution-feedback repair yields \textbf{$15{\to}0$ ($p=6.10{\times}10^{-5}$)} zero regressions;
+(2)~the structural completeness gate and graceful plan-validation fallback add \textbf{$18{\to}0$ ($p=7.63{\times}10^{-6}$)} zero regressions;
+(3)~de-anchored output-projection pruning inspects 328 multi-column queries, modifies 45 with zero guard rejections, and produces a massive \textbf{$30{\to}1$ (+29, $p=2.98{\times}10^{-8}$)} lift for only +135 prompt / +27 completion tokens amortized;
+(4)~stripping unverified upstream bindings on 219 unresolved-binding fallbacks simultaneously \emph{reduces} prompt length by 155 tokens amortized while adding +6 questions ($11{\to}5$, matching MAC-SQL at 68.97\%); and
+(5)~the guarded evidence-formula audit (72 queries, 4 modified) adds $1{\to}0$, lifting \sys Full to \textbf{69.04\% (1{,}057/1{,}531)}---\textbf{first overall}, significantly beating Direct (+5.75 pp, $p=1.64{\times}10^{-10}$) and DAIL-SQL (+3.27 pp over Final, $p=5.33{\times}10^{-4}$; +2.68 pp over Initial, $p=4.87{\times}10^{-3}$), and edging MAC-SQL (68.97\%) with \textbf{16.6\% fewer prompt tokens} (5{,}271 vs.\ 6{,}317).
+
+\paragraph{Why on-demand de-anchored repair beats eager upfront metadata.}
+A natural question is whether \sys should follow MAC-SQL by injecting official column descriptions and sample values eagerly into every fallback prompt. To test this directly, we ran a controlled 942-query ablation on \texttt{deepseek-flash} injecting referenced-table descriptions and capped column samples eagerly into all 942 fallback queries (Table~\ref{tab:eager_vs_ondemand}). Eager injection \emph{degrades} accuracy ($22{\to}27$, $-5$ cases, $p=0.5682$), increases non-delivered SQL failures from 1 to 13, and inflates fallback prompts by \textbf{+870 prompt tokens per query} (+140 completion tokens). By contrast, injecting the exact same metadata \emph{only on demand} during de-anchored execution repair (3.06\% of queries) achieves a highly significant \textbf{$15{\to}0$ ($p=6.10{\times}10^{-5}$)} gain with negligible overhead, confirming that broad upfront schema narration distracts generation~\citep{shi2023distracted} whereas targeted post-anomaly metadata resolves true physical-schema blind spots.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Eager upfront schema metadata vs.\ on-demand de-anchored execution repair on \texttt{deepseek-flash} (identical metadata format).}
+\label{tab:eager_vs_ondemand}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Metadata Strategy} & \textbf{Scope} & \textbf{Win/Loss ($\Delta$)} & \textbf{Exact $p$} & \textbf{Prompt $\Delta$} \\
+\midrule
+Eager upfront injection & 942 fallback (61.4\%) & 22 / 27 ($-5$) & 0.5682 & +870 tok/q \\
+\textbf{On-demand de-anchored} & \textbf{47 anomaly (3.1\%)} & \textbf{15 / 0 (+15)} & \textbf{$6.10{\times}10^{-5}$} & \textbf{negligible} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Routing Efficiency, BIRD~2025.11 Sensitivity, Per-DB Analysis, and Case Studies}
+\label{sec:exp:analysis}
+
+\paragraph{Mutually exclusive routing paths and token efficiency.}
+Table~\ref{tab:efficiency} partitions all 1{,}534 \texttt{gpt-6-luna} queries into four mutually exclusive execution routes and compares end-to-end cost against MAC-SQL. Deterministic compilation resolves \textbf{45.24\% (694/1{,}534)} of queries with zero fallback LLM calls (614 via \tone templates and 80 via the built-in staged compiler), achieving \textbf{76.37\% EX} vs.\ 71.90\% for the Direct Baseline on the same subset (+31 questions, $p=3.03{\times}10^{-4}$). On the 614 \tone-compiled queries, \sys and \texttt{w/o Pattern} match identically on 614/614 cases (475 correct each), confirming that compilation accuracy gains stem from staged deterministic compilation while \tone validates cross-database slot-binding equivalence. Adding de-anchored execution repair costs only +140 prompt / +56 completion tokens amortized (+0.49s median latency), and adding projection pruning adds only +136 prompt / +16 completion tokens (+0.62s mean). Overall, \sys Full consumes \textbf{4{,}081 prompt tokens ($-34.0\%$)} and \textbf{6{,}395 total tokens ($-15.5\%$)} per query vs.\ MAC-SQL's 6{,}181 / 7{,}569, while significantly outperforming MAC-SQL by +2.15 pp ($p=0.0109$).
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Mutually exclusive execution routes of \sys and end-to-end token/latency efficiency vs.\ MAC-SQL on BIRD Dev~2024 (\texttt{gpt-6-luna}, 1{,}534 queries; all \sys figures include shared upstream planning and content probing).}
+\label{tab:efficiency}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Route / System} & \textbf{Queries (\%)} & \textbf{Scorable} & \textbf{EX} & \textbf{Direct EX} & \textbf{Prompt Tok.} & \textbf{Total Tok.} & \textbf{p50 / p95 (s)} \\
+\midrule
+\quad \tone template compiled direct & 614 (40.03\%) & 614 & 77.36\% (475) & 73.45\% & 2{,}397 & 3{,}503 & 13.56 / 27.10 \\
+\quad Built-in compiler direct & 80 (5.22\%) & 80 & 68.75\% (55) & 60.00\% & 2{,}621 & 4{,}043 & 16.02 / 29.47 \\
+\textbf{Subtotal: Compiled Direct} & \textbf{694 (45.24\%)} & \textbf{694} & \textbf{76.37\% (530)} & \textbf{71.90\%} & \textbf{2{,}423} & \textbf{3{,}565} & \textbf{13.72 / 27.68} \\
+\quad Compile fallback $\to$ LLM & 67 (4.37\%) & 67 & 59.70\% (40) & 56.72\% & 5{,}327 & 7{,}473 & 26.03 / 73.71 \\
+\quad Direct fallback $\to$ LLM & 773 (50.39\%) & 771 & 56.42\% (435) & 47.34\% & 5{,}191 & 8{,}538 & 38.36 / 80.92 \\
+\textbf{Subtotal: Fallback Path} & \textbf{840 (54.76\%)} & \textbf{838} & \textbf{56.68\% (475)} & \textbf{48.09\%} & \textbf{5{,}202} & \textbf{8{,}453} & \textbf{37.31 / 80.26} \\
+\midrule
+MAC-SQL~\citep{wang2025macsql} (2.09 calls/q) & 1{,}534 (100\%) & 1{,}532 & 63.97\% (980) & 58.88\% & 6{,}181 & 7{,}569 & \textbf{20.43 / 60.19} \\
+\sys w/o Repair \& Prune & 1{,}534 (100\%) & 1{,}532 & 64.88\% (994) & 58.88\% & \textbf{3{,}805} & \textbf{6{,}046} & 22.88 / 65.23 \\
+\sys w/o Prune (+Repair) & 1{,}534 (100\%) & 1{,}532 & 65.60\% (1{,}005) & 58.88\% & 3{,}945 & 6{,}242 & 23.37 / 70.65 \\
+\textbf{\sys Full (+Repair +Prune)} & \textbf{1{,}534 (100\%)} & \textbf{1{,}532} & \textbf{66.12\% (1{,}013)} & \textbf{58.88\%} & 4{,}081 ($-34.0\%$) & 6{,}395 ($-15.5\%$) & --- \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Zero-generation BIRD~2025.11 sensitivity re-scoring.}
+Aligning all 1{,}534 BIRD Dev~2024 questions with the official BIRD~2025.11 release yields 1{,}122 \emph{same-input} questions (identical normalized question and evidence; 1{,}120 scorable under 2025.11 gold SQL, including 201 with revised gold SQL and 738 in the held-out unseen split) and 412 \emph{changed-input} questions (409 scorable, evaluated separately for transparency). Re-scoring archived \texttt{gpt-6-luna} SQLs with zero new LLM calls (Table~\ref{tab:bird2025}) confirms that \sys's ranking is robust to gold-label noise: on the 1{,}120 same-input questions, \sys Full reaches \textbf{69.82\%} (782/1{,}120), beating Direct (+8.30 pp), DAIL-Final (+4.02 pp), DAIL-Initial (+4.11 pp), and MAC-SQL (+1.43 pp, +16 cases). On the 738 same-input held-out questions, projection pruning adds $6{\to}0$ ($p=0.0313$) and lifts \sys Full to \textbf{70.33\%} (519/738), surpassing MAC-SQL (68.02\%) by \textbf{+2.30 pp (+17 cases)}.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Zero-generation sensitivity re-scoring on BIRD~2025.11 revised gold labels (\texttt{gpt-6-luna}, zero new LLM calls).}
+\label{tab:bird2025}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Subset (Gold Version)} & \textbf{$N$} & \textbf{Direct} & \textbf{DAIL-F} & \textbf{DAIL-I} & \textbf{MAC-SQL} & \textbf{\sys w/o Prune} & \textbf{\sys Full} \\
+\midrule
+Same-input, changed gold (2025.11) & 201 & 53.73\% & 58.71\% & 57.21\% & \textbf{62.19\%} & 59.70\% & 60.70\% (122) \\
+\textbf{Same-input all (2025.11)} & \textbf{1{,}120} & 61.52\% & 65.80\% & 65.71\% & 68.39\% & 69.38\% & \textbf{69.82\% (782)} \\
+\textbf{Same-input unseen (2025.11)} & \textbf{738} & 61.25\% & 66.12\% & 65.85\% & 68.02\% & 69.51\% & \textbf{70.33\% (519)} \\
+Changed-input all (2025.11, diff.\ input) & 409 & 46.21\% & 46.70\% & 48.41\% & 49.39\% & 50.12\% & \textbf{50.61\% (207)} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Per-database generalization and qualitative case studies.}
+Table~\ref{tab:per_db} breaks down \texttt{gpt-6-luna} EX across all 11 target databases. \sys outperforms the Direct Baseline on \textbf{11/11} databases, outperforms DAIL-SQL Final on \textbf{10/11} databases (trailing only on \texttt{european\_football\_2}), and beats MAC-SQL on \textbf{7/11} databases, with the largest margins on multi-table aggregation-heavy schemas (\texttt{formula\_1} +14, \texttt{student\_club} +11, \texttt{codebase\_community} +9, \texttt{thrombosis\_prediction} +7). MAC-SQL retains narrower leads on schemas with opaque domain codes (\texttt{card\_games} $-7$, \texttt{debit\_card\_specializing} $-4$), where pruning already narrows the gap from $-10$/$-5$ while avoiding the accuracy loss observed under eager metadata injection (Table~\ref{tab:eager_vs_ondemand}). Table~\ref{tab:cases} presents six representative cases from the full \texttt{gpt-6-luna} logs illustrating each core mechanism in action.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Per-database EX across all 11 BIRD Dev~2024 target databases (\texttt{gpt-6-luna}, 1{,}532 scorable).}
+\label{tab:per_db}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Database} & \textbf{$N$} & \textbf{Direct} & \textbf{DAIL-F} & \textbf{MAC-SQL} & \textbf{\sys Full} & \textbf{$\Delta$ Direct} & \textbf{$\Delta$ DAIL-F} & \textbf{$\Delta$ MAC} \\
+\midrule
+\texttt{california\_schools} & 89 & 51.69\% & 50.56\% & \textbf{60.67\%} & 58.43\% (52) & +6 & +7 & $-2$ \\
+\texttt{card\_games} & 190 & 51.05\% & 57.37\% & \textbf{62.63\%} & 58.95\% (112) & +15 & +3 & $-7$ \\
+\texttt{codebase\_community} & 185 & 63.78\% & 69.73\% & 67.57\% & \textbf{72.43\% (134)} & +16 & +5 & +9 \\
+\texttt{debit\_card\_specializing} & 64 & 57.81\% & 62.50\% & \textbf{73.44\%} & 67.19\% (43) & +6 & +3 & $-4$ \\
+\texttt{european\_football\_2} & 129 & 67.44\% & \textbf{75.97\%} & 72.09\% & 71.32\% (92) & +5 & $-6$ & $-1$ \\
+\texttt{financial} & 106 & 60.38\% & 56.60\% & 64.15\% & \textbf{65.09\% (69)} & +5 & +9 & +1 \\
+\texttt{formula\_1} & 174 & 54.60\% & 56.90\% & 55.17\% & \textbf{63.22\% (110)} & +15 & +11 & +14 \\
+\texttt{student\_club} & 158 & 67.09\% & 75.32\% & 72.15\% & \textbf{79.11\% (125)} & +19 & +6 & +11 \\
+\texttt{superhero} & 129 & 82.95\% & 83.72\% & 84.50\% & \textbf{86.05\% (111)} & +4 & +3 & +2 \\
+\texttt{thrombosis\_prediction} & 163 & 46.63\% & 48.47\% & 46.01\% & \textbf{50.31\% (82)} & +6 & +3 & +7 \\
+\texttt{toxicology} & 145 & 47.59\% & 48.28\% & 55.17\% & \textbf{57.24\% (83)} & +14 & +13 & +3 \\
+\midrule
+\textbf{Total (W / T / L)} & \textbf{1{,}532} & \textbf{58.88\%} & \textbf{62.40\%} & \textbf{63.97\%} & \textbf{66.12\% (1{,}013)} & \textbf{11/0/0} & \textbf{10/0/1} & \textbf{7/0/4} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Representative case studies from full \texttt{gpt-6-luna} logs illustrating all six core mechanisms in \sys.}
+\label{tab:cases}
+\begin{tabular}{p{2.3cm}p{2.6cm}p{4.8cm}p{5.0cm}}
+\toprule
+\textbf{Case (DB, Diff.)} & \textbf{Mechanism} & \textbf{Baseline / Pre-Fix Failure (EX=0)} & \textbf{\sys Output (EX=1)} \\
+\midrule
+D24-0280 (\texttt{toxicology}, Mod.) & Deterministic \tone compile & Direct rewrites column values via \sql{CASE m.label WHEN '+' THEN 'carcinogenic'...} & Compiles directly via \tone CTE without value rewriting (6.78s, 0 retries). \\
+D24-1073 / 1048 / 0421 (\texttt{football}, \texttt{cards}) & Read-only content probing & Raw timestamp \sql{BETWEEN} drops boundary day; \sql{year = 2011} vs.\ timestamp; \sql{IS NULL AND = '*'}. & Auto-normalizes \sql{DATE(col) BETWEEN...} (0 LLM calls); routes conflict to \sql{strftime('\%Y', date)} and \sql{OR}. \\
+D24-0604 (\texttt{codebase}, Mod.) & AST granularity diagnostic retry & Baseline \& w/o Contract compute \sql{SUM(u.Age)/COUNT(u.Id)}, including \sql{NULL} ages in denominator. & First-round stage violation triggers AST retry; model rebuilds CTE with \sql{AVG(u.UpVotes), AVG(u.Age)}. \\
+D24-0036 / 0892 (\texttt{schools}, \texttt{f1}) & Gated \tone{}+\ttwo multi-stage reuse & Baseline concatenates strings via \sql{UNION ALL} or \sql{forename || ' ' || surname} without staging. & Gated \tone CTE + \ttwo skeleton produce staged \sql{school\_scores}$\to$\sql{top\_school} and separate columns (0 retries). \\
+D24-1194 / 1329 (\texttt{thromb.}, \texttt{club}) & De-anchored exec-feedback repair & D24-1194 conjoins 3 lab tests in one \sql{EXISTS} (empty set); D24-1329 outputs \sql{SELECT NULL AS county}. & Stripping failed prior + injecting referenced metadata splits 3 \sql{EXISTS} clauses and joins \sql{zip\_code}. \\
+D24-1145 / 0435 (\texttt{football}, \texttt{cards}) & De-anchored AST projection pruning & Compiled CTE outputs \sql{SELECT g0, a0 ... ORDER BY a0 DESC LIMIT 4}; fallback adds \sql{COUNT(*) OVER ()}. & Multi-hop lineage + AST surgery prunes to \sql{SELECT g0} (preserving \sql{ORDER BY a0}) and \sql{SELECT id}. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Scope and limitations.}
+\label{sec:exp:limitations}
+We note three boundaries of the present evaluation. First, all experiments target SQLite on BIRD Dev~2024/2025.11; extending content probing and SQLGlot AST rules to multi-dialect enterprise warehouses (e.g., Spider~2.0~\citep{lei2025spider2}) is left to future work. Second, we enforce a strict single-candidate ($K{=}1$) budget for clean architectural attribution; combining \sys's structural compilation and dual de-anchored post-verification with multi-candidate reranking~\citep{pourreza2025chasesql} is an orthogonal direction. Third, our static AST checks enforce plan-to-query stage alignment rather than general foreign-key fan-out inference~\citep{mahran2026grain}, and single-factor \tone gating ablation was measured on the development split; evaluating both on held-out enterprise schemas remains promising future work.

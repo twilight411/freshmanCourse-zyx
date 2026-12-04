@@ -1,0 +1,48 @@
+\documentclass[11pt]{article}
+
+% "review" = anonymous submission; "final" = camera-ready; "preprint" = non-anonymous with page numbers.
+\usepackage[preprint]{acl}
+
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\IfFileExists{inconsolata.sty}{\usepackage{inconsolata}}{}
+\usepackage{graphicx}
+
+% --- Packages used by GrainSQL ---
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xspace}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,shapes.geometric}
+
+% --- Macros ---
+\newcommand{\sys}{\textsc{GrainSQL}\xspace}
+\newcommand{\sql}[1]{\texttt{#1}}
+\newcommand{\EX}{\textsc{EX}\xspace}
+\newcommand{\tone}{\textup{Tier-1}\xspace}
+\newcommand{\ttwo}{\textup{Tier-2}\xspace}
+
+\title{\sys: Granularity-Constrained Compilation, Gated Reuse, and\\
+Dual De-Anchored Verification for Cross-Database Text-to-SQL}
+
+\author{Anonymous Submission}
+
+\begin{document}
+\maketitle
+
+\input{00_abstract}
+\input{01_introduction}
+\input{02_related_work}
+\input{03_method}
+\input{04_experiments}
+\input{05_conclusion}
+
+\bibliography{references}
+
+\end{document}

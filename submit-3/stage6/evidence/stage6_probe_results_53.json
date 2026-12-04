@@ -1,0 +1,5002 @@
+{
+  "sqlite": "3.45.1",
+  "per_query_timeout_seconds": 30,
+  "mode": "diagnostic_probes",
+  "cases": {
+    "D24-0062": {
+      "db_id": "california_schools",
+      "difficulty": "challenging",
+      "question": "What is the total number of non-chartered schools in the county of Los Angeles with a percent (%) of eligible free meals for grades 1 through 12 that is less than 0.18%?",
+      "evidence": "non-chartered schools refer to schools whose Charter = 0; K-12 means grades 1 through 12; percent of eligible free rate for K-12 = `Free Meal Count (K-12)` * 100 / `Enrollment (K-12)`",
+      "sql": {
+        "gold": "SELECT COUNT(T2.School) FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Los Angeles' AND T2.Charter = 0 AND CAST(T1.`Free Meal Count (K-12)` AS REAL) * 100 / T1.`Enrollment (K-12)` < 0.18",
+        "rsi_off": "SELECT COUNT(*) AS total_number_of_schools FROM frpm WHERE \"County Name\" = 'Los Angeles' AND \"Charter School (Y/N)\" = 0 AND \"Percent (%) Eligible Free (K-12)\" < 0.18",
+        "rsi_on": "SELECT COUNT(*) AS total_number_of_schools FROM frpm WHERE \"County Name\" = 'Los Angeles' AND \"Charter School (Y/N)\" = 0 AND \"Percent (%) Eligible Free (K-12)\" < 0.18",
+        "dail_initial": "SELECT COUNT(DISTINCT s.CDSCode)\nFROM schools AS s\nINNER JOIN frpm AS f ON f.CDSCode = s.CDSCode\nWHERE s.County = 'Los Angeles'\n  AND s.Charter = 0\n  AND f.`Enrollment (K-12)` > 0\n  AND f.`Free Meal Count (K-12)` * 100.0 / f.`Enrollment (K-12)` < 0.18;",
+        "dail_final": "SELECT COUNT(DISTINCT s.CDSCode)\nFROM schools AS s\nINNER JOIN frpm AS f ON f.CDSCode = s.CDSCode\nWHERE s.County = 'Los Angeles'\n  AND s.Charter = 0\n  AND f.`Enrollment (K-12)` > 0\n  AND f.`Free Meal Count (K-12)` * 100.0 / f.`Enrollment (K-12)` < 0.18;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.016,
+          "columns": [
+            "COUNT(T2.School)"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT COUNT(T2.School) FROM frpm AS T1 INNER JOIN schools AS T2 ON T1.CDSCode = T2.CDSCode WHERE T2.County = 'Los Angeles' AND T2.Charter = 0 AND CAST(T1.`Free Meal Count (K-12)` AS REAL) * 100 / T1.`Enrollment (K-12)` < 0.18",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "scale": {
+          "error": null,
+          "seconds": 0.016,
+          "columns": [
+            "n",
+            "stored_below",
+            "computed_below",
+            "fraction_evidence"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                1866,
+                201,
+                1,
+                1863
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS n, sum(\"Percent (%) Eligible Free (K-12)\" < .18) AS stored_below, sum(100.0*\"Free Meal Count (K-12)\"/\"Enrollment (K-12)\" < .18) AS computed_below, sum(abs(\"Percent (%) Eligible Free (K-12)\" - 1.0*\"Free Meal Count (K-12)\"/\"Enrollment (K-12)\") < .0001) AS fraction_evidence FROM frpm WHERE \"County Name\"='Los Angeles' AND \"Charter School (Y/N)\"=0",
+          "purpose": "隔离预存比例尺度与题设百分数阈值"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "total_number_of_schools"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT COUNT(*) AS total_number_of_schools FROM frpm WHERE \"County Name\" = 'Los Angeles' AND \"Charter School (Y/N)\" = 0 AND 100.0 * \"Free Meal Count (K-12)\" / \"Enrollment (K-12)\" < 0.18",
+          "purpose": "只换为题设百分数公式",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0176": {
+      "db_id": "financial",
+      "difficulty": "simple",
+      "question": "What is the amount of debt that client number 992 has, and how is this client doing with payments?",
+      "evidence": "",
+      "sql": {
+        "gold": "SELECT T4.amount, T4.status FROM client AS T1 INNER JOIN disp AS T2 ON T1.client_id = T2.client_id INNER JOIN account AS T3 on T2.account_id = T3.account_id INNER JOIN loan AS T4 ON T3.account_id = T4.account_id WHERE T1.client_id = 992",
+        "rsi_off": "SELECT l.amount, l.payments, l.status FROM client AS c JOIN disp AS d ON d.client_id = c.client_id JOIN loan AS l ON l.account_id = d.account_id WHERE c.client_id = 992",
+        "rsi_on": "SELECT loan.amount, loan.payments, loan.status FROM client JOIN disp ON client.client_id = disp.client_id JOIN loan ON disp.account_id = loan.account_id WHERE client.client_id = 992",
+        "dail_initial": "SELECT T3.amount, T3.status\nFROM client AS T1\nINNER JOIN disp AS T2 ON T1.client_id = T2.client_id\nINNER JOIN loan AS T3 ON T2.account_id = T3.account_id\nWHERE T1.client_id = 992;",
+        "dail_final": "SELECT DISTINCT T3.amount, T3.status\nFROM client AS T1\nINNER JOIN disp AS T2 ON T1.client_id = T2.client_id\nINNER JOIN loan AS T3 ON T2.account_id = T3.account_id\nWHERE T1.client_id = 992;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "roles": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "amount",
+            "payments",
+            "status",
+            "duration"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                53076,
+                4423.0,
+                "A",
+                12
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT l.amount,l.payments,l.status,l.duration FROM disp d JOIN loan l ON l.account_id=d.account_id WHERE d.client_id=992",
+          "purpose": "检查金额、每期付款额、还款状态是不同角色"
+        }
+      }
+    },
+    "D24-0191": {
+      "db_id": "financial",
+      "difficulty": "simple",
+      "question": "How many loan accounts are for pre-payment of duration of 24 months with weekly issuance of statement.",
+      "evidence": "Frequency = 'POPLATEK TYDNE' referes to weekly statement",
+      "sql": {
+        "gold": "SELECT COUNT(T2.account_id) FROM account AS T1 INNER JOIN loan AS T2 ON T1.account_id = T2.account_id WHERE T2.duration = 24 AND T1.frequency = 'POPLATEK TYDNE'",
+        "rsi_off": "SELECT COUNT(l.loan_id) AS loan_count\nFROM loan AS l\nJOIN account AS a ON l.account_id = a.account_id\nWHERE l.duration = 24\n  AND l.status = 'A'\n  AND a.frequency = 'POPLATEK TYDNE'",
+        "rsi_on": "SELECT COUNT(l.loan_id) AS loan_accounts\nFROM loan AS l\nJOIN account AS a ON a.account_id = l.account_id\nWHERE l.duration = 24\n  AND l.status = 'A'\n  AND a.frequency = 'POPLATEK TYDNE'",
+        "dail_initial": "SELECT COUNT(*) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.duration = 24 AND T2.frequency = 'POPLATEK TYDNE';",
+        "dail_final": "SELECT COUNT(*) FROM loan AS T1 INNER JOIN account AS T2 ON T1.account_id = T2.account_id WHERE T1.duration = 24 AND T2.frequency = 'POPLATEK TYDNE';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "status_counts": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "status",
+            "count(*)"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "A",
+                6
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "B",
+                3
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "C",
+                6
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT l.status,count(*) FROM loan l JOIN account a ON a.account_id=l.account_id WHERE l.duration=24 AND a.frequency='POPLATEK TYDNE' GROUP BY l.status",
+          "purpose": "定位擅加状态条件排除哪些值"
+        }
+      }
+    },
+    "D24-0210": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "question": "What atoms are connected in single type bonds?",
+      "evidence": "single type bond refers to bond_type = '-';",
+      "sql": {
+        "gold": "SELECT T2.atom_id, T2.atom_id2 FROM bond AS T1 INNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id WHERE T1.bond_type = '-'",
+        "rsi_off": "SELECT a1.element AS atom1_element, a2.element AS atom2_element\nFROM connected AS c\nJOIN atom AS a1 ON c.atom_id = a1.atom_id\nJOIN atom AS a2 ON c.atom_id2 = a2.atom_id\nJOIN bond AS b ON c.bond_id = b.bond_id\nWHERE b.bond_type = '-'",
+        "rsi_on": "SELECT a1.element AS atom_1_element, a2.element AS atom_2_element\nFROM connected AS c\nJOIN bond AS b ON b.bond_id = c.bond_id\nJOIN atom AS a1 ON a1.atom_id = c.atom_id\nJOIN atom AS a2 ON a2.atom_id = c.atom_id2\nWHERE b.bond_type = '-';",
+        "dail_initial": "SELECT T1.atom_id, T1.atom_id2\nFROM connected AS T1\nINNER JOIN bond AS T2 ON T1.bond_id = T2.bond_id\nWHERE T2.bond_type = '-';",
+        "dail_final": "SELECT T1.atom_id, T1.atom_id2\nFROM connected AS T1\nINNER JOIN bond AS T2 ON T1.bond_id = T2.bond_id\nWHERE T2.bond_type = '-';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "endpoint_grain": {
+          "error": null,
+          "seconds": 0.094,
+          "columns": [
+            "directed_pairs",
+            "endpoint_ids",
+            "element_pairs"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                21056,
+                11854,
+                61
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS directed_pairs, count(DISTINCT c.atom_id) AS endpoint_ids,count(DISTINCT a1.element||'/'||a2.element) AS element_pairs FROM bond b JOIN connected c ON b.bond_id=c.bond_id JOIN atom a1 ON a1.atom_id=c.atom_id JOIN atom a2 ON a2.atom_id=c.atom_id2 WHERE b.bond_type='-'",
+          "purpose": "固化原子身份与元素类别两种粒度"
+        }
+      }
+    },
+    "D24-0212": {
+      "db_id": "toxicology",
+      "difficulty": "challenging",
+      "question": "Which element is the least numerous in non-carcinogenic molecules?",
+      "evidence": "label = '-' means molecules are non-carcinogenic; least numerous refers to MIN(COUNT(element));",
+      "sql": {
+        "gold": "SELECT T.element FROM (SELECT T1.element, COUNT(DISTINCT T1.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '-' GROUP BY T1.element ORDER BY COUNT(DISTINCT T1.molecule_id) ASC LIMIT 1) t",
+        "rsi_off": "WITH element_counts AS (SELECT a.element, COUNT(a.element) AS n FROM atom AS a JOIN molecule AS m ON a.molecule_id = m.molecule_id WHERE m.label = '-' GROUP BY a.element) SELECT element FROM element_counts WHERE n = (SELECT MIN(n) FROM element_counts)",
+        "rsi_on": "WITH element_counts AS (SELECT a.element, COUNT(a.element) AS n FROM atom AS a JOIN molecule AS m ON a.molecule_id = m.molecule_id WHERE m.label = '-' GROUP BY a.element) SELECT element FROM element_counts WHERE n = (SELECT MIN(n) FROM element_counts)",
+        "dail_initial": "SELECT atom.element\nFROM atom\nJOIN molecule ON atom.molecule_id = molecule.molecule_id\nWHERE molecule.label = '-'\nGROUP BY atom.element\nORDER BY COUNT(atom.element) ASC\nLIMIT 1;",
+        "dail_final": "SELECT T1.element\nFROM atom AS T1\nINNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id\nWHERE T2.label = '-'\nGROUP BY T1.element\nORDER BY COUNT(T1.element) ASC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "rank_populations": {
+          "error": null,
+          "seconds": 0.015,
+          "columns": [
+            "element",
+            "atoms",
+            "molecules"
+          ],
+          "rows": 8,
+          "distinct_rows": 8,
+          "sample": [
+            {
+              "row": [
+                "ca",
+                1,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "k",
+                1,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "pb",
+                1,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "sn",
+                2,
+                2
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "i",
+                3,
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT a.element,count(*) AS atoms,count(DISTINCT a.molecule_id) AS molecules FROM atom a JOIN molecule m ON a.molecule_id=m.molecule_id WHERE m.label='-' GROUP BY a.element ORDER BY atoms,a.element LIMIT 8",
+          "purpose": "检查两种计数粒度与并列最小"
+        }
+      }
+    },
+    "D24-0248": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "question": "What are the atoms of the triple bond with the molecule \"TR041\"?",
+      "evidence": "TR041 is the molecule id; triple bond refers to bond_type = '#';",
+      "sql": {
+        "gold": "SELECT T2.atom_id, T2.atom_id2 FROM atom AS T1 INNER JOIN connected AS T2 ON T1.atom_id = T2.atom_id INNER JOIN bond AS T3 ON T2.bond_id = T3.bond_id WHERE T3.bond_type = '#' AND T3.molecule_id = 'TR041'",
+        "rsi_off": "SELECT a.atom_id, a.element\nFROM bond AS b\nJOIN connected AS c ON c.bond_id = b.bond_id\nJOIN atom AS a ON a.atom_id = c.atom_id\nWHERE b.molecule_id = 'TR041' AND b.bond_type = '#'\nUNION\nSELECT a.atom_id, a.element\nFROM bond AS b\nJOIN connected AS c ON c.bond_id = b.bond_id\nJOIN atom AS a ON a.atom_id = c.atom_id2\nWHERE b.molecule_id = 'TR041' AND b.bond_type = '#'",
+        "rsi_on": "SELECT a.atom_id, a.element\nFROM connected AS c\nJOIN bond AS b ON b.bond_id = c.bond_id\nJOIN atom AS a ON a.atom_id = c.atom_id\nWHERE b.molecule_id = 'TR041' AND b.bond_type = '#'\nUNION\nSELECT a.atom_id, a.element\nFROM connected AS c\nJOIN bond AS b ON b.bond_id = c.bond_id\nJOIN atom AS a ON a.atom_id = c.atom_id2\nWHERE b.molecule_id = 'TR041' AND b.bond_type = '#'",
+        "dail_initial": "SELECT T1.atom_id, T1.atom_id2\nFROM connected AS T1\nINNER JOIN bond AS T2 ON T1.bond_id = T2.bond_id\nWHERE T2.molecule_id = 'TR041'\n  AND T2.bond_type = '#';",
+        "dail_final": "SELECT T2.atom_id, T2.atom_id2\nFROM bond AS T1\nINNER JOIN connected AS T2 ON T1.bond_id = T2.bond_id\nWHERE T1.molecule_id = 'TR041'\n  AND T1.bond_type = '#';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "pairs": {
+          "error": null,
+          "seconds": 0.031,
+          "columns": [
+            "atom_id",
+            "atom_id2",
+            "element",
+            "element"
+          ],
+          "rows": 4,
+          "distinct_rows": 4,
+          "sample": [
+            {
+              "row": [
+                "TR041_10",
+                "TR041_7",
+                "n",
+                "c"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "TR041_7",
+                "TR041_10",
+                "c",
+                "n"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "TR041_8",
+                "TR041_9",
+                "c",
+                "n"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "TR041_9",
+                "TR041_8",
+                "n",
+                "c"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT c.atom_id,c.atom_id2,a.element,b2.element FROM bond b JOIN connected c ON c.bond_id=b.bond_id JOIN atom a ON a.atom_id=c.atom_id JOIN atom b2 ON b2.atom_id=c.atom_id2 WHERE b.bond_type='#' AND b.molecule_id='TR041' ORDER BY c.atom_id,c.atom_id2",
+          "purpose": "证明输出键对被摊平成端点+元素"
+        }
+      }
+    },
+    "D24-0273": {
+      "db_id": "toxicology",
+      "difficulty": "moderate",
+      "question": "What is the percentage of element chlorine in carcinogenic molecules?",
+      "evidence": "chlorine refers to element = 'cl'; label = '+' mean molecules are carcinogenic; percentage = DIVIDE(SUM(element = 'pb'); COUNT(molecule_id)) as percentage where label = '+'",
+      "sql": {
+        "gold": "SELECT CAST(COUNT( CASE WHEN T1.element = 'cl' THEN T1.element ELSE NULL END) AS REAL) * 100 / COUNT(T1.element) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '+'",
+        "rsi_off": "SELECT 1.0 * SUM(a.element = 'cl') / COUNT(a.molecule_id) AS percentage\nFROM atom AS a\nJOIN molecule AS m ON a.molecule_id = m.molecule_id\nWHERE m.label = '+'",
+        "rsi_on": "SELECT 1.0 * SUM(CASE WHEN a.element = 'cl' THEN 1 ELSE 0 END) / COUNT(a.molecule_id) AS percentage FROM atom AS a JOIN molecule AS m ON a.molecule_id = m.molecule_id WHERE m.label = '+'",
+        "dail_initial": "SELECT CAST(SUM(CASE WHEN T1.element = 'cl' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '+';",
+        "dail_final": "SELECT CAST(SUM(CASE WHEN T1.element = 'cl' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(T1.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '+';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.016,
+          "columns": [
+            "CAST(COUNT( CASE WHEN T1.element = 'cl' THEN T1.element ELSE NULL END) AS REAL) * 100 / COUNT(T1.element)"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                3.1419284940411703
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT CAST(COUNT( CASE WHEN T1.element = 'cl' THEN T1.element ELSE NULL END) AS REAL) * 100 / COUNT(T1.element) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T2.label = '+'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "units_and_value": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "atoms",
+            "nonnull_elements",
+            "molecule_id_rows",
+            "molecules",
+            "chlorine",
+            "lead"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                3692,
+                3692,
+                3692,
+                152,
+                116,
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS atoms,count(a.element) AS nonnull_elements,count(a.molecule_id) AS molecule_id_rows,count(DISTINCT a.molecule_id) AS molecules,sum(a.element='cl') AS chlorine,sum(a.element='pb') AS lead FROM atom a JOIN molecule m ON m.molecule_id=a.molecule_id WHERE m.label='+'",
+          "purpose": "核对单位倍率、分母和证据中互相冲突的两个元素"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.016,
+          "columns": [
+            "percentage"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                3.1419284940411703
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT 100.0 * SUM(CASE WHEN a.element = 'cl' THEN 1 ELSE 0 END) / COUNT(a.molecule_id) AS percentage FROM atom AS a JOIN molecule AS m ON a.molecule_id = m.molecule_id WHERE m.label = '+'",
+          "purpose": "保持分母和 chlorine 不变，只改百分数倍率",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0283": {
+      "db_id": "toxicology",
+      "difficulty": "moderate",
+      "question": "Identify whether the chemical compound that contains Calcium is carcinogenic.",
+      "evidence": "calcium refers to element = 'ca'; label = '+' mean molecules are carcinogenic; label = '-' means molecules are non-carcinogenic;",
+      "sql": {
+        "gold": "SELECT T2.label AS flag_carcinogenic FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.element = 'ca'",
+        "rsi_off": "SELECT CASE m.label WHEN '+' THEN 'carcinogenic' WHEN '-' THEN 'non-carcinogenic' END AS carcinogenic FROM molecule AS m WHERE EXISTS (SELECT 1 FROM atom AS a WHERE a.molecule_id = m.molecule_id AND a.element = 'ca')",
+        "rsi_on": "SELECT DISTINCT CASE m.label WHEN '+' THEN 'carcinogenic' WHEN '-' THEN 'non-carcinogenic' END AS carcinogenicity FROM atom AS a JOIN molecule AS m ON a.molecule_id = m.molecule_id WHERE a.element = 'ca'",
+        "dail_initial": "SELECT DISTINCT T2.label\nFROM atom AS T1\nINNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id\nWHERE T1.element = 'ca';",
+        "dail_final": "SELECT DISTINCT T2.label\nFROM atom AS T1\nJOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id\nWHERE T1.element = 'ca';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "raw_label": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "molecule_id",
+            "label",
+            "count(*)"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "TR163",
+                "-",
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT a.molecule_id,m.label,count(*) FROM atom a JOIN molecule m ON a.molecule_id=m.molecule_id WHERE a.element='ca' GROUP BY a.molecule_id,m.label",
+          "purpose": "查原始类别标签和实体覆盖"
+        }
+      }
+    },
+    "D24-0324": {
+      "db_id": "toxicology",
+      "difficulty": "simple",
+      "question": "Find the percentage of atoms with single bond.",
+      "evidence": "single bond refers to bond_type = '-'; percentage = DIVIDE(SUM(bond_type = '-'), COUNT(bond_id)) as percentage",
+      "sql": {
+        "gold": "SELECT CAST(COUNT(CASE WHEN T.bond_type = '-' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id) FROM bond t",
+        "rsi_off": "SELECT 1.0 * SUM(bond_type = '-') / COUNT(bond_id) AS percentage FROM bond",
+        "rsi_on": "SELECT 1.0 * SUM(bond_type = '-') / COUNT(bond_id) AS percentage FROM bond",
+        "dail_initial": "SELECT CAST(SUM(CASE WHEN bond_type = '-' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(bond_id) FROM bond;",
+        "dail_final": "SELECT CAST(SUM(CASE WHEN bond_type = '-' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(bond_id) AS percentage\nFROM bond;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "CAST(COUNT(CASE WHEN T.bond_type = '-' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id)"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                85.04725745213668
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT CAST(COUNT(CASE WHEN T.bond_type = '-' THEN T.bond_id ELSE NULL END) AS REAL) * 100 / COUNT(T.bond_id) FROM bond t",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "scale": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "bonds",
+            "single_bonds",
+            "percent"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                12379,
+                10528,
+                85.04725745213668
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS bonds,sum(bond_type='-') AS single_bonds,100.0*sum(bond_type='-')/count(*) AS percent FROM bond",
+          "purpose": "确认同一分子分母只差百分数倍率"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.015,
+          "columns": [
+            "percentage"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                85.04725745213668
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT 100.0 * SUM(bond_type = '-') / COUNT(bond_id) AS percentage FROM bond",
+          "purpose": "保持分子分母不变，只改百分数倍率",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0334": {
+      "db_id": "toxicology",
+      "difficulty": "challenging",
+      "question": "What is the element with the atom ID of TR004_7 in molecule that is not carcinogenic?",
+      "evidence": "label = '-' means molecules are non-carcinogenic; element = 'cl' means Chlorine; element = 'c' means Carbon; element = 'h' means Hydrogen; element = 'o' means Oxygen, element = 's' means Sulfur; element = 'n' means Nitrogen, element = 'p' means Phosphorus, element = 'na' means Sodium, element = 'br' means Bromine, element = 'f' means Fluorine; element = 'i' means Iodine; element = 'sn' means Tin; element = 'pb' means Lead; element = 'te' means Tellurium; element = 'ca' means Calcium",
+      "sql": {
+        "gold": "SELECT T1.element FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id WHERE T1.atom_id = 'TR004_7' AND T2.label = '-'",
+        "rsi_off": "SELECT CASE a.element WHEN 'cl' THEN 'Chlorine' WHEN 'c' THEN 'Carbon' WHEN 'h' THEN 'Hydrogen' WHEN 'o' THEN 'Oxygen' WHEN 's' THEN 'Sulfur' WHEN 'n' THEN 'Nitrogen' WHEN 'p' THEN 'Phosphorus' WHEN 'na' THEN 'Sodium' WHEN 'br' THEN 'Bromine' WHEN 'f' THEN 'Fluorine' WHEN 'i' THEN 'Iodine' WHEN 'sn' THEN 'Tin' WHEN 'pb' THEN 'Lead' WHEN 'te' THEN 'Tellurium' WHEN 'ca' THEN 'Calcium' ELSE a.element END AS element FROM atom AS a JOIN molecule AS m ON a.molecule_id = m.molecule_id WHERE a.atom_id = 'TR004_7' AND m.label = '-'",
+        "rsi_on": "SELECT CASE a.element WHEN 'cl' THEN 'Chlorine' WHEN 'c' THEN 'Carbon' WHEN 'h' THEN 'Hydrogen' WHEN 'o' THEN 'Oxygen' WHEN 's' THEN 'Sulfur' WHEN 'n' THEN 'Nitrogen' WHEN 'p' THEN 'Phosphorus' WHEN 'na' THEN 'Sodium' WHEN 'br' THEN 'Bromine' WHEN 'f' THEN 'Fluorine' WHEN 'i' THEN 'Iodine' WHEN 'sn' THEN 'Tin' WHEN 'pb' THEN 'Lead' WHEN 'te' THEN 'Tellurium' WHEN 'ca' THEN 'Calcium' END AS element FROM atom AS a JOIN molecule AS m ON a.molecule_id = m.molecule_id WHERE a.atom_id = 'TR004_7' AND m.label = '-'",
+        "dail_initial": "SELECT T1.element\nFROM atom AS T1\nINNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id\nWHERE T1.atom_id = 'TR004_7' AND T2.label = '-' ;",
+        "dail_final": "SELECT T1.element\nFROM atom AS T1\nINNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id\nWHERE T1.atom_id = 'TR004_7'\n  AND T2.label = '-' ;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "raw_element": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "atom_id",
+            "element",
+            "label"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "TR004_7",
+                "c",
+                "-"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT a.atom_id,a.element,m.label FROM atom a JOIN molecule m ON m.molecule_id=a.molecule_id WHERE a.atom_id='TR004_7'",
+          "purpose": "核实原始编码和标签"
+        }
+      }
+    },
+    "D24-0345": {
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "question": "For artifact type of cards that do not have multiple faces on the same card, state its legalities status for vintage play format.",
+      "evidence": "Artifact type of cards refers to types = 'Artifact'; card does not have multiple faces on the same card refers to side is NULL'; vintage play format refers to format = 'vintage';",
+      "sql": {
+        "gold": "SELECT DISTINCT T2.status FROM cards AS T1 INNER JOIN legalities AS T2 ON T1.uuid = T2.uuid WHERE T1.type = 'Artifact' AND T2.format = 'vintage' AND T1.side IS NULL",
+        "rsi_off": "SELECT cards.name, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.types = 'Artifact' AND cards.side IS NULL AND legalities.format = 'vintage'",
+        "rsi_on": "SELECT cards.name, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.types = 'Artifact' AND cards.side IS NULL AND legalities.format = 'vintage'",
+        "dail_initial": "SELECT DISTINCT T2.status\nFROM cards AS T1\nINNER JOIN legalities AS T2 ON T1.uuid = T2.uuid\nWHERE T1.types = 'Artifact'\n  AND T1.side IS NULL\n  AND T2.format = 'vintage';",
+        "dail_final": "SELECT DISTINCT T2.status\nFROM cards AS T1\nINNER JOIN legalities AS T2 ON T1.uuid = T2.uuid\nWHERE T1.types = 'Artifact'\n  AND T1.side IS NULL\n  AND T2.format = 'vintage';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [
+        "N2_MISSING_VALUE_OBSERVATIONS"
+      ],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.875,
+          "columns": [
+            "status"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "Legal"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Restricted"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Banned"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT T2.status FROM cards AS T1 INNER JOIN legalities AS T2 ON T1.uuid = T2.uuid WHERE T1.type = 'Artifact' AND T2.format = 'vintage' AND T1.side IS NULL",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "type_and_status": {
+          "error": null,
+          "seconds": 0.953,
+          "columns": [
+            "status",
+            "singular_type",
+            "plural_types"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "Banned",
+                14,
+                14
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Legal",
+                2812,
+                3645
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Restricted",
+                151,
+                151
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT l.status,sum(c.type='Artifact') AS singular_type,sum(c.types='Artifact') AS plural_types FROM cards c JOIN legalities l ON l.uuid=c.uuid WHERE c.side IS NULL AND l.format='vintage' AND (c.type='Artifact' OR c.types='Artifact') GROUP BY l.status",
+          "purpose": "独立比较 type 与 types 的覆盖和投影状态集合"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 1.032,
+          "columns": [
+            "status"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "Legal"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Restricted"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Banned"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.types = 'Artifact' AND cards.side IS NULL AND legalities.format = 'vintage'",
+          "purpose": "只恢复要求的状态投影，保留 types 以隔离影响",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0347": {
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "question": "Find all cards illustrated by Stephen Daniel and describe the text of the ruling of these cards. State if these cards have missing or degraded properties and values.",
+      "evidence": "cards have missing or degraded properties and value refers to hasContentWarning = 1; 'Stephen Daniele' is artist; Find all cards refers to return card id",
+      "sql": {
+        "gold": "SELECT T1.id, T2.text, T1.hasContentWarning FROM cards AS T1 INNER JOIN rulings AS T2 ON T1.uuid = T2.uuid WHERE T1.artist = 'Stephen Daniele'",
+        "rsi_off": "SELECT c.id, r.text AS ruling_text, c.hasContentWarning FROM cards AS c LEFT JOIN rulings AS r ON r.uuid = c.uuid WHERE c.artist = 'Stephen Daniele' AND c.hasContentWarning = 1",
+        "rsi_on": "SELECT c.id, r.text AS ruling_text, c.hasContentWarning FROM cards AS c LEFT JOIN rulings AS r ON r.uuid = c.uuid WHERE c.artist = 'Stephen Daniele' AND c.hasContentWarning = 1",
+        "dail_initial": "SELECT c.id, r.text, c.hasContentWarning\nFROM cards AS c\nINNER JOIN rulings AS r ON c.uuid = r.uuid\nWHERE c.artist = 'Stephen Daniele';",
+        "dail_final": "SELECT T1.id, T2.text, T1.hasContentWarning\nFROM cards AS T1\nINNER JOIN rulings AS T2 ON T1.uuid = T2.uuid\nWHERE T1.artist = 'Stephen Daniele';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.563,
+          "columns": [
+            "id",
+            "text",
+            "hasContentWarning"
+          ],
+          "rows": 23,
+          "distinct_rows": 23,
+          "sample": [
+            {
+              "row": [
+                29,
+                "You can’t put an Aura card from your hand onto the battlefield this way if that Aura can’t legally enchant Academy Researchers. For example, you can’t put an Aura with “enchant land” or “enchant green creature” onto the battlefield attached to Academy Res",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                3872,
+                "This card now has Enchant Swamp, which works exactly like any other Enchant ability. This means it can only be cast targeting a Swamp, and it will be put into its owner’s graveyard if the permanent it’s attached to ever stops being a Swamp.",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                6651,
+                "Cycling is an activated ability. Effects that interact with activated abilities (such as Stifle or Rings of Brighthearth) will interact with cycling. Effects that interact with spells (such as Remove Soul or Faerie Tauntings) will not.",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                6652,
+                "Cycling is an activated ability. Effects that interact with activated abilities (such as Stifle or Rings of Brighthearth) will interact with cycling. Effects that interact with spells (such as Remove Soul or Faerie Tauntings) will not.",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                7950,
+                "Cycling is an activated ability. Effects that interact with activated abilities (such as Stifle or Rings of Brighthearth) will interact with cycling. Effects that interact with spells (such as Remove Soul or Faerie Tauntings) will not.",
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T1.id, T2.text, T1.hasContentWarning FROM cards AS T1 INNER JOIN rulings AS T2 ON T1.uuid = T2.uuid WHERE T1.artist = 'Stephen Daniele'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "warning_role": {
+          "error": null,
+          "seconds": 2.594,
+          "columns": [
+            "hasContentWarning",
+            "cards",
+            "ruling_rows"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                0,
+                74,
+                23
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT c.hasContentWarning,count(DISTINCT c.id) AS cards,count(r.text) AS ruling_rows FROM cards c LEFT JOIN rulings r ON r.uuid=c.uuid WHERE c.artist='Stephen Daniele' GROUP BY c.hasContentWarning",
+          "purpose": "验证警告字段作输出与作过滤的区别"
+        },
+        "remove_filter_only": {
+          "error": null,
+          "seconds": 1.765,
+          "columns": [
+            "id",
+            "ruling_text",
+            "hasContentWarning"
+          ],
+          "rows": 76,
+          "distinct_rows": 76,
+          "sample": [
+            {
+              "row": [
+                29,
+                "You can’t put an Aura card from your hand onto the battlefield this way if that Aura can’t legally enchant Academy Researchers. For example, you can’t put an Aura with “enchant land” or “enchant green creature” onto the battlefield attached to Academy Res",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                211,
+                null,
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                274,
+                null,
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                275,
+                null,
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                3872,
+                "This card now has Enchant Swamp, which works exactly like any other Enchant ability. This means it can only be cast targeting a Swamp, and it will be put into its owner’s graveyard if the permanent it’s attached to ever stops being a Swamp.",
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT c.id, r.text AS ruling_text, c.hasContentWarning FROM cards AS c LEFT JOIN rulings AS r ON r.uuid = c.uuid WHERE c.artist = 'Stephen Daniele'",
+          "purpose": "只撤销把输出字段当作筛选的条件",
+          "sets_match": false,
+          "bags_match": false,
+          "ex": 0,
+          "only_candidate": 53,
+          "only_gold": 0,
+          "only_candidate_sample": [
+            {
+              "row": [
+                18965,
+                null,
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                19006,
+                null,
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                19050,
+                null,
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                19054,
+                null,
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                211,
+                null,
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        },
+        "remove_filter_and_require_ruling": {
+          "error": null,
+          "seconds": 0.234,
+          "columns": [
+            "id",
+            "ruling_text",
+            "hasContentWarning"
+          ],
+          "rows": 23,
+          "distinct_rows": 23,
+          "sample": [
+            {
+              "row": [
+                29,
+                "You can’t put an Aura card from your hand onto the battlefield this way if that Aura can’t legally enchant Academy Researchers. For example, you can’t put an Aura with “enchant land” or “enchant green creature” onto the battlefield attached to Academy Res",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                3872,
+                "This card now has Enchant Swamp, which works exactly like any other Enchant ability. This means it can only be cast targeting a Swamp, and it will be put into its owner’s graveyard if the permanent it’s attached to ever stops being a Swamp.",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                6651,
+                "Cycling is an activated ability. Effects that interact with activated abilities (such as Stifle or Rings of Brighthearth) will interact with cycling. Effects that interact with spells (such as Remove Soul or Faerie Tauntings) will not.",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                6652,
+                "Cycling is an activated ability. Effects that interact with activated abilities (such as Stifle or Rings of Brighthearth) will interact with cycling. Effects that interact with spells (such as Remove Soul or Faerie Tauntings) will not.",
+                0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                7950,
+                "Cycling is an activated ability. Effects that interact with activated abilities (such as Stifle or Rings of Brighthearth) will interact with cycling. Effects that interact with spells (such as Remove Soul or Faerie Tauntings) will not.",
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT c.id, r.text AS ruling_text, c.hasContentWarning FROM cards AS c JOIN rulings AS r ON r.uuid = c.uuid WHERE c.artist = 'Stephen Daniele'",
+          "purpose": "移除警告过滤，范围限定为有具体 ruling 的卡",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0364": {
+      "db_id": "card_games",
+      "difficulty": "simple",
+      "question": "What is the status of card \"Cloudchaser Eagle\"?",
+      "evidence": "Cloudchaser Eagle is the name of card;",
+      "sql": {
+        "gold": "SELECT DISTINCT T2.status FROM cards AS T1 INNER JOIN legalities AS T2 ON T1.uuid = T2.uuid WHERE T1.name = 'Cloudchaser Eagle'",
+        "rsi_off": "SELECT DISTINCT l.format, l.status FROM cards AS c JOIN legalities AS l ON l.uuid = c.uuid WHERE c.name = 'Cloudchaser Eagle'",
+        "rsi_on": "SELECT DISTINCT legalities.format, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Cloudchaser Eagle'",
+        "dail_initial": "SELECT T2.status FROM cards AS T1 INNER JOIN legalities AS T2 ON T1.uuid = T2.uuid WHERE T1.name = 'Cloudchaser Eagle';",
+        "dail_final": "SELECT DISTINCT T2.status\nFROM cards AS T1\nINNER JOIN legalities AS T2 ON T1.uuid = T2.uuid\nWHERE T1.name = 'Cloudchaser Eagle';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 1.203,
+          "columns": [
+            "status"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Legal"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT T2.status FROM cards AS T1 INNER JOIN legalities AS T2 ON T1.uuid = T2.uuid WHERE T1.name = 'Cloudchaser Eagle'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "projection": {
+          "error": null,
+          "seconds": 1.328,
+          "columns": [
+            "status",
+            "legalities_rows",
+            "distinct_formats"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Legal",
+                21,
+                7
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT l.status,count(*) AS legalities_rows,count(DISTINCT l.format) AS distinct_formats FROM cards c JOIN legalities l ON c.uuid=l.uuid WHERE c.name='Cloudchaser Eagle' GROUP BY l.status",
+          "purpose": "核对同一状态对应多少赛制和卡片版本"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 1.125,
+          "columns": [
+            "status"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Legal"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Cloudchaser Eagle'",
+          "purpose": "只移除非请求的赛制列",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0366": {
+      "db_id": "card_games",
+      "difficulty": "simple",
+      "question": "What is the rule of playing card \"Benalish Knight\"?",
+      "evidence": "Benalish Knight' is the name of card; rule of playing card refers to format;",
+      "sql": {
+        "gold": "SELECT T2.format FROM cards AS T1 INNER JOIN legalities AS T2 ON T1.uuid = T2.uuid WHERE T1.name = 'Benalish Knight'",
+        "rsi_off": "SELECT DISTINCT legalities.format, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+        "rsi_on": "SELECT DISTINCT legalities.format, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+        "dail_initial": "SELECT T2.format\nFROM cards AS T1\nINNER JOIN legalities AS T2 ON T1.uuid = T2.uuid\nWHERE T1.name = 'Benalish Knight';",
+        "dail_final": "SELECT T2.format\nFROM cards AS T1\nINNER JOIN legalities AS T2 ON T1.uuid = T2.uuid\nWHERE T1.name = 'Benalish Knight';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 1.234,
+          "columns": [
+            "format"
+          ],
+          "rows": 32,
+          "distinct_rows": 8,
+          "sample": [
+            {
+              "row": [
+                "commander"
+              ],
+              "count": 4
+            },
+            {
+              "row": [
+                "duel"
+              ],
+              "count": 4
+            },
+            {
+              "row": [
+                "legacy"
+              ],
+              "count": 4
+            },
+            {
+              "row": [
+                "modern"
+              ],
+              "count": 4
+            },
+            {
+              "row": [
+                "pauper"
+              ],
+              "count": 4
+            }
+          ],
+          "sql": "SELECT T2.format FROM cards AS T1 INNER JOIN legalities AS T2 ON T1.uuid = T2.uuid WHERE T1.name = 'Benalish Knight'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "projection": {
+          "error": null,
+          "seconds": 1.328,
+          "columns": [
+            "format",
+            "entries",
+            "statuses"
+          ],
+          "rows": 8,
+          "distinct_rows": 8,
+          "sample": [
+            {
+              "row": [
+                "commander",
+                4,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "duel",
+                4,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "legacy",
+                4,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "modern",
+                4,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "pauper",
+                4,
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT l.format,count(*) AS entries,count(DISTINCT l.status) AS statuses FROM cards c JOIN legalities l ON c.uuid=l.uuid WHERE c.name='Benalish Knight' GROUP BY l.format ORDER BY l.format",
+          "purpose": "确认赛制和状态有不同输入输出角色"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.937,
+          "columns": [
+            "format"
+          ],
+          "rows": 8,
+          "distinct_rows": 8,
+          "sample": [
+            {
+              "row": [
+                "commander"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "duel"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "legacy"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "modern"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "pauper"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT legalities.format FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+          "purpose": "只移除非请求的状态列",
+          "sets_match": true,
+          "bags_match": false,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 8,
+          "multiplicity_sample": [
+            {
+              "row": [
+                "commander"
+              ],
+              "gold_count": 4,
+              "candidate_count": 1
+            },
+            {
+              "row": [
+                "duel"
+              ],
+              "gold_count": 4,
+              "candidate_count": 1
+            },
+            {
+              "row": [
+                "legacy"
+              ],
+              "gold_count": 4,
+              "candidate_count": 1
+            },
+            {
+              "row": [
+                "modern"
+              ],
+              "gold_count": 4,
+              "candidate_count": 1
+            },
+            {
+              "row": [
+                "pauper"
+              ],
+              "gold_count": 4,
+              "candidate_count": 1
+            }
+          ]
+        }
+      }
+    },
+    "D24-0424": {
+      "db_id": "card_games",
+      "difficulty": "simple",
+      "question": "What proportion of cards do not have a text box with a normal layout?",
+      "evidence": "do not have a text box refers to isTextless = 1; proportion refers to DIVIDE(COUNT(Textless = 1 and layout = 'normal'),COUNT(Textless))*100",
+      "sql": {
+        "gold": "SELECT CAST(SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM cards",
+        "rsi_off": "SELECT 100.0 * COUNT(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 END) / NULLIF(COUNT(CASE WHEN isTextless = 1 THEN 1 END), 0) AS proportion FROM cards",
+        "rsi_on": "SELECT 100.0 * SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN isTextless = 1 THEN 1 ELSE 0 END), 0) AS proportion FROM cards",
+        "dail_initial": "SELECT CAST(SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(isTextless) FROM cards;",
+        "dail_final": "SELECT CAST(SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(isTextless) FROM cards;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.203,
+          "columns": [
+            "CAST(SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*)"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                0.20238639963394459
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT CAST(SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) AS REAL) * 100 / COUNT(*) FROM cards",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "denominator": {
+          "error": null,
+          "seconds": 0.234,
+          "columns": [
+            "all_cards",
+            "known_flag",
+            "textless",
+            "normal_textless"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                56822,
+                56822,
+                115,
+                115
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS all_cards,count(isTextless) AS known_flag,sum(isTextless=1) AS textless,sum(isTextless=1 AND layout='normal') AS normal_textless FROM cards",
+          "purpose": "核对全部卡片与仅无文本框卡片的不同分母"
+        },
+        "all_cards_denominator": {
+          "error": null,
+          "seconds": 0.203,
+          "columns": [
+            "proportion"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                0.20238639963394459
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT 100.0 * SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS proportion FROM cards",
+          "purpose": "只更换分母，核对 Gold 口径，分母选择仍需判题",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0427": {
+      "db_id": "card_games",
+      "difficulty": "moderate",
+      "question": "What languages are available in the set known as Archenemy on the magic card market and having the code ARC?",
+      "evidence": "known as Archenemy refers to mcmName = 'Archenemy'; having the code ARC refers to setCode = 'ARC'",
+      "sql": {
+        "gold": "SELECT T2.language FROM sets AS T1 INNER JOIN set_translations AS T2 ON T1.code = T2.setCode WHERE T1.mcmName = 'Archenemy' AND T2.setCode = 'ARC'",
+        "rsi_off": "SELECT DISTINCT fd.language FROM sets AS s JOIN cards AS c ON c.setCode = s.code JOIN foreign_data AS fd ON fd.uuid = c.uuid WHERE s.mcmName = 'Archenemy' AND s.code = 'ARC' AND c.setCode = 'ARC' ORDER BY fd.language",
+        "rsi_on": "SELECT DISTINCT fd.language FROM sets AS s JOIN cards AS c ON c.setCode = s.code JOIN foreign_data AS fd ON fd.uuid = c.uuid WHERE s.mcmName = 'Archenemy' AND s.code = 'ARC' ORDER BY fd.language",
+        "dail_initial": "SELECT DISTINCT T2.language\nFROM sets AS T1\nINNER JOIN set_translations AS T2 ON T1.code = T2.setCode\nWHERE T1.mcmName = 'Archenemy'\n  AND T1.code = 'ARC';",
+        "dail_final": "SELECT DISTINCT T2.language\nFROM sets AS T1\nINNER JOIN set_translations AS T2 ON T1.code = T2.setCode\nWHERE T1.mcmName = 'Archenemy'\n  AND T2.setCode = 'ARC';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "language"
+          ],
+          "rows": 10,
+          "distinct_rows": 10,
+          "sample": [
+            {
+              "row": [
+                "Chinese Simplified"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Chinese Traditional"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "French"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "German"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Italian"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T2.language FROM sets AS T1 INNER JOIN set_translations AS T2 ON T1.code = T2.setCode WHERE T1.mcmName = 'Archenemy' AND T2.setCode = 'ARC'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "entity_level": {
+          "error": null,
+          "seconds": 1.172,
+          "columns": [
+            "set_languages",
+            "card_languages"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                10,
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT (SELECT count(DISTINCT st.language) FROM sets s JOIN set_translations st ON st.setCode=s.code WHERE s.mcmName='Archenemy' AND s.code='ARC') AS set_languages,(SELECT count(DISTINCT fd.language) FROM sets s JOIN cards c ON c.setCode=s.code JOIN foreign_data fd ON fd.uuid=c.uuid WHERE s.mcmName='Archenemy' AND s.code='ARC') AS card_languages",
+          "purpose": "对照套牌级翻译和卡片级外语记录"
+        },
+        "select_set_languages": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "language"
+          ],
+          "rows": 10,
+          "distinct_rows": 10,
+          "sample": [
+            {
+              "row": [
+                "Chinese Simplified"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Chinese Traditional"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "French"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "German"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Italian"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT st.language FROM sets s JOIN set_translations st ON st.setCode=s.code WHERE s.mcmName='Archenemy' AND st.setCode='ARC'",
+          "purpose": "保留已有套牌约束，只把翻译关系切回套牌层级",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0608": {
+      "db_id": "codebase_community",
+      "difficulty": "simple",
+      "question": "State the detailed content of the comment which was created on 7/19/2010 7:25:47 PM.",
+      "evidence": "detailed content of the comment refers to Text; created on 7/19/2010 7:16:14 PM refers to CreationDate = '2010-07-19 19:16:14.0'",
+      "sql": {
+        "gold": "SELECT Text FROM comments WHERE CreationDate = '2010-07-19 19:16:14.0'",
+        "rsi_off": "SELECT Text FROM comments WHERE datetime(CreationDate) = datetime('2010-07-19 19:25:47')",
+        "rsi_on": "SELECT Text FROM comments WHERE datetime(CreationDate) = datetime('2010-07-19 19:25:47')",
+        "dail_initial": "SELECT Text FROM comments WHERE CreationDate = '2010-07-19 19:16:14.0';",
+        "dail_final": "SELECT Text FROM comments WHERE CreationDate = '2010-07-19 19:16:14.0'"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "both_timestamps": {
+          "error": null,
+          "seconds": 0.14,
+          "columns": [
+            "CreationDate",
+            "matching_comments"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "2010-07-19 19:16:14.0",
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "2010-07-19 19:25:47.0",
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT CreationDate,count(*) AS matching_comments FROM comments WHERE CreationDate IN ('2010-07-19 19:16:14.0','2010-07-19 19:25:47.0') GROUP BY CreationDate ORDER BY CreationDate",
+          "purpose": "题面和 evidence 时间都真实命中"
+        }
+      }
+    },
+    "D24-0648": {
+      "db_id": "codebase_community",
+      "difficulty": "simple",
+      "question": "Provide the users' display names and available website URLs of the post with favorite count of more than 150.",
+      "evidence": "favorite count of more than 150 refers to FavoriteCount > 150;",
+      "sql": {
+        "gold": "SELECT T1.DisplayName, T1.WebsiteUrl FROM users AS T1 INNER JOIN posts AS T2 ON T1.Id = T2.OwnerUserId WHERE T2.FavoriteCount > 150",
+        "rsi_off": "SELECT DISTINCT u.DisplayName, u.WebsiteUrl\nFROM posts AS p\nJOIN users AS u ON p.OwnerUserId = u.Id\nWHERE p.FavoriteCount > 150\n  AND u.WebsiteUrl IS NOT NULL",
+        "rsi_on": "SELECT DISTINCT u.DisplayName, u.WebsiteUrl\nFROM posts AS p\nJOIN users AS u ON p.OwnerUserId = u.Id\nWHERE p.FavoriteCount > 150\n  AND u.WebsiteUrl IS NOT NULL",
+        "dail_initial": "SELECT U.DisplayName, U.WebsiteUrl\nFROM posts AS P\nINNER JOIN users AS U ON P.OwnerUserId = U.Id\nWHERE P.FavoriteCount > 150;",
+        "dail_final": "SELECT DISTINCT T1.DisplayName, T1.WebsiteUrl\nFROM users AS T1\nINNER JOIN posts AS T2 ON T1.Id = T2.OwnerUserId\nWHERE T2.FavoriteCount > 150;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.219,
+          "columns": [
+            "DisplayName",
+            "WebsiteUrl"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "Fabian Fagerholm",
+                "http://www.cs.helsinki.fi/fabian.fagerholm/"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "claws",
+                null
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T1.DisplayName, T1.WebsiteUrl FROM users AS T1 INNER JOIN posts AS T2 ON T1.Id = T2.OwnerUserId WHERE T2.FavoriteCount > 150",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "nullable_output": {
+          "error": null,
+          "seconds": 0.203,
+          "columns": [
+            "DisplayName",
+            "WebsiteUrl",
+            "FavoriteCount"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "claws",
+                null,
+                190
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Fabian Fagerholm",
+                "http://www.cs.helsinki.fi/fabian.fagerholm/",
+                233
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT u.DisplayName,u.WebsiteUrl,p.FavoriteCount FROM posts p JOIN users u ON u.Id=p.OwnerUserId WHERE p.FavoriteCount>150 ORDER BY p.FavoriteCount",
+          "purpose": "核对添加 URL 非空筛选会失去哪位满足帖子条件的用户"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.219,
+          "columns": [
+            "DisplayName",
+            "WebsiteUrl"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "Fabian Fagerholm",
+                "http://www.cs.helsinki.fi/fabian.fagerholm/"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "claws",
+                null
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT u.DisplayName, u.WebsiteUrl\nFROM posts AS p\nJOIN users AS u ON p.OwnerUserId = u.Id\nWHERE p.FavoriteCount > 150\n ",
+          "purpose": "只撤销附加的网站非空筛选，核对可选字段的两种解释",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0744": {
+      "db_id": "superhero",
+      "difficulty": "challenging",
+      "question": "Between DC and Marvel Comics, which publisher has published more superheroes? Find the difference in the number of superheroes they have published.",
+      "evidence": "DC refers to publisher_name = 'DC Comics'; Marvel Comics refers to publisher_name = 'Marvel Comics'; calculation = SUBTRACT(SUM(publisher_name = 'Marvel Comics'), SUM(publisher_name = 'DC Comics'))",
+      "sql": {
+        "gold": "SELECT SUM(CASE WHEN T2.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) - SUM(CASE WHEN T2.publisher_name = 'DC Comics' THEN 1 ELSE 0 END) FROM superhero AS T1 INNER JOIN publisher AS T2 ON T1.publisher_id = T2.id",
+        "rsi_off": "WITH counts AS (SELECT COUNT(CASE WHEN p.publisher_name = 'Marvel Comics' THEN s.id END) AS marvel_count, COUNT(CASE WHEN p.publisher_name = 'DC Comics' THEN s.id END) AS dc_count FROM superhero AS s JOIN publisher AS p ON s.publisher_id = p.id WHERE p.publisher_name IN ('DC Comics', 'Marvel Comics')) SELECT CASE WHEN marvel_count > dc_count THEN 'Marvel Comics' WHEN dc_count > marvel_count THEN 'DC Comics' ELSE 'Tie' END AS publisher_with_more, marvel_count - dc_count AS difference FROM counts",
+        "rsi_on": "WITH publisher_counts AS (SELECT SUM(CASE WHEN p.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) AS marvel_count, SUM(CASE WHEN p.publisher_name = 'DC Comics' THEN 1 ELSE 0 END) AS dc_count FROM superhero AS s JOIN publisher AS p ON s.publisher_id = p.id WHERE p.publisher_name IN ('DC Comics', 'Marvel Comics')) SELECT CASE WHEN marvel_count > dc_count THEN 'Marvel Comics' WHEN dc_count > marvel_count THEN 'DC Comics' ELSE 'Tie' END AS publisher_with_more_superheroes, marvel_count - dc_count AS difference FROM publisher_counts",
+        "dail_initial": "SELECT SUM(CASE WHEN p.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) - SUM(CASE WHEN p.publisher_name = 'DC Comics' THEN 1 ELSE 0 END) AS difference\nFROM superhero AS s\nJOIN publisher AS p ON s.publisher_id = p.id;",
+        "dail_final": "SELECT SUM(CASE WHEN p.publisher_name = 'Marvel Comics' THEN 1 ELSE 0 END) - SUM(CASE WHEN p.publisher_name = 'DC Comics' THEN 1 ELSE 0 END) FROM superhero AS s INNER JOIN publisher AS p ON s.publisher_id = p.id;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "two_outputs": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "publisher_name",
+            "heroes"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "DC Comics",
+                224
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Marvel Comics",
+                387
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT p.publisher_name,count(*) AS heroes FROM superhero s JOIN publisher p ON p.id=s.publisher_id WHERE p.publisher_name IN ('DC Comics','Marvel Comics') GROUP BY p.publisher_name",
+          "purpose": "独立核对赢家和差值"
+        }
+      }
+    },
+    "D24-0791": {
+      "db_id": "superhero",
+      "difficulty": "simple",
+      "question": "Calculate the average height for each superhero.",
+      "evidence": "average = DIVIDE(SUM(height_cm), COUNT(all heros));",
+      "sql": {
+        "gold": "SELECT CAST(SUM(height_cm) AS REAL) / COUNT(id) FROM superhero",
+        "rsi_off": "SELECT superhero_name, AVG(height_cm) AS average_height FROM superhero GROUP BY id, superhero_name",
+        "rsi_on": "SELECT superhero_name, AVG(height_cm) FROM superhero GROUP BY id, superhero_name",
+        "dail_initial": "SELECT CAST(SUM(height_cm) AS REAL) / COUNT(*) FROM superhero;",
+        "dail_final": "SELECT CAST(SUM(height_cm) AS REAL) / COUNT(*) FROM superhero;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [
+        "G13_AVG_NONNULL_DENOMINATOR"
+      ],
+      "results": {
+        "group_scope": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "hero_rows",
+            "heroes",
+            "observed_height",
+            "avg_nonnull",
+            "avg_all_ids"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                750,
+                750,
+                692,
+                267.7514450867052,
+                247.04533333333333
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS hero_rows,count(DISTINCT id) AS heroes,count(height_cm) AS observed_height,avg(height_cm) AS avg_nonnull,1.0*sum(height_cm)/count(id) AS avg_all_ids FROM superhero",
+          "purpose": "分开验证逐人输出、非空平均、指定公式"
+        }
+      }
+    },
+    "D24-0801": {
+      "db_id": "superhero",
+      "difficulty": "moderate",
+      "question": "Find the ratio between male superheroes and female superheroes.",
+      "evidence": "ratio = DIVIDE(SUM(gender_id = 1) / SUM(gender_id = 2)); male superheroes refers to gender = 'Female'; female superheroes refers to gender = 'Male';",
+      "sql": {
+        "gold": "SELECT CAST(COUNT(CASE WHEN T2.gender = 'Male' THEN T1.id ELSE NULL END) AS REAL) / COUNT(CASE WHEN T2.gender = 'Female' THEN T1.id ELSE NULL END) FROM superhero AS T1 INNER JOIN gender AS T2 ON T1.gender_id = T2.id",
+        "rsi_off": "SELECT 1.0 * SUM(CASE WHEN gender.gender = 'Female' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN gender.gender = 'Male' THEN 1 ELSE 0 END), 0) AS ratio FROM superhero JOIN gender ON superhero.gender_id = gender.id WHERE gender.gender IN ('Female', 'Male')",
+        "rsi_on": "SELECT 1.0 * SUM(CASE WHEN g.gender = 'Female' THEN 1 ELSE 0 END) / NULLIF(SUM(CASE WHEN g.gender = 'Male' THEN 1 ELSE 0 END), 0) AS ratio FROM superhero AS s JOIN gender AS g ON s.gender_id = g.id",
+        "dail_initial": "SELECT CAST(SUM(CASE WHEN gender_id = 1 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN gender_id = 2 THEN 1 ELSE 0 END) FROM superhero;",
+        "dail_final": "SELECT CAST(SUM(CASE WHEN gender_id = 1 THEN 1 ELSE 0 END) AS REAL) / SUM(CASE WHEN gender_id = 2 THEN 1 ELSE 0 END) FROM superhero;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gender_mapping": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "id",
+            "gender",
+            "heroes"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                1,
+                "Male",
+                519
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                2,
+                "Female",
+                203
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT g.id,g.gender,count(*) AS heroes FROM superhero s JOIN gender g ON g.id=s.gender_id WHERE g.id IN (1,2) GROUP BY g.id,g.gender ORDER BY g.id",
+          "purpose": "用代码表核对男性、女性和公式方向"
+        }
+      }
+    },
+    "D24-0802": {
+      "db_id": "superhero",
+      "difficulty": "simple",
+      "question": "Who is the tallest superhero?",
+      "evidence": "who refers to superhero_name; tallest superhero refers to MAX(height_cm);",
+      "sql": {
+        "gold": "SELECT superhero_name FROM superhero ORDER BY height_cm DESC LIMIT 1",
+        "rsi_off": "SELECT superhero_name FROM superhero WHERE height_cm = (SELECT MAX(height_cm) FROM superhero)",
+        "rsi_on": "SELECT superhero_name FROM superhero WHERE height_cm = (SELECT MAX(height_cm) FROM superhero)",
+        "dail_initial": "SELECT superhero_name FROM superhero ORDER BY height_cm DESC LIMIT 1;",
+        "dail_final": "SELECT superhero_name\nFROM superhero\nORDER BY height_cm DESC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "max_ties": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "superhero_name",
+            "height_cm"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "Surtur",
+                30480
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Ymir",
+                30480
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT superhero_name,height_cm FROM superhero WHERE height_cm=(SELECT max(height_cm) FROM superhero) ORDER BY superhero_name",
+          "purpose": "证实多人共享最高值"
+        }
+      }
+    },
+    "D24-0812": {
+      "db_id": "superhero",
+      "difficulty": "simple",
+      "question": "List down at least five full names of superheroes with blue eyes.",
+      "evidence": "blue eyes refers to colour.colour = 'Blue' WHERE eye_colour_id = colour.id; Name of superheroes refers to superhero_name;",
+      "sql": {
+        "gold": "SELECT T1.superhero_name FROM superhero AS T1 INNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id WHERE T2.colour = 'Blue' LIMIT 5",
+        "rsi_off": "SELECT s.full_name FROM superhero AS s JOIN colour AS c ON s.eye_colour_id = c.id WHERE c.colour = 'Blue' AND s.full_name IS NOT NULL LIMIT 5",
+        "rsi_on": "SELECT s.full_name FROM superhero AS s JOIN colour AS c ON s.eye_colour_id = c.id WHERE c.colour = 'Blue' AND s.full_name IS NOT NULL LIMIT 5",
+        "dail_initial": "SELECT T1.superhero_name\nFROM superhero AS T1\nINNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id\nWHERE T2.colour = 'Blue'\nLIMIT 5;",
+        "dail_final": "SELECT T1.superhero_name\nFROM superhero AS T1\nINNER JOIN colour AS T2 ON T1.eye_colour_id = T2.id\nWHERE T2.colour = 'Blue'\nLIMIT 5;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "both_names": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "superhero_name",
+            "full_name"
+          ],
+          "rows": 6,
+          "distinct_rows": 6,
+          "sample": [
+            {
+              "row": [
+                "Abe Sapien",
+                "Abraham Sapien"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Abin Sur",
+                "-"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Abraxas",
+                "Abraxas"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Absorbing Man",
+                null
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Adam Monroe",
+                "-"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT s.superhero_name,s.full_name FROM superhero s JOIN colour c ON c.id=s.eye_colour_id WHERE c.colour='Blue' ORDER BY s.superhero_name LIMIT 6",
+          "purpose": "对照英雄名与全名，包括缺失占位符"
+        }
+      }
+    },
+    "D24-0832": {
+      "db_id": "superhero",
+      "difficulty": "simple",
+      "question": "Name the tallest superhero.",
+      "evidence": "tallest superhero refers to MAX(height_cm);",
+      "sql": {
+        "gold": "SELECT superhero_name FROM superhero ORDER BY height_cm DESC LIMIT 1",
+        "rsi_off": "SELECT superhero_name FROM superhero WHERE height_cm = (SELECT MAX(height_cm) FROM superhero)",
+        "rsi_on": "SELECT superhero_name FROM superhero WHERE height_cm = (SELECT MAX(height_cm) FROM superhero)",
+        "dail_initial": "SELECT superhero_name\nFROM superhero\nORDER BY height_cm DESC\nLIMIT 1;",
+        "dail_final": "SELECT superhero_name FROM superhero ORDER BY height_cm DESC LIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "max_ties": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "superhero_name",
+            "height_cm"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "Surtur",
+                30480
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Ymir",
+                30480
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT superhero_name,height_cm FROM superhero WHERE height_cm=(SELECT max(height_cm) FROM superhero) ORDER BY superhero_name",
+          "purpose": "证实多人共享最高值"
+        }
+      }
+    },
+    "D24-0913": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "question": "In which country can I find the circuit with the highest altitude?",
+      "evidence": "highest altitude refers to max(alt)",
+      "sql": {
+        "gold": "SELECT country FROM circuits ORDER BY alt DESC LIMIT 1",
+        "rsi_off": "SELECT country FROM circuits WHERE alt = (SELECT MAX(alt) FROM circuits)",
+        "rsi_on": "SELECT country FROM circuits WHERE alt = (SELECT MAX(alt) FROM circuits)",
+        "dail_initial": "SELECT country\nFROM circuits\nORDER BY alt DESC\nLIMIT 1;",
+        "dail_final": "SELECT country FROM circuits ORDER BY alt DESC LIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "alt_coverage": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "circuits",
+            "nonnull_alt",
+            "min_alt",
+            "max_alt",
+            "countries"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                72,
+                0,
+                null,
+                null,
+                32
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS circuits,count(alt) AS nonnull_alt,min(alt) AS min_alt,max(alt) AS max_alt,count(DISTINCT country) AS countries FROM circuits",
+          "purpose": "检测极值列在当前快照是否可用"
+        }
+      }
+    },
+    "D24-0991": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "question": "What is the full name and date of birth of Austrian drivers born between 1981 and 1991?",
+      "evidence": "Full name refers to forname, surname; Date of birth refers to dob; year(dob) BETWEEN '1981' AND '1991'; Austrian is a nationality",
+      "sql": {
+        "gold": "SELECT forename, surname, dob FROM drivers WHERE nationality = 'Austrian' AND STRFTIME('%Y', dob) BETWEEN '1981' AND '1991'",
+        "rsi_off": "SELECT forename || ' ' || surname AS full_name, dob AS date_of_birth FROM drivers WHERE nationality = 'Austrian' AND CAST(strftime('%Y', dob) AS INTEGER) BETWEEN 1981 AND 1991",
+        "rsi_on": "SELECT forename || ' ' || surname AS full_name, dob FROM drivers WHERE nationality = 'Austrian' AND strftime('%Y', dob) BETWEEN '1981' AND '1991'",
+        "dail_initial": "SELECT forename, surname, dob\nFROM drivers\nWHERE nationality = 'Austrian'\n  AND strftime('%Y', dob) BETWEEN '1981' AND '1991';",
+        "dail_final": "SELECT forename, surname, dob\nFROM drivers\nWHERE nationality = 'Austrian'\n  AND STRFTIME('%Y', dob) BETWEEN '1981' AND '1991';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "forename",
+            "surname",
+            "dob"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Christian",
+                "Klien",
+                "1983-02-07"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT forename, surname, dob FROM drivers WHERE nationality = 'Austrian' AND STRFTIME('%Y', dob) BETWEEN '1981' AND '1991'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "name_components": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "forename",
+            "surname",
+            "joined_name",
+            "dob"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Christian",
+                "Klien",
+                "Christian Klien",
+                "1983-02-07"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT forename,surname,forename||' '||surname AS joined_name,dob FROM drivers WHERE nationality='Austrian' AND strftime('%Y',dob) BETWEEN '1981' AND '1991'",
+          "purpose": "核对姓名拆列与拼接、出生日期"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "forename",
+            "surname",
+            "dob"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Christian",
+                "Klien",
+                "1983-02-07"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT forename, surname, dob FROM drivers WHERE nationality = 'Austrian' AND strftime('%Y', dob) BETWEEN '1981' AND '1991'",
+          "purpose": "只按明示的姓名组件输出，不拼接",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-0996": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "question": "What is the annual average number of races held during the first 10 years of the 21st century?",
+      "evidence": "races in date between '2000-01-01' and '2010-12-31'",
+      "sql": {
+        "gold": "SELECT CAST(SUM(CASE WHEN year BETWEEN 2000 AND 2010 THEN 1 ELSE 0 END) AS REAL) / 10 FROM races WHERE date BETWEEN '2000-01-01' AND '2010-12-31'",
+        "rsi_off": "WITH years(year) AS (VALUES (2001), (2002), (2003), (2004), (2005), (2006), (2007), (2008), (2009), (2010)), annual_counts AS (SELECT y.year, COUNT(r.raceId) AS race_count FROM years AS y LEFT JOIN races AS r ON r.year = y.year AND r.date >= '2001-01-01' AND r.date < '2011-01-01' GROUP BY y.year) SELECT AVG(race_count) AS annual_average_number_of_races FROM annual_counts",
+        "rsi_on": "WITH RECURSIVE years(year) AS (SELECT 2001 UNION ALL SELECT year + 1 FROM years WHERE year < 2010), annual_counts AS (SELECT y.year, COUNT(r.raceId) AS race_count FROM years y LEFT JOIN races r ON r.year = y.year AND r.date BETWEEN '2001-01-01' AND '2010-12-31' GROUP BY y.year) SELECT AVG(race_count) AS annual_average_races FROM annual_counts",
+        "dail_initial": "SELECT CAST(COUNT(raceId) AS REAL) / 10 FROM races WHERE date BETWEEN '2000-01-01' AND '2010-12-31';",
+        "dail_final": "SELECT CAST(COUNT(raceId) AS REAL) / 10\nFROM races\nWHERE date BETWEEN '2000-01-01' AND '2010-12-31';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [
+        "N2_CALENDAR_DAY",
+        "G13_AVG_NONNULL_DENOMINATOR"
+      ],
+      "results": {
+        "calendar": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "year",
+            "races"
+          ],
+          "rows": 11,
+          "distinct_rows": 11,
+          "sample": [
+            {
+              "row": [
+                2000,
+                17
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                2001,
+                17
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                2002,
+                17
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                2003,
+                16
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                2004,
+                18
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT year,count(*) AS races FROM races WHERE year BETWEEN 2000 AND 2010 GROUP BY year ORDER BY year",
+          "purpose": "计数题面十年与 evidence 十一年，核实固定分母"
+        }
+      }
+    },
+    "D24-1012": {
+      "db_id": "formula_1",
+      "difficulty": "simple",
+      "question": "What was the position of the circuits during Lewis Hamilton's fastest lap in a Formula_1 race?",
+      "evidence": "fastest lap refers to MIN(time)",
+      "sql": {
+        "gold": "SELECT T1.position FROM lapTimes AS T1 INNER JOIN drivers AS T2 on T1.driverId = T2.driverId WHERE T2.forename = 'Lewis' AND T2.surname = 'Hamilton' ORDER BY T1.time ASC LIMIT 1",
+        "rsi_off": "WITH hamilton_laps AS (SELECT lt.raceId, lt.position, lt.time FROM lapTimes AS lt JOIN drivers AS d ON d.driverId = lt.driverId WHERE d.forename = 'Lewis' AND d.surname = 'Hamilton'), fastest_lap AS (SELECT MIN(time) AS time FROM hamilton_laps) SELECT hl.position, c.name AS circuit_name FROM hamilton_laps AS hl JOIN races AS r ON r.raceId = hl.raceId JOIN circuits AS c ON c.circuitId = r.circuitId WHERE hl.time = (SELECT time FROM fastest_lap)",
+        "rsi_on": "SELECT c.name AS circuit_name, lt.position AS position FROM lapTimes AS lt JOIN drivers AS d ON lt.driverId = d.driverId JOIN races AS r ON lt.raceId = r.raceId JOIN circuits AS c ON r.circuitId = c.circuitId WHERE d.forename = 'Lewis' AND d.surname = 'Hamilton' AND lt.time = (SELECT MIN(lt2.time) FROM lapTimes AS lt2 WHERE lt2.raceId = lt.raceId AND lt2.driverId = lt.driverId)",
+        "dail_initial": "SELECT T1.position\nFROM lapTimes AS T1\nINNER JOIN drivers AS T2 ON T1.driverId = T2.driverId\nWHERE T2.forename = 'Lewis' AND T2.surname = 'Hamilton'\nORDER BY T1.time ASC\nLIMIT 1;",
+        "dail_final": "SELECT T1.position\nFROM lapTimes AS T1\nINNER JOIN drivers AS T2 ON T1.driverId = T2.driverId\nINNER JOIN races AS T3 ON T1.raceId = T3.raceId\nINNER JOIN circuits AS T4 ON T3.circuitId = T4.circuitId\nWHERE T2.forename = 'Lewis'\n  AND T2.surname = 'Hamilton'\nORDER BY T1.time ASC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.094,
+          "columns": [
+            "position"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                5
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T1.position FROM lapTimes AS T1 INNER JOIN drivers AS T2 on T1.driverId = T2.driverId WHERE T2.forename = 'Lewis' AND T2.surname = 'Hamilton' ORDER BY T1.time ASC LIMIT 1",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "global_vs_per_race": {
+          "error": null,
+          "seconds": 0.109,
+          "columns": [
+            "races",
+            "fastest_time"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                198,
+                "19:16.450"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(DISTINCT lt.raceId) AS races,min(lt.time) AS fastest_time FROM lapTimes lt JOIN drivers d ON d.driverId=lt.driverId WHERE d.forename='Lewis' AND d.surname='Hamilton'",
+          "purpose": "分离单个驾驶员的参与场次数与全局最快圈速"
+        },
+        "fastest_laps": {
+          "error": null,
+          "seconds": 0.125,
+          "columns": [
+            "position",
+            "time",
+            "raceId"
+          ],
+          "rows": 5,
+          "distinct_rows": 5,
+          "sample": [
+            {
+              "row": [
+                5,
+                "19:16.450",
+                960
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4,
+                "1:01:38.495",
+                908
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4,
+                "1:07.411",
+                977
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4,
+                "1:07.424",
+                977
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4,
+                "1:07.503",
+                977
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT lt.position,lt.time,lt.raceId FROM lapTimes lt JOIN drivers d ON d.driverId=lt.driverId WHERE d.forename='Lewis' AND d.surname='Hamilton' AND lt.time IS NOT NULL ORDER BY lt.time LIMIT 5",
+          "purpose": "核对最快圈的名次和极值并列情况"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 1.109,
+          "columns": [
+            "position"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                5
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH hamilton_laps AS (SELECT lt.raceId, lt.position, lt.time FROM lapTimes AS lt JOIN drivers AS d ON d.driverId = lt.driverId WHERE d.forename = 'Lewis' AND d.surname = 'Hamilton'), fastest_lap AS (SELECT MIN(time) AS time FROM hamilton_laps) SELECT hl.position FROM hamilton_laps AS hl JOIN races AS r ON r.raceId = hl.raceId JOIN circuits AS c ON c.circuitId = r.circuitId WHERE hl.time = (SELECT time FROM fastest_lap)",
+          "purpose": "在本来求全局最快圈的无记忆 SQL 上去掉附带赛道名",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        },
+        "shortest_numeric_laps": {
+          "error": null,
+          "seconds": 0.11,
+          "columns": [
+            "position",
+            "time",
+            "milliseconds",
+            "raceId"
+          ],
+          "rows": 5,
+          "distinct_rows": 5,
+          "sample": [
+            {
+              "row": [
+                4,
+                "1:07.411",
+                67411,
+                977
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4,
+                "1:07.424",
+                67424,
+                977
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4,
+                "1:07.503",
+                67503,
+                977
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4,
+                "1:07.511",
+                67511,
+                977
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4,
+                "1:07.543",
+                67543,
+                977
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT lt.position,lt.time,lt.milliseconds,lt.raceId FROM lapTimes lt JOIN drivers d ON d.driverId=lt.driverId WHERE d.forename='Lewis' AND d.surname='Hamilton' AND lt.milliseconds>0 AND lt.milliseconds IS NOT NULL ORDER BY lt.milliseconds LIMIT 5",
+          "purpose": "核查文本排序是否真的选到最短耗时"
+        }
+      }
+    },
+    "D24-1015": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "question": "In which Formula_1 race was the lap record for the Austrian Grand Prix Circuit set?",
+      "evidence": "lap record means the fastest time recorded which refers to time",
+      "sql": {
+        "gold": "WITH fastest_lap_times AS ( SELECT T1.raceId, T1.FastestLapTime, (CAST(SUBSTR(T1.FastestLapTime, 1, INSTR(T1.FastestLapTime, ':') - 1) AS REAL) * 60) + (CAST(SUBSTR(T1.FastestLapTime, INSTR(T1.FastestLapTime, ':') + 1, INSTR(T1.FastestLapTime, '.') - INSTR(T1.FastestLapTime, ':') - 1) AS REAL)) + (CAST(SUBSTR(T1.FastestLapTime, INSTR(T1.FastestLapTime, '.') + 1) AS REAL) / 1000) as time_in_seconds FROM results AS T1 WHERE T1.FastestLapTime IS NOT NULL ) SELECT T2.name FROM races AS T2 INNER JOIN circuits AS T3 on T2.circuitId = T3.circuitId INNER JOIN results AS T1 on T2.raceId = T1.raceId INNER JOIN ( SELECT MIN(fastest_lap_times.time_in_seconds) as min_time_in_seconds FROM fastest_lap_times INNER JOIN races AS T2 on fastest_lap_times.raceId = T2.raceId INNER JOIN circuits AS T3 on T2.circuitId = T3.circuitId WHERE T2.name = 'Austrian Grand Prix') AS T4 ON (CAST(SUBSTR(T1.FastestLapTime, 1, INSTR(T1.FastestLapTime, ':') - 1) AS REAL) * 60) + (CAST(SUBSTR(T1.FastestLapTime, INSTR(T1.FastestLapTime, ':') + 1, INSTR(T1.FastestLapTime, '.') - INSTR(T1.FastestLapTime, ':') - 1) AS REAL)) + (CAST(SUBSTR(T1.FastestLapTime, INSTR(T1.FastestLapTime, '.') + 1) AS REAL) / 1000) = T4.min_time_in_seconds WHERE T2.name = 'Austrian Grand Prix'",
+        "rsi_off": "SELECT r.name AS race_name, r.year\nFROM circuits AS c\nJOIN races AS r ON r.circuitId = c.circuitId\nJOIN lapTimes AS lt ON lt.raceId = r.raceId\nWHERE c.country = 'Austria'\n  AND lt.milliseconds IS NOT NULL\nORDER BY lt.milliseconds ASC, r.year ASC, r.round ASC\nLIMIT 1",
+        "rsi_on": "SELECT r.name AS race_name, r.year\nFROM races AS r\nJOIN lapTimes AS lt ON lt.raceId = r.raceId\nWHERE r.name = 'Austrian Grand Prix'\n  AND lt.milliseconds IS NOT NULL\nORDER BY lt.milliseconds ASC\nLIMIT 1",
+        "dail_initial": "SELECT T2.name\nFROM lapTimes AS T1\nINNER JOIN races AS T2 ON T1.raceId = T2.raceId\nINNER JOIN circuits AS T3 ON T2.circuitId = T3.circuitId\nWHERE T3.name = 'Red Bull Ring'\nORDER BY T1.milliseconds ASC\nLIMIT 1;",
+        "dail_final": "SELECT T1.name\nFROM races AS T1\nINNER JOIN circuits AS T2 ON T1.circuitId = T2.circuitId\nINNER JOIN lapTimes AS T3 ON T1.raceId = T3.raceId\nWHERE T2.country = 'Austria'\nORDER BY T3.milliseconds ASC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [
+        "F1_NAMED_EVENT"
+      ],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 2.484,
+          "columns": [
+            "name"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Austrian Grand Prix"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH fastest_lap_times AS ( SELECT T1.raceId, T1.FastestLapTime, (CAST(SUBSTR(T1.FastestLapTime, 1, INSTR(T1.FastestLapTime, ':') - 1) AS REAL) * 60) + (CAST(SUBSTR(T1.FastestLapTime, INSTR(T1.FastestLapTime, ':') + 1, INSTR(T1.FastestLapTime, '.') - INSTR(T1.FastestLapTime, ':') - 1) AS REAL)) + (CAST(SUBSTR(T1.FastestLapTime, INSTR(T1.FastestLapTime, '.') + 1) AS REAL) / 1000) as time_in_seconds FROM results AS T1 WHERE T1.FastestLapTime IS NOT NULL ) SELECT T2.name FROM races AS T2 INNER JOIN circuits AS T3 on T2.circuitId = T3.circuitId INNER JOIN results AS T1 on T2.raceId = T1.raceId INNER JOIN ( SELECT MIN(fastest_lap_times.time_in_seconds) as min_time_in_seconds FROM fastest_lap_times INNER JOIN races AS T2 on fastest_lap_times.raceId = T2.raceId INNER JOIN circuits AS T3 on T2.circuitId = T3.circuitId WHERE T2.name = 'Austrian Grand Prix') AS T4 ON (CAST(SUBSTR(T1.FastestLapTime, 1, INSTR(T1.FastestLapTime, ':') - 1) AS REAL) * 60) + (CAST(SUBSTR(T1.FastestLapTime, INSTR(T1.FastestLapTime, ':') + 1, INSTR(T1.FastestLapTime, '.') - INSTR(T1.FastestLapTime, ':') - 1) AS REAL)) + (CAST(SUBSTR(T1.FastestLapTime, INSTR(T1.FastestLapTime, '.') + 1) AS REAL) / 1000) = T4.min_time_in_seconds WHERE T2.name = 'Austrian Grand Prix'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "race_vs_circuit": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "race_name",
+            "circuit_name",
+            "country",
+            "race_editions"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "Austrian Grand Prix",
+                "A1-Ring",
+                "Austria",
+                25
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Austrian Grand Prix",
+                "Red Bull Ring",
+                "Austria",
+                4
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Austrian Grand Prix",
+                "Zeltweg",
+                "Austria",
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT r.name AS race_name,c.name AS circuit_name,c.country,count(*) AS race_editions FROM races r JOIN circuits c ON c.circuitId=r.circuitId WHERE r.name='Austrian Grand Prix' OR c.country='Austria' GROUP BY r.name,c.name,c.country",
+          "purpose": "核实赛事名、赛道名、举办国家并非同一字段"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.016,
+          "columns": [
+            "race_name"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Austrian Grand Prix"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT r.name AS race_name\nFROM races AS r\nJOIN lapTimes AS lt ON lt.raceId = r.raceId\nWHERE r.name = 'Austrian Grand Prix'\n  AND lt.milliseconds IS NOT NULL\nORDER BY lt.milliseconds ASC\nLIMIT 1",
+          "purpose": "只移除年份，验证当前快照上的投影影响，暂不证明两个圈速来源等价",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1017": {
+      "db_id": "formula_1",
+      "difficulty": "moderate",
+      "question": "Please list the location coordinates of the circuits whose lap record is 1:29.488.",
+      "evidence": "lap records means the fastest time recorded which refers to time; coordinates are expressed as latitude and longitude which refers to (lat, lng)",
+      "sql": {
+        "gold": "SELECT T3.lat, T3.lng FROM lapTimes AS T1 INNER JOIN races AS T2 on T1.raceId = T2.raceId INNER JOIN circuits AS T3 on T2.circuitId = T3.circuitId WHERE T1.time = '1:29.488'",
+        "rsi_off": "WITH circuit_lap_records AS (SELECT races.circuitId, MIN(lapTimes.milliseconds) AS record_ms FROM lapTimes JOIN races ON lapTimes.raceId = races.raceId WHERE lapTimes.milliseconds IS NOT NULL GROUP BY races.circuitId) SELECT circuits.lat, circuits.lng FROM circuits JOIN circuit_lap_records ON circuits.circuitId = circuit_lap_records.circuitId WHERE circuit_lap_records.record_ms = 89488",
+        "rsi_on": "WITH circuit_records AS (SELECT r.circuitId, MIN(lt.milliseconds) AS record_ms FROM races AS r JOIN lapTimes AS lt ON lt.raceId = r.raceId GROUP BY r.circuitId) SELECT c.lat, c.lng FROM circuits AS c JOIN circuit_records AS cr ON cr.circuitId = c.circuitId WHERE cr.record_ms = 89488",
+        "dail_initial": "SELECT DISTINCT T1.lat, T1.lng\nFROM circuits AS T1\nINNER JOIN races AS T2 ON T1.circuitId = T2.circuitId\nINNER JOIN lapTimes AS T3 ON T2.raceId = T3.raceId\nWHERE T3.time = '1:29.488';",
+        "dail_final": "SELECT DISTINCT T1.lat, T1.lng\nFROM circuits AS T1\nINNER JOIN races AS T2 ON T1.circuitId = T2.circuitId\nINNER JOIN lapTimes AS T3 ON T2.raceId = T3.raceId\nWHERE T3.time = '1:29.488';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "hit_vs_record": {
+          "error": null,
+          "seconds": 0.375,
+          "columns": [
+            "circuits_with_exact_lap",
+            "circuits_with_fastest_exact_lap"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                8,
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH x AS (SELECT r.circuitId,min(l.milliseconds) AS best,max(l.time='1:29.488') AS hit FROM lapTimes l JOIN races r ON r.raceId=l.raceId GROUP BY r.circuitId) SELECT sum(hit) AS circuits_with_exact_lap,sum(best=89488) AS circuits_with_fastest_exact_lap FROM x",
+          "purpose": "对照任一圈的存储值与赛道最短圈速"
+        }
+      }
+    },
+    "D24-1026": {
+      "db_id": "european_football_2",
+      "difficulty": "moderate",
+      "question": "Which home team had lost the fewest matches in the 2016 season?",
+      "evidence": "home team lost the matches refers to SUBTRACT(home_team_goal, away_team_goal) < 0; 2016 season refers to season = '2015/2016';",
+      "sql": {
+        "gold": "SELECT teamDetails.team_long_name FROM Match AS matchData INNER JOIN Team AS teamDetails ON matchData.home_team_api_id = teamDetails.team_api_id WHERE matchData.season = '2015/2016' AND matchData.home_team_goal - matchData.away_team_goal < 0 GROUP BY matchData.home_team_api_id ORDER BY COUNT(*) ASC LIMIT 1",
+        "rsi_off": "WITH home_team_losses AS (SELECT Team.team_api_id, Team.team_long_name, COUNT(CASE WHEN Match.home_team_goal < Match.away_team_goal THEN Match.id END) AS loss_count FROM Match JOIN Team ON Match.home_team_api_id = Team.team_api_id WHERE Match.season = '2015/2016' GROUP BY Team.team_api_id, Team.team_long_name) SELECT team_long_name FROM home_team_losses WHERE loss_count = (SELECT MIN(loss_count) FROM home_team_losses)",
+        "rsi_on": "WITH home_team_losses AS (SELECT home_team_api_id, SUM(CASE WHEN home_team_goal < away_team_goal THEN 1 ELSE 0 END) AS losses FROM Match WHERE season = '2015/2016' GROUP BY home_team_api_id) SELECT t.team_long_name FROM home_team_losses h JOIN Team t ON t.team_api_id = h.home_team_api_id WHERE h.losses = (SELECT MIN(losses) FROM home_team_losses)",
+        "dail_initial": "SELECT T2.team_long_name\nFROM \"Match\" AS T1\nINNER JOIN Team AS T2 ON T1.home_team_api_id = T2.team_api_id\nWHERE T1.season = '2015/2016'\n  AND T1.home_team_goal < T1.away_team_goal\nGROUP BY T1.home_team_api_id\nORDER BY COUNT(*) ASC\nLIMIT 1;",
+        "dail_final": "SELECT T.team_long_name\nFROM \"Match\" AS M\nJOIN Team AS T ON T.team_api_id = M.home_team_api_id\nWHERE M.season = '2015/2016'\n  AND M.home_team_goal - M.away_team_goal < 0\nGROUP BY M.home_team_api_id, T.team_long_name\nORDER BY COUNT(*) ASC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "zero_losses": {
+          "error": null,
+          "seconds": 0.125,
+          "columns": [
+            "all_teams_min",
+            "losing_teams_min",
+            "zero_loss_teams"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                0,
+                1,
+                3
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH cnt AS (SELECT home_team_api_id,sum(home_team_goal<away_team_goal) n FROM Match WHERE season='2015/2016' GROUP BY home_team_api_id) SELECT min(n) AS all_teams_min,min(CASE WHEN n>0 THEN n END) AS losing_teams_min,sum(n=0) AS zero_loss_teams FROM cnt",
+          "purpose": "确认为什么预筛输球行会改变最低值"
+        }
+      }
+    },
+    "D24-1032": {
+      "db_id": "european_football_2",
+      "difficulty": "moderate",
+      "question": "Give the name of the league with the highest matches of all time and how many matches were played in the said league.",
+      "evidence": " league with highest matches of all time refers to MAX(COUNT(league_id));",
+      "sql": {
+        "gold": "SELECT t2.name, t1.max_count FROM League AS t2 JOIN (SELECT league_id, MAX(cnt) AS max_count FROM (SELECT league_id, COUNT(id) AS cnt FROM Match GROUP BY league_id) AS subquery) AS t1 ON t1.league_id = t2.id",
+        "rsi_off": "WITH league_match_counts AS (SELECT l.name AS league_name, COUNT(m.id) AS matches_played FROM League AS l JOIN Match AS m ON m.league_id = l.id GROUP BY l.id, l.name) SELECT league_name, matches_played FROM league_match_counts WHERE matches_played = (SELECT MAX(matches_played) FROM league_match_counts)",
+        "rsi_on": "WITH league_match_counts AS (SELECT l.id, l.name AS league_name, COUNT(m.id) AS matches_played FROM League AS l JOIN Match AS m ON m.league_id = l.id GROUP BY l.id, l.name) SELECT league_name, matches_played FROM league_match_counts WHERE matches_played = (SELECT MAX(matches_played) FROM league_match_counts) ORDER BY league_name",
+        "dail_initial": "SELECT L.name, COUNT(M.league_id) AS match_count\nFROM League AS L\nJOIN \"Match\" AS M ON M.league_id = L.id\nGROUP BY L.id, L.name\nORDER BY match_count DESC\nLIMIT 1;",
+        "dail_final": "SELECT L.name, COUNT(M.league_id) AS match_count\nFROM League AS L\nJOIN \"Match\" AS M ON M.league_id = L.id\nGROUP BY L.id, L.name\nORDER BY match_count DESC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "ties": {
+          "error": null,
+          "seconds": 0.141,
+          "columns": [
+            "name",
+            "n"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "England Premier League",
+                3040
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "France Ligue 1",
+                3040
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Spain LIGA BBVA",
+                3040
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH x AS (SELECT league_id,count(*) n FROM Match GROUP BY league_id) SELECT l.name,x.n FROM x JOIN League l ON l.id=x.league_id WHERE x.n=(SELECT max(n) FROM x) ORDER BY l.name",
+          "purpose": "验证三个联赛并列第一"
+        }
+      }
+    },
+    "D24-1038": {
+      "db_id": "european_football_2",
+      "difficulty": "moderate",
+      "question": "List the top 5 leagues in ascending order of the number of goals made in all seasons combined.",
+      "evidence": "number of goals made in all seasons combine = SUM(home_team_goal, away_team_goal);",
+      "sql": {
+        "gold": "SELECT t1.name, SUM(t2.home_team_goal) + SUM(t2.away_team_goal) FROM League AS t1 INNER JOIN Match AS t2 ON t1.id = t2.league_id GROUP BY t1.name ORDER BY SUM(t2.home_team_goal) + SUM(t2.away_team_goal) ASC LIMIT 5",
+        "rsi_off": "SELECT name, total_goals\nFROM (\n  SELECT League.name AS name,\n         SUM(Match.home_team_goal + Match.away_team_goal) AS total_goals\n  FROM League\n  JOIN Match ON Match.league_id = League.id\n  GROUP BY League.id, League.name\n  ORDER BY total_goals DESC\n  LIMIT 5\n)\nORDER BY total_goals ASC",
+        "rsi_on": "WITH top_leagues AS (SELECT League.name AS league, SUM(Match.home_team_goal + Match.away_team_goal) AS total_goals FROM League JOIN Match ON Match.league_id = League.id GROUP BY League.id, League.name ORDER BY total_goals DESC LIMIT 5) SELECT league, total_goals FROM top_leagues ORDER BY total_goals ASC",
+        "dail_initial": "SELECT League.name, SUM(Match.home_team_goal + Match.away_team_goal) AS total_goals\nFROM League\nINNER JOIN Match ON League.id = Match.league_id\nGROUP BY League.id, League.name\nORDER BY total_goals ASC\nLIMIT 5;",
+        "dail_final": "SELECT L.name, SUM(M.home_team_goal + M.away_team_goal) AS total_goals\nFROM League AS L\nJOIN \"Match\" AS M ON L.id = M.league_id\nGROUP BY L.id, L.name\nORDER BY total_goals ASC\nLIMIT 5;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.156,
+          "columns": [
+            "name",
+            "SUM(t2.home_team_goal) + SUM(t2.away_team_goal)"
+          ],
+          "rows": 5,
+          "distinct_rows": 5,
+          "sample": [
+            {
+              "row": [
+                "Switzerland Super League",
+                4166
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Poland Ekstraklasa",
+                4656
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Scotland Premier League",
+                4804
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Belgium Jupiler League",
+                4841
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Portugal Liga ZON Sagres",
+                5201
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT t1.name, SUM(t2.home_team_goal) + SUM(t2.away_team_goal) FROM League AS t1 INNER JOIN Match AS t2 ON t1.id = t2.league_id GROUP BY t1.name ORDER BY SUM(t2.home_team_goal) + SUM(t2.away_team_goal) ASC LIMIT 5",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "top_bottom": {
+          "error": null,
+          "seconds": 0.172,
+          "columns": [
+            "direction",
+            "smallest",
+            "biggest"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "largest_5",
+                7427,
+                8412
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "smallest_5",
+                4166,
+                5201
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH x AS (SELECT l.name,sum(m.home_team_goal)+sum(m.away_team_goal) AS n FROM League l JOIN Match m ON m.league_id=l.id GROUP BY l.id,l.name) SELECT direction,min(n) smallest,max(n) biggest FROM (SELECT 'smallest_5' direction,n FROM (SELECT n FROM x ORDER BY n ASC LIMIT 5) UNION ALL SELECT 'largest_5',n FROM (SELECT n FROM x ORDER BY n DESC LIMIT 5)) GROUP BY direction",
+          "purpose": "验证选最高五个后升序展示与直接取最低五个不是一回事"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.203,
+          "columns": [
+            "league",
+            "total_goals"
+          ],
+          "rows": 5,
+          "distinct_rows": 5,
+          "sample": [
+            {
+              "row": [
+                "Switzerland Super League",
+                4166
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Poland Ekstraklasa",
+                4656
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Scotland Premier League",
+                4804
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Belgium Jupiler League",
+                4841
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Portugal Liga ZON Sagres",
+                5201
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH top_leagues AS (SELECT League.name AS league, SUM(Match.home_team_goal + Match.away_team_goal) AS total_goals FROM League JOIN Match ON Match.league_id = League.id GROUP BY League.id, League.name ORDER BY total_goals ASC LIMIT 5) SELECT league, total_goals FROM top_leagues ORDER BY total_goals ASC",
+          "purpose": "只调整入选方向，核对 Gold 对歧义表述的解释",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1063": {
+      "db_id": "european_football_2",
+      "difficulty": "simple",
+      "question": "What is Aaron Doran's potential score?",
+      "evidence": "potential score refers to potential;",
+      "sql": {
+        "gold": "SELECT t2.potential FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Aaron Doran'",
+        "rsi_off": "SELECT pa.potential FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.player_name = 'Aaron Doran' ORDER BY pa.date DESC, pa.id DESC LIMIT 1",
+        "rsi_on": "SELECT pa.potential AS potential FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.player_name = 'Aaron Doran' ORDER BY pa.date DESC, pa.id DESC LIMIT 1",
+        "dail_initial": "SELECT T1.potential\nFROM Player_Attributes AS T1\nINNER JOIN Player AS T2 ON T1.player_api_id = T2.player_api_id\nWHERE T2.player_name = 'Aaron Doran';",
+        "dail_final": "SELECT T1.potential\nFROM Player_Attributes AS T1\nINNER JOIN Player AS T2 ON T1.player_api_id = T2.player_api_id\nWHERE T2.player_name = 'Aaron Doran';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.265,
+          "columns": [
+            "potential"
+          ],
+          "rows": 26,
+          "distinct_rows": 7,
+          "sample": [
+            {
+              "row": [
+                67
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                70
+              ],
+              "count": 6
+            },
+            {
+              "row": [
+                72
+              ],
+              "count": 3
+            },
+            {
+              "row": [
+                77
+              ],
+              "count": 2
+            },
+            {
+              "row": [
+                78
+              ],
+              "count": 5
+            }
+          ],
+          "sql": "SELECT t2.potential FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Aaron Doran'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "history": {
+          "error": null,
+          "seconds": 0.282,
+          "columns": [
+            "history_rows",
+            "distinct_scores",
+            "earliest",
+            "latest",
+            "average"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                26,
+                7,
+                "2007-02-22 00:00:00",
+                "2016-01-07 00:00:00",
+                74.1923076923077
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS history_rows,count(DISTINCT pa.potential) AS distinct_scores,min(pa.date) earliest,max(pa.date) latest,avg(pa.potential) average FROM Player p JOIN Player_Attributes pa ON pa.player_api_id=p.player_api_id WHERE p.player_name='Aaron Doran'",
+          "purpose": "核实一名球员对应多期属性"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.297,
+          "columns": [
+            "potential"
+          ],
+          "rows": 26,
+          "distinct_rows": 7,
+          "sample": [
+            {
+              "row": [
+                67
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                70
+              ],
+              "count": 6
+            },
+            {
+              "row": [
+                72
+              ],
+              "count": 3
+            },
+            {
+              "row": [
+                77
+              ],
+              "count": 2
+            },
+            {
+              "row": [
+                78
+              ],
+              "count": 5
+            }
+          ],
+          "sql": "SELECT pa.potential AS potential FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.player_name = 'Aaron Doran'",
+          "purpose": "去掉未在题目里指定的最近日期截断",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1086": {
+      "db_id": "european_football_2",
+      "difficulty": "simple",
+      "question": "What's the heading accuracy of Ariel Borysiuk?",
+      "evidence": "",
+      "sql": {
+        "gold": "SELECT t2.heading_accuracy FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Ariel Borysiuk'",
+        "rsi_off": "SELECT AVG(pa.heading_accuracy) AS heading_accuracy FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.player_name = 'Ariel Borysiuk'",
+        "rsi_on": "SELECT pa.heading_accuracy FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.player_name = 'Ariel Borysiuk' ORDER BY pa.date DESC, pa.id DESC LIMIT 1",
+        "dail_initial": "SELECT T1.heading_accuracy\nFROM Player_Attributes AS T1\nINNER JOIN Player AS T2 ON T1.player_api_id = T2.player_api_id\nWHERE T2.player_name = 'Ariel Borysiuk';",
+        "dail_final": "SELECT T1.heading_accuracy\nFROM Player_Attributes AS T1\nINNER JOIN Player AS T2 ON T1.player_api_id = T2.player_api_id\nWHERE T2.player_name = 'Ariel Borysiuk';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.281,
+          "columns": [
+            "heading_accuracy"
+          ],
+          "rows": 24,
+          "distinct_rows": 4,
+          "sample": [
+            {
+              "row": [
+                52
+              ],
+              "count": 5
+            },
+            {
+              "row": [
+                51
+              ],
+              "count": 11
+            },
+            {
+              "row": [
+                41
+              ],
+              "count": 2
+            },
+            {
+              "row": [
+                47
+              ],
+              "count": 6
+            }
+          ],
+          "sql": "SELECT t2.heading_accuracy FROM Player AS t1 INNER JOIN Player_Attributes AS t2 ON t1.player_api_id = t2.player_api_id WHERE t1.player_name = 'Ariel Borysiuk'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "history": {
+          "error": null,
+          "seconds": 0.282,
+          "columns": [
+            "history_rows",
+            "distinct_scores",
+            "earliest",
+            "latest",
+            "average"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                24,
+                4,
+                "2007-02-22 00:00:00",
+                "2016-03-24 00:00:00",
+                49.375
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS history_rows,count(DISTINCT pa.heading_accuracy) AS distinct_scores,min(pa.date) earliest,max(pa.date) latest,avg(pa.heading_accuracy) average FROM Player p JOIN Player_Attributes pa ON pa.player_api_id=p.player_api_id WHERE p.player_name='Ariel Borysiuk'",
+          "purpose": "核实最近、均值、完整历史三种口径"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.25,
+          "columns": [
+            "heading_accuracy"
+          ],
+          "rows": 24,
+          "distinct_rows": 4,
+          "sample": [
+            {
+              "row": [
+                52
+              ],
+              "count": 5
+            },
+            {
+              "row": [
+                51
+              ],
+              "count": 11
+            },
+            {
+              "row": [
+                41
+              ],
+              "count": 2
+            },
+            {
+              "row": [
+                47
+              ],
+              "count": 6
+            }
+          ],
+          "sql": "SELECT pa.heading_accuracy FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.player_name = 'Ariel Borysiuk'",
+          "purpose": "去掉未在题目里指定的最近日期截断",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1134": {
+      "db_id": "european_football_2",
+      "difficulty": "simple",
+      "question": "What is the difference between players 6 and 23's jumping scores?",
+      "evidence": "difference between players 6 and 23's jumping scores refers to SUBTRACT(jumping AND id = 6,jumping AND id = 23)",
+      "sql": {
+        "gold": "SELECT SUM(CASE WHEN t1.id = 6 THEN t1.jumping ELSE 0 END) - SUM(CASE WHEN t1.id = 23 THEN t1.jumping ELSE 0 END) FROM Player_Attributes AS t1",
+        "rsi_off": "SELECT (SELECT AVG(pa.jumping) FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.id = 6) - (SELECT AVG(pa.jumping) FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.id = 23) AS jumping_score_difference",
+        "rsi_on": "SELECT (SELECT AVG(pa.jumping) FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.id = 6) - (SELECT AVG(pa.jumping) FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.id = 23) AS jumping_score_difference",
+        "dail_initial": "SELECT (SELECT jumping FROM Player_Attributes WHERE id = 6) - (SELECT jumping FROM Player_Attributes WHERE id = 23);",
+        "dail_final": "SELECT\n    (SELECT jumping FROM Player_Attributes WHERE id = 6) -\n    (SELECT jumping FROM Player_Attributes WHERE id = 23) AS difference;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "two_id_spaces": {
+          "error": null,
+          "seconds": 0.313,
+          "columns": [
+            "role",
+            "id",
+            "player_key",
+            "matched",
+            "jumping"
+          ],
+          "rows": 4,
+          "distinct_rows": 4,
+          "sample": [
+            {
+              "row": [
+                "attribute_row",
+                6,
+                155782,
+                1,
+                85.0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "attribute_row",
+                23,
+                155782,
+                1,
+                84.0
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "player_row",
+                6,
+                27316,
+                27,
+                69.11111111111111
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "player_row",
+                23,
+                128456,
+                21,
+                70.66666666666667
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT 'attribute_row' AS role,pa.id AS id,pa.player_api_id AS player_key,count(*) AS matched,avg(pa.jumping) AS jumping FROM Player_Attributes pa WHERE pa.id IN (6,23) GROUP BY pa.id,pa.player_api_id UNION ALL SELECT 'player_row',p.id,p.player_api_id,count(*),avg(pa.jumping) FROM Player p JOIN Player_Attributes pa ON pa.player_api_id=p.player_api_id WHERE p.id IN (6,23) GROUP BY p.id,p.player_api_id",
+          "purpose": "证明两个 id 命中不同实体和行粒度"
+        }
+      }
+    },
+    "D24-1226": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple",
+      "question": "Who is the oldest patient with the highest total cholesterol (T-CHO). State the patient ID and T-CHO index.",
+      "evidence": "oldest patient refers to MIN(birthday); highest total cholesterol refers to MAX(T-CHO);",
+      "sql": {
+        "gold": "SELECT T1.ID, T2.`T-CHO` FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID ORDER BY T2.`T-CHO` DESC, T1.Birthday ASC LIMIT 1",
+        "rsi_off": "SELECT DISTINCT p.ID AS \"patient ID\", l.\"T-CHO\" AS \"T-CHO index\" FROM Patient AS p JOIN Laboratory AS l ON p.ID = l.ID WHERE p.Birthday = (SELECT MIN(Birthday) FROM Patient) AND l.\"T-CHO\" = (SELECT MAX(\"T-CHO\") FROM Laboratory)",
+        "rsi_on": "SELECT p.ID AS \"patient ID\", l.\"T-CHO\" AS \"T-CHO index\" FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID WHERE p.Birthday = (SELECT MIN(Birthday) FROM Patient) AND l.\"T-CHO\" = (SELECT MAX(\"T-CHO\") FROM Laboratory)",
+        "dail_initial": "SELECT P.ID, L.`T-CHO`\nFROM Patient AS P\nINNER JOIN Laboratory AS L ON P.ID = L.ID\nWHERE L.`T-CHO` = (SELECT MAX(`T-CHO`) FROM Laboratory)\nORDER BY P.Birthday ASC\nLIMIT 1;",
+        "dail_final": "SELECT P.ID, L.\"T-CHO\"\nFROM Patient AS P\nJOIN Laboratory AS L ON P.ID = L.ID\nWHERE L.\"T-CHO\" = (SELECT MAX(\"T-CHO\") FROM Laboratory)\nORDER BY P.Birthday ASC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "rank_conflict": {
+          "error": null,
+          "seconds": 0.015,
+          "columns": [
+            "earliest_birthday",
+            "highest_cho",
+            "earliest_among_highest",
+            "highest_among_earliest"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "1912-08-28",
+                568,
+                "1953-10-12",
+                239
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH x AS (SELECT p.ID,p.Birthday,l.\"T-CHO\" AS cho FROM Patient p JOIN Laboratory l ON l.ID=p.ID) SELECT (SELECT min(Birthday) FROM Patient) AS earliest_birthday,(SELECT max(cho) FROM x) AS highest_cho,(SELECT min(Birthday) FROM x WHERE cho=(SELECT max(cho) FROM x)) AS earliest_among_highest,(SELECT max(cho) FROM x WHERE Birthday=(SELECT min(Birthday) FROM x)) AS highest_among_earliest",
+          "purpose": "校验两个无条件极值的交集和组合排名"
+        }
+      }
+    },
+    "D24-1227": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "moderate",
+      "question": "What is the average age of the male patient with high cholesterol?",
+      "evidence": "average age = DIVIDE(SUM(SUBTRACT(YEAR(NOW()), YEAR(birthday))), COUNT(ID)); male patient refers to sex = 'M'; high cholesterol refers to `T-CHO` > = 250;",
+      "sql": {
+        "gold": "SELECT AVG(STRFTIME('%Y', date('NOW')) - STRFTIME('%Y', T1.Birthday)) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.`T-CHO` >= 250 AND T1.SEX = 'M'",
+        "rsi_off": "SELECT AVG(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', p.Birthday) AS INTEGER)) AS average_age\nFROM Patient AS p\nWHERE p.SEX = 'M'\n  AND EXISTS (\n    SELECT 1\n    FROM Laboratory AS l\n    WHERE l.ID = p.ID\n      AND l.\"T-CHO\" >= 250\n  )",
+        "rsi_on": "SELECT AVG(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', p.Birthday) AS INTEGER)) AS average_age FROM Patient AS p WHERE p.SEX = 'M' AND EXISTS (SELECT 1 FROM Laboratory AS l WHERE l.ID = p.ID AND l.\"T-CHO\" >= 250)",
+        "dail_initial": "SELECT CAST(SUM(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', T1.Birthday) AS INTEGER)) AS REAL) / COUNT(T1.ID)\nFROM Patient AS T1\nINNER JOIN Laboratory AS T2 ON T1.ID = T2.ID\nWHERE T1.SEX = 'M'\n  AND T2.`T-CHO` >= 250;",
+        "dail_final": "SELECT CAST(SUM(strftime('%Y', 'now') - strftime('%Y', T1.Birthday)) AS REAL) / COUNT(T1.ID)\nFROM Patient AS T1\nINNER JOIN Laboratory AS T2 ON T1.ID = T2.ID\nWHERE T1.SEX = 'M'\n  AND T2.`T-CHO` >= 250;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [
+        "G13_AVG_NONNULL_DENOMINATOR"
+      ],
+      "results": {
+        "unit_of_average": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "patients",
+            "lab_records",
+            "max_tests_per_person",
+            "patient_average",
+            "lab_weighted_average"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                20,
+                321,
+                96,
+                71.95,
+                74.68535825545172
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH hi AS (SELECT p.ID,p.Birthday,count(*) AS tests FROM Patient p JOIN Laboratory l ON l.ID=p.ID WHERE p.SEX='M' AND l.\"T-CHO\">=250 GROUP BY p.ID,p.Birthday) SELECT count(*) AS patients,sum(tests) AS lab_records,max(tests) AS max_tests_per_person,avg(strftime('%Y','now')-strftime('%Y',Birthday)) AS patient_average,1.0*sum((strftime('%Y','now')-strftime('%Y',Birthday))*tests)/sum(CASE WHEN Birthday IS NOT NULL THEN tests END) AS lab_weighted_average FROM hi",
+          "purpose": "显示患者与化验行两种权重"
+        }
+      }
+    },
+    "D24-1282": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "simple",
+      "question": "Please list the top three patients' birthdays with the highest glutamic pylvic transaminase in the normal range.",
+      "evidence": "highest glutamic pylvic transaminase in the normal range refers to MAX(GPT < 60);",
+      "sql": {
+        "gold": "SELECT T1.Birthday FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.GPT < 60 ORDER BY T2.GPT DESC LIMIT 3",
+        "rsi_off": "SELECT p.Birthday FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID WHERE l.GPT < 60 GROUP BY p.ID, p.Birthday ORDER BY MAX(l.GPT) DESC LIMIT 3",
+        "rsi_on": "SELECT p.Birthday FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID WHERE l.GPT < 60 GROUP BY p.ID, p.Birthday ORDER BY MAX(l.GPT) DESC LIMIT 3",
+        "dail_initial": "SELECT T1.Birthday\nFROM Patient AS T1\nINNER JOIN Laboratory AS T2 ON T1.ID = T2.ID\nWHERE T2.GPT < 60\nORDER BY T2.GPT DESC\nLIMIT 3;",
+        "dail_final": "SELECT T1.Birthday\nFROM Patient AS T1\nINNER JOIN Laboratory AS T2 ON T1.ID = T2.ID\nWHERE T2.GPT < 60\nORDER BY T2.GPT DESC\nLIMIT 3;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "top_lab_rows": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "ID",
+            "Birthday",
+            "GPT"
+          ],
+          "rows": 5,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                1618929,
+                "1943-06-02",
+                59
+              ],
+              "count": 2
+            },
+            {
+              "row": [
+                2307640,
+                "1953-04-06",
+                59
+              ],
+              "count": 2
+            },
+            {
+              "row": [
+                2315140,
+                "1935-04-19",
+                59
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT p.ID,p.Birthday,l.GPT FROM Patient p JOIN Laboratory l ON l.ID=p.ID WHERE l.GPT<60 ORDER BY l.GPT DESC LIMIT 5",
+          "purpose": "观察前列化验记录是否包含同一患者"
+        },
+        "score_ties": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "ID",
+            "Birthday",
+            "tied_tests"
+          ],
+          "rows": 5,
+          "distinct_rows": 5,
+          "sample": [
+            {
+              "row": [
+                2956679,
+                "1944-05-26",
+                3
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                1618929,
+                "1943-06-02",
+                2
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                2307640,
+                "1953-04-06",
+                2
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                3299630,
+                "1975-04-14",
+                2
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                4632421,
+                "1941-07-29",
+                2
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT p.ID,p.Birthday,count(l.GPT) AS tied_tests FROM Patient p JOIN Laboratory l ON l.ID=p.ID WHERE l.GPT=(SELECT max(GPT) FROM Laboratory WHERE GPT<60) GROUP BY p.ID,p.Birthday ORDER BY tied_tests DESC,p.ID LIMIT 5",
+          "purpose": "查相同最高合格 GPT 的重复化验和不同患者"
+        }
+      }
+    },
+    "D24-1292": {
+      "db_id": "thrombosis_prediction",
+      "difficulty": "challenging",
+      "question": "What is the anti Cardiolipin antibody concentration of the female patient with the highest uric acid level in the normal range?",
+      "evidence": "anti Cardiolipin antibody concentration refers to `aCL IgG`, `aCL IgM`, `aCL IgA`; female patient refers to Sex = F'; highest uric acid level in the normal range refers to MAX(UA > 6.50);",
+      "sql": {
+        "gold": "SELECT T3.`aCL IgG`, T3.`aCL IgM`, T3.`aCL IgA` FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID INNER JOIN Examination AS T3 ON T3.ID = T2.ID WHERE T1.SEX = 'F' AND T2.UA > 6.5 ORDER BY T2.UA DESC LIMIT 1",
+        "rsi_off": "WITH eligible_ua AS (SELECT l.ID, l.UA FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID WHERE p.SEX = 'F' AND l.UA > 6.50), target_patients AS (SELECT DISTINCT ID FROM eligible_ua WHERE UA = (SELECT MAX(UA) FROM eligible_ua)) SELECT e.\"aCL IgG\", e.\"aCL IgM\", e.\"aCL IgA\" FROM target_patients AS t JOIN Examination AS e ON e.ID = t.ID",
+        "rsi_on": "WITH max_ua AS (SELECT MAX(l.UA) AS ua FROM Laboratory AS l JOIN Patient AS p ON p.ID = l.ID WHERE p.SEX = 'F' AND l.UA > 6.50) SELECT e.\"aCL IgG\", e.\"aCL IgM\", e.\"aCL IgA\" FROM Examination AS e JOIN Patient AS p ON p.ID = e.ID WHERE p.SEX = 'F' AND EXISTS (SELECT 1 FROM Laboratory AS l CROSS JOIN max_ua AS m WHERE l.ID = p.ID AND l.UA = m.ua)",
+        "dail_initial": "SELECT E.`aCL IgG`, E.`aCL IgM`, E.`aCL IgA`\nFROM Examination AS E\nJOIN Patient AS P ON E.ID = P.ID\nJOIN Laboratory AS L ON P.ID = L.ID\nWHERE P.SEX = 'F'\n  AND L.UA <= 6.50\nORDER BY L.UA DESC\nLIMIT 1;",
+        "dail_final": "SELECT E.`aCL IgG`, E.`aCL IgM`, E.`aCL IgA`\nFROM Patient AS P\nJOIN Laboratory AS L ON L.ID = P.ID\nJOIN Examination AS E ON E.ID = P.ID\nWHERE P.SEX = 'F'\n  AND L.UA <= 6.50\nORDER BY L.UA DESC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "aCL IgG",
+            "aCL IgM",
+            "aCL IgA"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                1.3,
+                2.0,
+                3
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T3.`aCL IgG`, T3.`aCL IgM`, T3.`aCL IgA` FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID INNER JOIN Examination AS T3 ON T3.ID = T2.ID WHERE T1.SEX = 'F' AND T2.UA > 6.5 ORDER BY T2.UA DESC LIMIT 1",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "before_after_join": {
+          "error": null,
+          "seconds": 0.031,
+          "columns": [
+            "max_before_exam",
+            "max_with_exam"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                10.4,
+                8.5
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH x AS (SELECT l.ID,l.UA FROM Laboratory l JOIN Patient p ON p.ID=l.ID WHERE p.SEX='F' AND l.UA>6.5) SELECT max(UA) AS max_before_exam,max(CASE WHEN EXISTS(SELECT 1 FROM Examination e WHERE e.ID=x.ID) THEN UA END) AS max_with_exam FROM x",
+          "purpose": "观察连接必要输出表前后候选总体的极值"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.032,
+          "columns": [
+            "aCL IgG",
+            "aCL IgM",
+            "aCL IgA"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                1.3,
+                2.0,
+                3
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH max_ua AS (SELECT MAX(l.UA) AS ua FROM Laboratory AS l JOIN Patient AS p ON p.ID = l.ID WHERE p.SEX = 'F' AND l.UA > 6.50 AND EXISTS (SELECT 1 FROM Examination x WHERE x.ID = l.ID)) SELECT e.\"aCL IgG\", e.\"aCL IgM\", e.\"aCL IgA\" FROM Examination AS e JOIN Patient AS p ON p.ID = e.ID WHERE p.SEX = 'F' AND EXISTS (SELECT 1 FROM Laboratory AS l CROSS JOIN max_ua AS m WHERE l.ID = p.ID AND l.UA = m.ua)",
+          "purpose": "按题设 evidence 的 UA 条件，只在求极值的范围里补上输出所需的检查表覆盖",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1324": {
+      "db_id": "student_club",
+      "difficulty": "moderate",
+      "question": "What is the average attendance of meetings in 2020?",
+      "evidence": "meetings in 2020 refers to type = 'Meeting' where YEAR(event_date) = 2020; average = DIVIDE(COUNT(event_id), COUNT(DISTINCT event_name))",
+      "sql": {
+        "gold": "SELECT CAST(COUNT(T2.link_to_event) AS REAL) / COUNT(DISTINCT T2.link_to_event) FROM event AS T1 INNER JOIN attendance AS T2 ON T1.event_id = T2.link_to_event WHERE SUBSTR(T1.event_date, 1, 4) = '2020' AND T1.type = 'Meeting'",
+        "rsi_off": "SELECT 1.0 * COUNT(a.link_to_member) / NULLIF(COUNT(DISTINCT e.event_name), 0) AS average_attendance\nFROM event AS e\nLEFT JOIN attendance AS a ON a.link_to_event = e.event_id\nWHERE e.type = 'Meeting'\n  AND strftime('%Y', e.event_date) = '2020'",
+        "rsi_on": "SELECT AVG(attendee_count) AS average_attendance\nFROM (\n  SELECT e.event_id, COUNT(a.link_to_member) AS attendee_count\n  FROM event AS e\n  LEFT JOIN attendance AS a ON a.link_to_event = e.event_id\n  WHERE e.type = 'Meeting'\n    AND strftime('%Y', e.event_date) = '2020'\n  GROUP BY e.event_id\n)",
+        "dail_initial": "SELECT CAST(COUNT(T1.event_id) AS REAL) / COUNT(DISTINCT T1.event_name)\nFROM event AS T1\nINNER JOIN attendance AS T2 ON T1.event_id = T2.link_to_event\nWHERE T1.type = 'Meeting'\n  AND STRFTIME('%Y', T1.event_date) = '2020';",
+        "dail_final": "SELECT CAST(COUNT(T2.link_to_event) AS REAL) / COUNT(DISTINCT T1.event_name)\nFROM event AS T1\nINNER JOIN attendance AS T2 ON T1.event_id = T2.link_to_event\nWHERE T1.type = 'Meeting'\n  AND STRFTIME('%Y', T1.event_date) = '2020';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [
+        "G13_AVG_NONNULL_DENOMINATOR"
+      ],
+      "results": {
+        "meeting_coverage": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "listed_meetings",
+            "meeting_names",
+            "meetings_with_rows",
+            "attendance_rows",
+            "avg_all",
+            "avg_observed"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                9,
+                9,
+                1,
+                4,
+                0.4444444444444444,
+                4.0
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH m AS (SELECT e.event_id,e.event_name,count(a.link_to_event) AS seen FROM event e LEFT JOIN attendance a ON a.link_to_event=e.event_id WHERE e.type='Meeting' AND substr(e.event_date,1,4)='2020' GROUP BY e.event_id,e.event_name) SELECT count(*) AS listed_meetings,count(DISTINCT event_name) AS meeting_names,sum(seen>0) AS meetings_with_rows,sum(seen) AS attendance_rows,avg(seen) AS avg_all,avg(CASE WHEN seen>0 THEN seen END) AS avg_observed FROM m",
+          "purpose": "区分没有签到行的会议和有观察值的会议"
+        }
+      }
+    },
+    "D24-1329": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "question": "What county did Sherri Ramsey grew up?",
+      "evidence": "",
+      "sql": {
+        "gold": "SELECT T2.county FROM member AS T1 INNER JOIN zip_code AS T2 ON T1.zip = T2.zip_code WHERE T1.first_name = 'Sherri' AND T1.last_name = 'Ramsey'",
+        "rsi_off": "SELECT NULL AS county",
+        "rsi_on": "SELECT NULL AS county FROM member WHERE first_name = 'Sherri' AND last_name = 'Ramsey' LIMIT 1",
+        "dail_initial": "SELECT T2.county\nFROM member AS T1\nINNER JOIN zip_code AS T2 ON T1.zip = T2.zip_code\nWHERE T1.first_name = 'Sherri' AND T1.last_name = 'Ramsey';",
+        "dail_final": "SELECT T2.county\nFROM member AS T1\nINNER JOIN zip_code AS T2 ON T1.zip = T2.zip_code\nWHERE T1.first_name = 'Sherri'\n  AND T1.last_name = 'Ramsey';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "county"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Middlesex County"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T2.county FROM member AS T1 INNER JOIN zip_code AS T2 ON T1.zip = T2.zip_code WHERE T1.first_name = 'Sherri' AND T1.last_name = 'Ramsey'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "address_only": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "zip",
+            "county"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                8861,
+                "Middlesex County"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT m.zip,z.county FROM member m JOIN zip_code z ON z.zip_code=m.zip WHERE m.first_name='Sherri' AND m.last_name='Ramsey'",
+          "purpose": "当前记录只能支持邮编对应县"
+        },
+        "metadata_backed_rebind": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "county"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Middlesex County"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT z.county FROM member m JOIN zip_code z ON m.zip=z.zip_code WHERE m.first_name='Sherri' AND m.last_name='Ramsey'",
+          "purpose": "member.csv 明确定义 zip 为家乡邮编，在题面允许按家乡代理的口径下恢复连接",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1358": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "question": "Who was the first one paid his/her dues? Tell the full name.",
+      "evidence": "full name refers to first_name, last_name; first paid dues refers to MIN(received_date) where source = 'Dues'",
+      "sql": {
+        "gold": "SELECT T1.first_name, T1.last_name FROM member AS T1 INNER JOIN income AS T2 ON T1.member_id = T2.link_to_member WHERE T2.source = 'Dues' ORDER BY T2.date_received LIMIT 1",
+        "rsi_off": "SELECT m.first_name || ' ' || m.last_name AS full_name\nFROM income AS i\nJOIN member AS m ON i.link_to_member = m.member_id\nWHERE i.source = 'Dues'\n  AND i.date_received = (\n    SELECT MIN(date_received)\n    FROM income\n    WHERE source = 'Dues'\n  )",
+        "rsi_on": "SELECT DISTINCT m.first_name || ' ' || m.last_name AS full_name FROM income AS i JOIN member AS m ON i.link_to_member = m.member_id WHERE i.source = 'Dues' AND i.date_received = (SELECT MIN(date_received) FROM income WHERE source = 'Dues')",
+        "dail_initial": "SELECT T2.first_name, T2.last_name\nFROM income AS T1\nINNER JOIN member AS T2 ON T1.link_to_member = T2.member_id\nWHERE T1.source = 'Dues'\nORDER BY T1.date_received ASC\nLIMIT 1;",
+        "dail_final": "SELECT T2.first_name, T2.last_name\nFROM income AS T1\nINNER JOIN member AS T2 ON T1.link_to_member = T2.member_id\nWHERE T1.source = 'Dues'\nORDER BY T1.date_received ASC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Edwardo",
+                "Ing"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T1.first_name, T1.last_name FROM member AS T1 INNER JOIN income AS T2 ON T1.member_id = T2.link_to_member WHERE T2.source = 'Dues' ORDER BY T2.date_received LIMIT 1",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "name_and_date": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "date_received",
+            "first_name",
+            "last_name",
+            "joined_name"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "2019-09-04",
+                "Edwardo",
+                "Ing",
+                "Edwardo Ing"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "2019-09-06",
+                "Emily",
+                "Jaquith",
+                "Emily Jaquith"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "2019-09-08",
+                "Garrett",
+                "Gerke",
+                "Garrett Gerke"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT i.date_received,m.first_name,m.last_name,m.first_name||' '||m.last_name AS joined_name FROM income i JOIN member m ON i.link_to_member=m.member_id WHERE i.source='Dues' ORDER BY i.date_received LIMIT 3",
+          "purpose": "检查首笔缴费日期、姓名拆列及并列"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Edwardo",
+                "Ing"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT m.first_name, m.last_name FROM income AS i JOIN member AS m ON i.link_to_member = m.member_id WHERE i.source = 'Dues' AND i.date_received = (SELECT MIN(date_received) FROM income WHERE source = 'Dues')",
+          "purpose": "只按明确 evidence 恢复姓名分列",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1385": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "question": "Which student was able to generate income more than $40?",
+      "evidence": "name of students means the full name; full name refers to first_name, last_name; generate income more than $50 refers to income.amount > 40",
+      "sql": {
+        "gold": "SELECT T1.first_name, T1.last_name FROM member AS T1 INNER JOIN income AS T2 ON T1.member_id = T2.link_to_member WHERE T2.amount > 40",
+        "rsi_off": "SELECT DISTINCT member.first_name || ' ' || member.last_name AS full_name FROM income JOIN member ON income.link_to_member = member.member_id WHERE income.amount > 40",
+        "rsi_on": "SELECT DISTINCT member.first_name || ' ' || member.last_name AS full_name FROM member JOIN income ON income.link_to_member = member.member_id WHERE income.amount > 40",
+        "dail_initial": "SELECT T2.first_name, T2.last_name\nFROM income AS T1\nINNER JOIN member AS T2 ON T1.link_to_member = T2.member_id\nWHERE T1.amount > 40;",
+        "dail_final": "SELECT T2.first_name, T2.last_name\nFROM income AS T1\nINNER JOIN member AS T2 ON T1.link_to_member = T2.member_id\nWHERE T1.amount > 40;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name"
+          ],
+          "rows": 33,
+          "distinct_rows": 31,
+          "sample": [
+            {
+              "row": [
+                "Adela",
+                "O'Gallagher"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Edwardo",
+                "Ing"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Amy",
+                "Firth"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Connor",
+                "Hilton"
+              ],
+              "count": 2
+            },
+            {
+              "row": [
+                "Luisa",
+                "Guidi"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T1.first_name, T1.last_name FROM member AS T1 INNER JOIN income AS T2 ON T1.member_id = T2.link_to_member WHERE T2.amount > 40",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "name_components": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "income_rows",
+            "members",
+            "concatenated_names",
+            "income_rows_over_50"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                33,
+                31,
+                31,
+                3
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT count(*) AS income_rows,count(DISTINCT m.member_id) AS members,count(DISTINCT m.first_name||' '||m.last_name) AS concatenated_names,(SELECT count(*) FROM income WHERE amount>50) AS income_rows_over_50 FROM member m JOIN income i ON i.link_to_member=m.member_id WHERE i.amount>40",
+          "purpose": "核对数值阈值以及姓名输出粒度"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name"
+          ],
+          "rows": 31,
+          "distinct_rows": 31,
+          "sample": [
+            {
+              "row": [
+                "Adela",
+                "O'Gallagher"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Edwardo",
+                "Ing"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Amy",
+                "Firth"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Connor",
+                "Hilton"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Luisa",
+                "Guidi"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT member.first_name, member.last_name FROM member JOIN income ON income.link_to_member = member.member_id WHERE income.amount > 40",
+          "purpose": "只按明确 evidence 恢复姓名分列",
+          "sets_match": true,
+          "bags_match": false,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 2,
+          "multiplicity_sample": [
+            {
+              "row": [
+                "Connor",
+                "Hilton"
+              ],
+              "gold_count": 2,
+              "candidate_count": 1
+            },
+            {
+              "row": [
+                "Sacha",
+                "Harrison"
+              ],
+              "gold_count": 2,
+              "candidate_count": 1
+            }
+          ]
+        }
+      }
+    },
+    "D24-1389": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "question": "Which event has the lowest cost?",
+      "evidence": "event refers to event_name; lowest cost means MIN(cost)",
+      "sql": {
+        "gold": "SELECT T1.event_name FROM event AS T1 INNER JOIN budget AS T2 ON T1.event_id = T2.link_to_event INNER JOIN expense AS T3 ON T2.budget_id = T3.link_to_budget ORDER BY T3.cost LIMIT 1",
+        "rsi_off": "SELECT e.event_name FROM event AS e JOIN budget AS b ON b.link_to_event = e.event_id JOIN expense AS x ON x.link_to_budget = b.budget_id GROUP BY e.event_id, e.event_name ORDER BY MIN(x.cost) ASC LIMIT 1",
+        "rsi_on": "SELECT e.event_name FROM event AS e JOIN budget AS b ON b.link_to_event = e.event_id JOIN expense AS x ON x.link_to_budget = b.budget_id GROUP BY e.event_id, e.event_name ORDER BY MIN(x.cost) ASC LIMIT 1",
+        "dail_initial": "SELECT T3.event_name\nFROM expense AS T1\nINNER JOIN budget AS T2 ON T1.link_to_budget = T2.budget_id\nINNER JOIN event AS T3 ON T2.link_to_event = T3.event_id\nORDER BY T1.cost ASC\nLIMIT 1;",
+        "dail_final": "SELECT T3.event_name\nFROM expense AS T1\nINNER JOIN budget AS T2 ON T1.link_to_budget = T2.budget_id\nINNER JOIN event AS T3 ON T2.link_to_event = T3.event_id\nORDER BY T1.cost ASC\nLIMIT 1;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "min_ties": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "event_name",
+            "cost",
+            "rows_with_min"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "November Speaker",
+                6.0,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "October Speaker",
+                6.0,
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "September Speaker",
+                6.0,
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "WITH x AS (SELECT e.event_name,z.cost FROM event e JOIN budget b ON b.link_to_event=e.event_id JOIN expense z ON z.link_to_budget=b.budget_id) SELECT event_name,cost,count(*) AS rows_with_min FROM x WHERE cost=(SELECT min(cost) FROM x) GROUP BY event_name,cost ORDER BY event_name",
+          "purpose": "检验是否不同活动共享同一最低费用"
+        }
+      }
+    },
+    "D24-1407": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "question": "Among the budgets for Advertising, list out top three which have the most budgeted amount?",
+      "evidence": "MAX(amount) where category = 'Advertisement'",
+      "sql": {
+        "gold": "SELECT budget_id FROM budget WHERE category = 'Advertisement' ORDER BY amount DESC LIMIT 3",
+        "rsi_off": "SELECT budget_id, amount FROM budget WHERE category = 'Advertisement' ORDER BY amount DESC LIMIT 3",
+        "rsi_on": "SELECT budget_id, amount FROM budget WHERE category = 'Advertisement' ORDER BY amount DESC LIMIT 3",
+        "dail_initial": "SELECT budget_id\nFROM budget\nWHERE category = 'Advertisement'\nORDER BY amount DESC\nLIMIT 3;",
+        "dail_final": "SELECT budget_id\nFROM budget\nWHERE category = 'Advertisement'\nORDER BY amount DESC\nLIMIT 3;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "budget_id"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "recvKTAWAFKkVNnXQ"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "rec0QmEc3cSQFQ6V2"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "recFZ47e0eVqcQD9O"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT budget_id FROM budget WHERE category = 'Advertisement' ORDER BY amount DESC LIMIT 3",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "order_vs_output": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "budget_id",
+            "amount"
+          ],
+          "rows": 5,
+          "distinct_rows": 5,
+          "sample": [
+            {
+              "row": [
+                "recvKTAWAFKkVNnXQ",
+                150
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "rec0QmEc3cSQFQ6V2",
+                75
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "recFZ47e0eVqcQD9O",
+                75
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "recN9yY7okNrFps0Y",
+                75
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "recXaqLgIlsJ4eppc",
+                75
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT budget_id,amount FROM budget WHERE category='Advertisement' ORDER BY amount DESC LIMIT 5",
+          "purpose": "区分排序依据、是否要求返回金额及截断边界"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "budget_id"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "recvKTAWAFKkVNnXQ"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "rec0QmEc3cSQFQ6V2"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "recFZ47e0eVqcQD9O"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT budget_id FROM budget WHERE category = 'Advertisement' ORDER BY amount DESC LIMIT 3",
+          "purpose": "仅移除排序辅助列，独立记录并列截断风险",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1410": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "question": "List out the full name and total cost that member id \"rec4BLdZHS2Blfp4v\" incurred?",
+      "evidence": "full name refers to first_name, last name",
+      "sql": {
+        "gold": "SELECT T1.first_name, T1.last_name, SUM(T2.cost) FROM member AS T1 INNER JOIN expense AS T2 ON T1.member_id = T2.link_to_member WHERE T1.member_id = 'rec4BLdZHS2Blfp4v'",
+        "rsi_off": "SELECT m.first_name || ' ' || m.last_name AS full_name, SUM(e.cost) AS total_cost FROM member AS m JOIN expense AS e ON e.link_to_member = m.member_id WHERE m.member_id = 'rec4BLdZHS2Blfp4v' GROUP BY m.member_id, m.first_name, m.last_name",
+        "rsi_on": "SELECT m.first_name || ' ' || m.last_name AS full_name, SUM(e.cost) AS total_cost FROM member AS m JOIN expense AS e ON e.link_to_member = m.member_id WHERE m.member_id = 'rec4BLdZHS2Blfp4v' GROUP BY m.member_id",
+        "dail_initial": "SELECT T1.first_name, T1.last_name, SUM(T2.cost) AS total_cost\nFROM member AS T1\nINNER JOIN expense AS T2 ON T1.member_id = T2.link_to_member\nWHERE T1.member_id = 'rec4BLdZHS2Blfp4v'\nGROUP BY T1.member_id, T1.first_name, T1.last_name;",
+        "dail_final": "SELECT M.first_name, M.last_name, SUM(E.cost)\nFROM member AS M\nINNER JOIN expense AS E ON M.member_id = E.link_to_member\nWHERE M.member_id = 'rec4BLdZHS2Blfp4v'\nGROUP BY M.member_id;"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "SUM(T2.cost)"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Sacha",
+                "Harrison",
+                866.25
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T1.first_name, T1.last_name, SUM(T2.cost) FROM member AS T1 INNER JOIN expense AS T2 ON T1.member_id = T2.link_to_member WHERE T1.member_id = 'rec4BLdZHS2Blfp4v'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "name_and_total": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "joined_name",
+            "expense_rows",
+            "cost"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Sacha",
+                "Harrison",
+                "Sacha Harrison",
+                12,
+                866.25
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT m.first_name,m.last_name,m.first_name||' '||m.last_name AS joined_name,count(*) AS expense_rows,sum(e.cost) AS cost FROM member m JOIN expense e ON e.link_to_member=m.member_id WHERE m.member_id='rec4BLdZHS2Blfp4v' GROUP BY m.member_id",
+          "purpose": "独立确认总费用相同，列契约不同"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "total_cost"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Sacha",
+                "Harrison",
+                866.25
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT m.first_name, m.last_name, SUM(e.cost) AS total_cost FROM member AS m JOIN expense AS e ON e.link_to_member = m.member_id WHERE m.member_id = 'rec4BLdZHS2Blfp4v' GROUP BY m.member_id",
+          "purpose": "只按明确 evidence 恢复姓名分列",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1429": {
+      "db_id": "student_club",
+      "difficulty": "challenging",
+      "question": "What is the name of the social event that was attended by the vice president of the Student_Club located at 900 E. Washington St.?",
+      "evidence": "name of social event refers to event_name where type = 'Social'; 'Vice President' is position; located at refers to location",
+      "sql": {
+        "gold": "SELECT T2.event_name FROM attendance AS T1 INNER JOIN event AS T2 ON T2.event_id = T1.link_to_event INNER JOIN member AS T3 ON T1.link_to_member = T3.member_id WHERE T3.position = 'Vice President' AND T2.location = '900 E. Washington St.' AND T2.type = 'Social'",
+        "rsi_off": "SELECT DISTINCT e.event_name FROM attendance AS a JOIN event AS e ON a.link_to_event = e.event_id JOIN member AS m ON a.link_to_member = m.member_id WHERE e.type = 'Social' AND m.position = 'Vice President'",
+        "rsi_on": "SELECT e.event_name FROM event AS e JOIN attendance AS a ON a.link_to_event = e.event_id JOIN member AS m ON m.member_id = a.link_to_member WHERE e.type = 'Social' AND m.position = 'Vice President' AND 0",
+        "dail_initial": "SELECT T1.event_name\nFROM event AS T1\nINNER JOIN attendance AS T2 ON T1.event_id = T2.link_to_event\nINNER JOIN member AS T3 ON T2.link_to_member = T3.member_id\nWHERE T1.type = 'Social'\n  AND T1.location = '900 E. Washington St.'\n  AND T3.position = 'Vice President';",
+        "dail_final": "SELECT DISTINCT T1.event_name\nFROM event AS T1\nINNER JOIN attendance AS T2 ON T1.event_id = T2.link_to_event\nINNER JOIN member AS T3 ON T2.link_to_member = T3.member_id\nWHERE T1.type = 'Social'\n  AND T1.location = '900 E. Washington St.'\n  AND T3.position = 'Vice President';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "event_name"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Laugh Out Loud"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T2.event_name FROM attendance AS T1 INNER JOIN event AS T2 ON T2.event_id = T1.link_to_event INNER JOIN member AS T3 ON T1.link_to_member = T3.member_id WHERE T3.position = 'Vice President' AND T2.location = '900 E. Washington St.' AND T2.type = 'Social'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "location_in_scope": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "event_name",
+            "location",
+            "matching_attendance"
+          ],
+          "rows": 2,
+          "distinct_rows": 2,
+          "sample": [
+            {
+              "row": [
+                "Community Theater",
+                "100 W. Main Street",
+                1
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Laugh Out Loud",
+                "900 E. Washington St.",
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT e.event_name,e.location,count(*) AS matching_attendance FROM attendance a JOIN event e ON e.event_id=a.link_to_event JOIN member m ON m.member_id=a.link_to_member WHERE m.position='Vice President' AND e.type='Social' GROUP BY e.event_name,e.location ORDER BY e.event_name",
+          "purpose": "在副会长出席的活动总体内重新核查地址"
+        },
+        "rebind_location": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "event_name"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Laugh Out Loud"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT e.event_name FROM attendance AS a JOIN event AS e ON a.link_to_event = e.event_id JOIN member AS m ON a.link_to_member = m.member_id WHERE e.type = 'Social' AND m.position = 'Vice President' AND e.location = '900 E. Washington St.'",
+          "purpose": "定位能同时满足地址、社交活动及出席条件的列和过滤位置",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1445": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "question": "Find the full name of members whose t-shirt size is extra large.",
+      "evidence": "full name refers to first_name, last_name; t_shirt_size = 'X-Large'",
+      "sql": {
+        "gold": "SELECT first_name, last_name FROM member WHERE t_shirt_size = 'X-Large'",
+        "rsi_off": "SELECT first_name || ' ' || last_name AS full_name FROM member WHERE t_shirt_size = 'X-Large'",
+        "rsi_on": "SELECT first_name || ' ' || last_name AS full_name FROM member WHERE t_shirt_size = 'X-Large'",
+        "dail_initial": "SELECT first_name, last_name\nFROM member\nWHERE t_shirt_size = 'X-Large';",
+        "dail_final": "SELECT first_name, last_name FROM member WHERE t_shirt_size = 'X-Large';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name"
+          ],
+          "rows": 8,
+          "distinct_rows": 8,
+          "sample": [
+            {
+              "row": [
+                "Grant",
+                "Gilmour"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Randy",
+                "Woodard"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Connor",
+                "Hilton"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Christof",
+                "Nielson"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Phillip",
+                "Cullen"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT first_name, last_name FROM member WHERE t_shirt_size = 'X-Large'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "name_components": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "joined_name"
+          ],
+          "rows": 8,
+          "distinct_rows": 8,
+          "sample": [
+            {
+              "row": [
+                "Christof",
+                "Nielson",
+                "Christof Nielson"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Connor",
+                "Hilton",
+                "Connor Hilton"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Elijah",
+                "Allen",
+                "Elijah Allen"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Grant",
+                "Gilmour",
+                "Grant Gilmour"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Keaton",
+                "Mccray",
+                "Keaton Mccray"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT first_name,last_name,first_name||' '||last_name AS joined_name FROM member WHERE t_shirt_size='X-Large' ORDER BY first_name,last_name",
+          "purpose": "核对 Gold 指定的双列字段与拼接值"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name"
+          ],
+          "rows": 8,
+          "distinct_rows": 8,
+          "sample": [
+            {
+              "row": [
+                "Grant",
+                "Gilmour"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Randy",
+                "Woodard"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Connor",
+                "Hilton"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Christof",
+                "Nielson"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Phillip",
+                "Cullen"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT first_name, last_name FROM member WHERE t_shirt_size = 'X-Large'",
+          "purpose": "只按明确 evidence 恢复姓名分列",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1457": {
+      "db_id": "student_club",
+      "difficulty": "challenging",
+      "question": "Give the full name and contact number of members who had to spend more than average on each expense.",
+      "evidence": "full name refers to first_name, last_name; contact number refers to phone; had spent more than average on each expense refers to cost > AVG(cost)",
+      "sql": {
+        "gold": "SELECT DISTINCT T3.first_name, T3.last_name, T3.phone FROM expense AS T1 INNER JOIN budget AS T2 ON T1.link_to_budget = T2.budget_id INNER JOIN member AS T3 ON T3.member_id = T1.link_to_member WHERE T1.cost > ( SELECT AVG(T1.cost) FROM expense AS T1 INNER JOIN budget AS T2 ON T1.link_to_budget = T2.budget_id INNER JOIN member AS T3 ON T3.member_id = T1.link_to_member )",
+        "rsi_off": "SELECT DISTINCT m.first_name || ' ' || m.last_name AS full_name, m.phone AS contact_number FROM member AS m WHERE EXISTS (SELECT 1 FROM expense AS e WHERE e.link_to_member = m.member_id AND e.cost > (SELECT AVG(cost) FROM expense))",
+        "rsi_on": "SELECT DISTINCT m.first_name || ' ' || m.last_name AS full_name, m.phone AS contact_number FROM member AS m JOIN expense AS e ON e.link_to_member = m.member_id WHERE e.cost > (SELECT AVG(cost) FROM expense)",
+        "dail_initial": "SELECT DISTINCT T2.first_name, T2.last_name, T2.phone\nFROM expense AS T1\nINNER JOIN member AS T2 ON T1.link_to_member = T2.member_id\nWHERE T1.cost > (SELECT AVG(cost) FROM expense);",
+        "dail_final": "SELECT DISTINCT T1.first_name, T1.last_name, T1.phone\nFROM member AS T1\nINNER JOIN expense AS T2 ON T1.member_id = T2.link_to_member\nWHERE T2.cost > (SELECT AVG(cost) FROM expense);"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [
+        "G13_AVG_NONNULL_DENOMINATOR"
+      ],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "phone"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "Sacha",
+                "Harrison",
+                "840-555-4781"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Phillip",
+                "Cullen",
+                "905-555-5035"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Elijah",
+                "Allen",
+                "724-555-5721"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT T3.first_name, T3.last_name, T3.phone FROM expense AS T1 INNER JOIN budget AS T2 ON T1.link_to_budget = T2.budget_id INNER JOIN member AS T3 ON T3.member_id = T1.link_to_member WHERE T1.cost > ( SELECT AVG(T1.cost) FROM expense AS T1 INNER JOIN budget AS T2 ON T1.link_to_budget = T2.budget_id INNER JOIN member AS T3 ON T3.member_id = T1.link_to_member )",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "avg_scope": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "expense_avg",
+            "joined_avg",
+            "joined_rows"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                65.1890625,
+                65.1890625,
+                32
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT (SELECT avg(cost) FROM expense) AS expense_avg,avg(e.cost) AS joined_avg,count(*) AS joined_rows FROM expense e JOIN budget b ON b.budget_id=e.link_to_budget JOIN member m ON m.member_id=e.link_to_member",
+          "purpose": "独立核对全表与连接后的费用均值"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "contact_number"
+          ],
+          "rows": 3,
+          "distinct_rows": 3,
+          "sample": [
+            {
+              "row": [
+                "Sacha",
+                "Harrison",
+                "840-555-4781"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Phillip",
+                "Cullen",
+                "905-555-5035"
+              ],
+              "count": 1
+            },
+            {
+              "row": [
+                "Elijah",
+                "Allen",
+                "724-555-5721"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT DISTINCT m.first_name, m.last_name, m.phone AS contact_number FROM member AS m JOIN expense AS e ON e.link_to_member = m.member_id WHERE e.cost > (SELECT AVG(cost) FROM expense)",
+          "purpose": "只按明确 evidence 恢复姓名分列",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1466": {
+      "db_id": "student_club",
+      "difficulty": "simple",
+      "question": "Write the full name of the club member with the position of 'Secretary' and list which college the club member belongs to.",
+      "evidence": "full name refers to first_name, last name",
+      "sql": {
+        "gold": "SELECT T1.first_name, T1.last_name, college FROM member AS T1 INNER JOIN major AS T2 ON T2.major_id = T1.link_to_major WHERE T1.position = 'Secretary'",
+        "rsi_off": "SELECT member.first_name || ' ' || member.last_name AS full_name, major.college AS college\nFROM member\nJOIN major ON member.link_to_major = major.major_id\nWHERE member.position = 'Secretary'",
+        "rsi_on": "SELECT member.first_name || ' ' || member.last_name AS full_name, major.college AS college FROM member JOIN major ON member.link_to_major = major.major_id WHERE member.position = 'Secretary'",
+        "dail_initial": "SELECT T1.first_name, T1.last_name, T2.college\nFROM member AS T1\nINNER JOIN major AS T2 ON T1.link_to_major = T2.major_id\nWHERE T1.position = 'Secretary';",
+        "dail_final": "SELECT T1.first_name, T1.last_name, T2.college\nFROM member AS T1\nINNER JOIN major AS T2 ON T1.link_to_major = T2.major_id\nWHERE T1.position = 'Secretary';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "gold": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "college"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Annabella",
+                "Warren",
+                "College of Education & Human Services"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT T1.first_name, T1.last_name, college FROM member AS T1 INNER JOIN major AS T2 ON T2.major_id = T1.link_to_major WHERE T1.position = 'Secretary'",
+          "purpose": "Frozen Gold for probe comparison"
+        },
+        "name_and_major": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "joined_name",
+            "college"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Annabella",
+                "Warren",
+                "Annabella Warren",
+                "College of Education & Human Services"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT m.first_name,m.last_name,m.first_name||' '||m.last_name AS joined_name,j.college FROM member m JOIN major j ON j.major_id=m.link_to_major WHERE m.position='Secretary'",
+          "purpose": "核对姓名拆列和学院字段"
+        },
+        "isolated_change": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "first_name",
+            "last_name",
+            "college"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "Annabella",
+                "Warren",
+                "College of Education & Human Services"
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT member.first_name, member.last_name, major.college AS college FROM member JOIN major ON member.link_to_major = major.major_id WHERE member.position = 'Secretary'",
+          "purpose": "只按明确 evidence 恢复姓名分列",
+          "sets_match": true,
+          "bags_match": true,
+          "ex": 1,
+          "only_candidate": 0,
+          "only_gold": 0,
+          "only_candidate_sample": [],
+          "only_gold_sample": [],
+          "changed_multiplicity": 0,
+          "multiplicity_sample": []
+        }
+      }
+    },
+    "D24-1470": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple",
+      "question": "How many gas stations in CZE has Premium gas?",
+      "evidence": "",
+      "sql": {
+        "gold": "SELECT COUNT(GasStationID) FROM gasstations WHERE Country = 'CZE' AND Segment = 'Premium'",
+        "rsi_off": "SELECT COUNT(*) AS gas_station_count FROM gasstations AS g WHERE g.Country = 'CZE' AND EXISTS (SELECT 1 FROM transactions_1k AS t JOIN products AS p ON p.ProductID = t.ProductID WHERE t.GasStationID = g.GasStationID AND p.Description = 'Premium')",
+        "rsi_on": "SELECT COUNT(DISTINCT gs.GasStationID) AS count\nFROM gasstations AS gs\nJOIN transactions_1k AS t ON t.GasStationID = gs.GasStationID\nJOIN products AS p ON p.ProductID = t.ProductID\nWHERE gs.Country = 'CZE'\n  AND p.Description = 'Premium'",
+        "dail_initial": "SELECT COUNT(GasStationID) FROM gasstations WHERE Country = 'CZE' AND Segment = 'Premium'",
+        "dail_final": "SELECT COUNT(GasStationID) FROM gasstations WHERE Country = 'CZE' AND Segment = 'Premium';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [],
+      "results": {
+        "segment_vs_product": {
+          "error": null,
+          "seconds": 0.0,
+          "columns": [
+            "premium_station_segments",
+            "exact_premium_products",
+            "containing_premium_products"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                1114,
+                1,
+                1
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT (SELECT count(*) FROM gasstations WHERE Country='CZE' AND Segment='Premium') AS premium_station_segments,(SELECT count(*) FROM products WHERE Description='Premium') AS exact_premium_products,(SELECT count(*) FROM products WHERE Description LIKE '%Premium%') AS containing_premium_products",
+          "purpose": "核对站点分段标签和商品描述的不同证据"
+        },
+        "premium_coverage": {
+          "error": null,
+          "seconds": 0.015,
+          "columns": [
+            "ProductID",
+            "Description",
+            "Country",
+            "exact_product_transactions"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                543,
+                "Premium",
+                null,
+                0
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT p.ProductID,p.Description,gs.Country,count(t.ProductID) AS exact_product_transactions FROM products p LEFT JOIN transactions_1k t ON t.ProductID=p.ProductID LEFT JOIN gasstations gs ON gs.GasStationID=t.GasStationID WHERE p.Description='Premium' GROUP BY p.ProductID,p.Description,gs.Country",
+          "purpose": "检查 Premium 确实是产品名，但站点样本是否连接得到这种交易"
+        }
+      }
+    },
+    "D24-1500": {
+      "db_id": "debit_card_specializing",
+      "difficulty": "simple",
+      "question": "Please list the product description of the products consumed in September, 2013.",
+      "evidence": "September 2013 refers to 201309; The first 4 strings of the Date values in the yearmonth table can represent year; The 5th and 6th string of the date can refer to month.",
+      "sql": {
+        "gold": "SELECT T3.Description FROM transactions_1k AS T1 INNER JOIN yearmonth AS T2 ON T1.CustomerID = T2.CustomerID INNER JOIN products AS T3 ON T1.ProductID = T3.ProductID WHERE T2.Date = '201309'",
+        "rsi_off": "SELECT DISTINCT p.Description FROM transactions_1k AS t JOIN products AS p ON t.ProductID = p.ProductID WHERE t.Date >= '2013-09-01' AND t.Date < '2013-10-01'",
+        "rsi_on": "SELECT DISTINCT p.Description FROM transactions_1k AS t JOIN products AS p ON t.ProductID = p.ProductID WHERE t.Date BETWEEN '2013-09-01' AND '2013-09-30'",
+        "dail_initial": "SELECT DISTINCT T3.Description\nFROM yearmonth AS T1\nINNER JOIN \"transactions_1k\" AS T2 ON T1.CustomerID = T2.CustomerID\nINNER JOIN products AS T3 ON T2.ProductID = T3.ProductID\nWHERE SUBSTR(T1.Date, 1, 4) = '2013'\n  AND SUBSTR(T1.Date, 5, 2) = '09';",
+        "dail_final": "SELECT DISTINCT T3.Description\nFROM yearmonth AS T1\nINNER JOIN \"transactions_1k\" AS T2 ON T1.CustomerID = T2.CustomerID\nINNER JOIN products AS T3 ON T2.ProductID = T3.ProductID\nWHERE SUBSTR(T1.Date, 1, 4) = '2013'\n  AND SUBSTR(T1.Date, 5, 2) = '09';"
+      },
+      "archive_ex": {
+        "rsi_off": 0,
+        "rsi_on": 0,
+        "dail_initial": 1,
+        "dail_final": 1
+      },
+      "n3_rules": [
+        "N2_CALENDAR_DAY"
+      ],
+      "results": {
+        "time_scope": {
+          "error": null,
+          "seconds": 0.015,
+          "columns": [
+            "first_transaction",
+            "last_transaction",
+            "sep_transactions",
+            "sep_customer_months"
+          ],
+          "rows": 1,
+          "distinct_rows": 1,
+          "sample": [
+            {
+              "row": [
+                "2012-08-23",
+                "2012-08-26",
+                0,
+                24985
+              ],
+              "count": 1
+            }
+          ],
+          "sql": "SELECT (SELECT min(Date) FROM transactions_1k) AS first_transaction,(SELECT max(Date) FROM transactions_1k) AS last_transaction,(SELECT count(*) FROM transactions_1k WHERE Date>='2013-09-01' AND Date<'2013-10-01') AS sep_transactions,(SELECT count(*) FROM yearmonth WHERE Date='201309') AS sep_customer_months",
+          "purpose": "查证交易日期与客户月汇总各自的观察范围"
+        }
+      }
+    }
+  }
+}

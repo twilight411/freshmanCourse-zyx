@@ -1,0 +1,63 @@
+% Draft 2.1 (ACL 8-page) — Compressed Introduction (~690 prose words + compact Figure 1).
+\section{Introduction}
+\label{sec:intro}
+
+Large language models (LLMs) now generate syntactically valid SQL for nearly every natural-language question. On realistic cross-database benchmarks, however, the dominant failure mode has shifted from syntax or execution crashes to \emph{silent errors}---queries that execute cleanly yet return the wrong answer. On BIRD Dev~2024~\citep{li2023bird} with a strong reasoning backbone (\texttt{gpt-6-luna}, high reasoning effort), a single-candidate direct baseline fails on 630 of 1{,}532 scorable questions, yet only 17 (2.7\%) raise an execution error; the remaining 613 (97.3\%) terminate normally with an incorrect result (Figure~\ref{fig:motivation}a). Refinement paradigms triggered primarily by database errors therefore miss the vast majority of residual mistakes.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw, rounded corners=1pt, align=center, inner sep=2.5pt},
+  dia/.style={draw, diamond, aspect=2.6, align=center, inner sep=0.8pt},
+  act/.style={draw, rounded corners=1pt, align=center, inner sep=2.5pt, fill=blue!8},
+  arr/.style={-{Stealth[length=1.8mm]}, thick},
+]
+% Left panel
+\begin{scope}[local bounding box=leftpanel]
+  \node[align=center, font=\scriptsize\bfseries] at (3.15,2.22) {(a) Why silent errors persist};
+  \fill[red!55]   (0,1.42) rectangle (6.13,1.88);
+  \fill[orange!80](6.13,1.42) rectangle (6.30,1.88);
+  \draw (0,1.42) rectangle (6.30,1.88);
+  \node[white, font=\scriptsize\bfseries] at (3.0,1.65) {613 silent (97.3\%)};
+  \node[align=left, anchor=north west, font=\tiny] at (6.36,1.92) {17 exec.\\errors};
+  \node[align=center, font=\tiny] at (3.15,1.16) {Direct-baseline failures on BIRD Dev 2024 (630 of 1{,}532)};
+  \node[box, anchor=north west, align=left, text width=6.15cm, font=\tiny] at (0,0.92) {%
+    \textbf{Granularity:} row-level \sql{COUNT(*)} after a 1--$n$ join inflates entity counts;\\
+    \textbf{Physical form:} \sql{year = 2011} vs.\ stored \sql{'2011-02-22 00:00:00'} $\Rightarrow$ silent row loss;\\
+    \textbf{Reuse \& anchoring:} multi-stage template injected into a flat query; failed skeleton or auxiliary columns retained downstream.};
+\end{scope}
+% Right panel
+\begin{scope}[local bounding box=rightpanel, xshift=8.25cm]
+  \node[align=center, font=\scriptsize\bfseries] at (3.15,2.22) {(b) Three checkable decisions in \sys};
+  \node[dia, font=\tiny] (d1) at (2.1,1.62) {plan fully bound\\ \& complete?};
+  \node[act, right=0.55cm of d1, font=\tiny] (compile) {\textbf{Compile} deterministically\\ (Sec.~\ref{sec:method:compile}; 45.2\% of queries)};
+  \node[dia, below=0.35cm of d1, font=\tiny] (d2) {multi-stage\\ structure?};
+  \node[act, right=0.55cm of d2, font=\tiny] (reuse) {\textbf{Reuse} gated \tone/\ttwo priors\\ + AST check (Sec.~\ref{sec:method:reuse})};
+  \node[dia, below=0.35cm of d2, font=\tiny] (d3) {exec.\ anomaly or\\ multi-col.\ output?};
+  \node[act, right=0.55cm of d3, font=\tiny] (deanchor) {\textbf{De-anchor} priors:\\ repair \& AST prune (Sec.~\ref{sec:method:deanchor})};
+  \draw[arr] (d1) -- node[above, font=\tiny]{yes} (compile);
+  \draw[arr] (d1) -- node[right, font=\tiny]{no} (d2);
+  \draw[arr] (d2) -- node[above, font=\tiny]{yes} (reuse);
+  \draw[arr] (d2) -- node[right, font=\tiny]{no / after gen.} (d3);
+  \draw[arr] (d3) -- node[above, font=\tiny]{yes} (deanchor);
+\end{scope}
+\end{tikzpicture}%
+}
+\caption{(a) Residual Text-to-SQL errors are overwhelmingly silent (613/630 on BIRD Dev~2024). (b) \sys elevates query structure into a machine-checkable object governing three sequential decisions mapped 1-to-1 onto Sections~\ref{sec:method:compile}--\ref{sec:method:deanchor}.}
+\label{fig:motivation}
+\end{figure*}
+
+Error analysis reveals that silent failures concentrate in three structural mismatches. \textbf{(i)~Granularity and stage mismatch:} multi-stage computations across distinct granularities (e.g., aggregating yearly customer totals before counting customers below a threshold) are flattened into one \sql{SELECT}, or row-level \sql{COUNT(*)} is applied after a $1$--$n$ join. \textbf{(ii)~Physical representation mismatch:} valid logical predicates conflict with storage---comparing integer \sql{2011} against timestamp \sql{'2011-02-22 00:00:00'}, mis-spelling enumerated values, or conjoining mutually exclusive predicates on one column---causing silent row loss. \textbf{(iii)~Prior reuse and anchoring mismatch:} injecting multi-stage templates into flat queries induces negative transfer, while retaining a failed template during repair or leaking auxiliary planning columns into the final \sql{SELECT} anchors the model on its own scaffolding.
+
+Existing paradigms expose complementary blind spots. Retrieval-augmented prompting such as DAIL-SQL~\citep{gao2024dailsql} reuses exemplars by surface similarity without checking granularity compatibility; across two backbones, its two-stage rewriting degrades full-set EX (62.73\%$\to$62.40\%, $-5$ on \texttt{gpt-6-luna}; 66.32\%$\to$65.73\%, $-9$ on \texttt{deepseek-flash}). Multi-agent pipelines such as MAC-SQL~\citep{wang2025macsql} decompose conversationally without a machine-checkable granularity contract or monotone repair guard, while consuming 2.09 LLM calls and 6{,}181 prompt tokens per query on \texttt{gpt-6-luna}. Standard execution refiners likewise keep the failed prior inside the revision prompt, reinforcing the original mistake. This motivates one central question: \emph{under strict cross-database disjointness and a single-candidate budget, how can query structure serve as a machine-checkable object governing when to compile, when to reuse cross-database priors, and when to strip those priors for de-anchored post-verification?}
+
+We introduce \sys (Figure~\ref{fig:motivation}b), a training-free framework built around three sequential, checkable decisions that constitute our main contributions:
+\begin{itemize}
+  \item \textbf{Content-grounded planning and deterministic compilation (Section~\ref{sec:method:compile}).} We formalize a granularity-typed staged logical plan with lazy read-only physical-value probing and a completeness gate, deterministically compiling 45.24\% of BIRD Dev~2024 with zero fallback LLM calls (76.37\% vs.\ 71.90\% direct-baseline EX on the same subset).
+  \item \textbf{Gated cross-database reuse and static AST diagnosis (Section~\ref{sec:method:reuse}).} For non-compilable queries, we build a disjoint, training-only two-tier pattern library (\tone typed CTE templates and \ttwo anonymized AST skeletons) under one shared granularity contract---eliminating single-stage negative transfer ($1{\to}6$ mis-triggered regressions reduced to zero, yielding a $3{\to}0$ gain) while statically diagnosing fallback SQL via SQLGlot before execution.
+  \item \textbf{Dual de-anchored post-verification (Section~\ref{sec:method:deanchor}).} We pair guard-protected execution-feedback repair that strips failed pattern priors on high-precision anomalies (98.4\% precision; $11{\to}0$ on \texttt{gpt-6-luna}, $15{\to}0$ on \texttt{deepseek-flash}) with lineage-aware AST output-projection pruning that strips upstream planning roles ($8{\to}0$; $30{\to}1$), delivering a combined zero-regression lift of $19{\to}0$ ($p{=}3.8{\times}10^{-6}$) on the main backbone.
+\end{itemize}
+
+Under strict single-candidate evaluation ($K{=}1$, no voting) on BIRD Dev~2024 with \texttt{gpt-6-luna}, \sys achieves \textbf{66.12\% EX} (1{,}013/1{,}532), significantly beating Direct (+7.25 pp), DAIL-SQL (+3.72 pp over Final), and MAC-SQL (\textbf{+2.15 pp, $p{=}0.0109$}) across all three difficulty tiers while cutting prompt tokens by \textbf{34.0\%} and total tokens by \textbf{15.5\%}. These significant margins persist on the untouched 1{,}033-question held-out split (\textbf{66.41\%} vs.\ 63.89\%, $p{=}0.0138$) and under zero-generation BIRD~2025.11 re-scoring (\textbf{69.82\%} overall; \textbf{70.33\%} held-out). On \texttt{deepseek-flash}, \sys ranks first at \textbf{69.04\% EX} with \textbf{16.6\%} fewer prompt tokens than MAC-SQL (68.97\%), and a 942-query ablation confirms why on-demand de-anchored metadata beats eager upfront metadata injection (Section~\ref{sec:exp}).

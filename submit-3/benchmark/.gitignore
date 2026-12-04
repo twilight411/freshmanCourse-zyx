@@ -1,0 +1,5 @@
+# 仅排除密钥与缓存；runs/ 下的评分证据需要随提交跟踪，切勿忽略
+model_config.local.json
+model_config.*.local.json
+__pycache__/
+*.pyc

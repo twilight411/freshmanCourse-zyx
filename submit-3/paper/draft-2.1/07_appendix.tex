@@ -1,0 +1,194 @@
+% Draft 2.1 (ACL 8-page) — Appendices A–D (unlimited length, compiled into the same PDF).
+\section{Algorithm, Implementation, and Diagnostic Details}
+\label{app:details}
+
+\paragraph{Offline artifact statistics and read-only safety.}
+Distilled solely from the 69 BIRD training databases (9{,}428 pairs; strictly disjoint from the 11 evaluation databases), \tone contains 196 executable CTE templates extracted from 2{,}286 bag-equivalent verified traces across 67 databases (118 multi-database, 62 spanning $\ge 3$ stages), and \ttwo contains 5{,}908 deduplicated schema-anonymized skeletons from 9{,}422 parsed training queries (559 multi-database). Both libraries are distributed as immutable read-only SQLite files verified by SHA-256 manifests. All online probes and evaluations run under \sql{PRAGMA query\_only = ON} with a 30-second execution timeout. \ttwo dense retrieval uses a frozen 768-dimensional L2-normalized MPNet encoder~\citep{song2020mpnet,reimers-gurevych-2019-sentence}; static AST diagnostics, anonymization, and projection surgery use SQLGlot~\citep{sqlglot}.
+
+\paragraph{\ttwo structural feature weights.}
+In Eq.~\ref{eq:tier2}, $\delta_f(m,q)=+1$ if feature $f$ is active in both candidate skeleton $m$ and question $q$, $-1$ if present in only one, and $0$ otherwise. Active feature weights are $w_{\text{group\_by}}=0.075$, $w_{\text{rank\_limit}}=w_{\text{ratio}}=0.065$, and $w_{\text{having}}=w_{\text{scalar\_agg}}=w_{\text{date\_func}}=0.045$. Candidate skeletons must pass both $\tau_{\cos}=0.45$ and a structural substance filter requiring at least one non-trivial feature (\sql{GROUP BY}, ordering/limit, \sql{CASE WHEN}, ratio, \sql{EXISTS}, CTE, date function, set operation, \sql{HAVING}, subquery, or multi-hop join).
+
+\paragraph{Gating, probing, and delivery-policy diagnostics.}
+(1)~\emph{Multi-stage aggregation gating (dev-499, CRN-paired \tone guidance):} disabling the gate raises \tone trigger rate from 6.40\% (32 queries) to 17.00\% (85 queries), mis-triggering 51 single-stage flat queries (41 scalar, 10 row-level), inducing $1{\to}6$ ($-5$) negative transfer and dropping EX from 62.73\% to 61.92\%; enabling the gate eliminates all 51 mis-triggers and converts the net effect to a zero-regression $3{\to}0$ gain ($+18$ vs.\ Direct, $p{=}0.0273$).
+(2)~\emph{Pre-compile content probing audit (733 deterministic compilation candidates):} temporal-format and contradictory-predicate checks flag 48 queries (42 incorrect, 87.5\% overall precision), achieving \textbf{94.9\% precision (37/39)} on compilation-blocking fallbacks alongside 9 zero-LLM \sql{DATE(col)} interval normalizations.
+(3)~\emph{Retry-then-deliver (base configuration, 1{,}532 scorable):} switching from strict fail-closed rejection (30 refusals, 62.21\% raw EX) to retry-then-deliver cuts refusals to 2 and lifts raw EX to 62.86\% (+10 recovered queries); in \sys Full, selective accuracy on delivered queries reaches 65.73\%.
+
+Algorithm~\ref{alg:grainsql} details the complete monotonic online inference loop.
+
+\begin{algorithm*}[tbp]
+\caption{\sys online inference: deterministic compilation (Sec.~\ref{sec:method:compile}), gated reuse with AST retry (Sec.~\ref{sec:method:reuse}), and dual de-anchored post-verification (Sec.~\ref{sec:method:deanchor}).}
+\label{alg:grainsql}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Question $Q$, evidence $E$, read-only database $\mathcal{D}$, disjoint libraries $(K_{\tone}, K_{\ttwo})$
+\Ensure Executable read-only SQL $Y^{*}$ and execution-path tag
+\State \textbf{// Stage 1 (Sec.~\ref{sec:method:compile}): Plan, Probe, and Compile}
+\State $I \gets \mathrm{ParseIntent}(Q, E, \mathrm{Schema}(\mathcal{D}))$
+\State $\mathit{Idx} \gets \mathrm{ProbeContent}(I, \mathcal{D})$
+  \Comment{domains, date formats, satisfiability}
+\State $Y^{*} \gets \emptyset$; $\mathit{tag} \gets \textsc{fallback\_delivered}$
+\If{$\mathit{Idx}$ is conflict-free and plan $I$ is fully bindable}
+  \State $k^{*} \gets \mathrm{MatchCompileTemplate}(K_{\tone}, I, \mathit{Idx})$
+    \Comment{Eq.~\ref{eq:tier1}}
+  \State $Y_{\mathrm{comp}} \gets \mathrm{DeterministicCompile}(I, \mathit{Idx}, k^{*})$
+    \Comment{incl.\ \sql{DATE()} normalization}
+  \If{$\mathrm{CompletenessCheck}(Q, E, Y_{\mathrm{comp}})$ and $\mathrm{ReadOnlyNonEmpty}(Y_{\mathrm{comp}}, \mathcal{D})$}
+    \State $Y^{*} \gets Y_{\mathrm{comp}}$; $\mathit{tag} \gets \textsc{compiled\_direct}$
+  \Else
+    \State record compilation fallback diagnostics
+  \EndIf
+\EndIf
+\State \textbf{// Stage 2 (Sec.~\ref{sec:method:reuse}): Gated Reuse and Static AST Retry}
+\If{$Y^{*} = \emptyset$}
+  \State $G_{\tone} \gets \mathrm{RetrieveGatedTier1}(K_{\tone}, I, \mathit{Idx})$
+    \Comment{Eq.~\ref{eq:tier1}, multi-stage gated}
+  \State $G_{\ttwo} \gets \mathrm{RetrieveFilteredTier2}(K_{\ttwo}, Q, \mathit{Idx})$
+    \Comment{Eq.~\ref{eq:tier2}, $\cos\ge 0.45$}
+  \State $\mathit{Guidance} \gets \mathrm{PackWithinBudget}(G_{\tone}, G_{\ttwo}, 330)$
+  \State $\mathit{feedback} \gets \emptyset$; $Y_{\mathrm{fb}} \gets \emptyset$
+  \For{$\mathit{attempt} \in \{1, 2\}$}
+    \State $Y \gets \mathrm{GenerateFallbackSQL}(Q, E, \mathit{Idx}, \mathit{Guidance}, \mathit{feedback})$
+    \State $(\mathit{ok}_{p}, \mathit{err}_{p}) \gets \mathrm{ExplainPreflight}(Y, \mathcal{D})$
+    \State $(\mathit{ok}_{a}, \mathit{viol}) \gets \mathrm{StaticASTCheck}(Y, I, \mathit{Idx})$
+    \If{$\mathit{ok}_{p} \wedge \mathit{ok}_{a}$}
+      \State $Y_{\mathrm{fb}} \gets Y$; \textbf{break}
+    \EndIf
+    \If{$\mathit{attempt} = 1$}
+      \State $\mathit{feedback} \gets \mathrm{FormatDiagnostics}(\mathit{err}_{p}, \mathit{viol})$
+    \ElsIf{$\mathit{ok}_{p}$}
+      \State $Y_{\mathrm{fb}} \gets Y$
+        \Comment{retry-then-deliver}
+    \EndIf
+  \EndFor
+  \State $Y^{*} \gets Y_{\mathrm{fb}}$
+  \State \textbf{// Stage 3a (Sec.~\ref{sec:method:deanchor}): De-Anchored Execution-Feedback Repair}
+  \State $\mathit{diag} \gets \mathrm{InspectExecutionAnomaly}(Y_{\mathrm{fb}}, \mathcal{D})$
+  \If{$\mathit{diag} \neq \emptyset$}
+    \State $\mathit{Ctx} \gets \mathrm{ReferencedDescriptionsAndSamples}(Y_{\mathrm{fb}}, I, \mathcal{D})$
+    \State $Y_{\mathrm{rep}} \gets \mathrm{GenerateRepairSQL}(Q, E, \mathit{Idx}, \mathit{diag}, \mathit{Ctx})$
+      \Comment{pattern guidance stripped}
+    \If{$\mathrm{MonotoneSafetyGuard}(Y_{\mathrm{rep}}, Y_{\mathrm{fb}}, \mathit{diag}, \mathcal{D})$}
+      \State $Y^{*} \gets Y_{\mathrm{rep}}$; $\mathit{tag} \gets \textsc{execution\_repair\_accepted}$
+    \EndIf
+  \EndIf
+\EndIf
+\State \textbf{// Stage 3b (Sec.~\ref{sec:method:deanchor}): De-Anchored Output-Projection Pruning}
+\If{$\mathrm{IsMultiColPlainSelect}(Y^{*})$}
+  \State $L \gets \mathrm{ResolveCTELineage}(Y^{*})$
+  \State $\mathit{idx} \gets \mathrm{SelectRequestedColumns}(Q, E, Y^{*}, L)$
+    \Comment{planning roles stripped}
+  \State $Y_{\mathrm{pr}} \gets \mathrm{ASTPruneAndInline}(Y^{*}, \mathit{idx})$
+  \If{$Y_{\mathrm{pr}} \neq Y^{*}$ and $\mathrm{ReadOnlyNonEmpty}(Y_{\mathrm{pr}}, \mathcal{D})$}
+    \State $Y^{*} \gets Y_{\mathrm{pr}}$
+  \EndIf
+\EndIf
+\State \Return $(Y^{*}, \mathit{tag})$
+\end{algorithmic}
+\end{algorithm*}
+
+\section{Routing Efficiency and BIRD~2025.11 Re-Scoring}
+\label{app:routing}
+
+Table~\ref{tab:efficiency} reports the mutually exclusive four-route breakdown and end-to-end token/latency efficiency on \texttt{gpt-6-luna}, and Table~\ref{tab:bird2025} presents zero-generation re-scoring against official BIRD~2025.11 revised gold labels.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Mutually exclusive execution routes of \sys and end-to-end token/latency efficiency vs.\ MAC-SQL on BIRD Dev~2024 (\texttt{gpt-6-luna}, 1{,}534 queries; all \sys figures include shared upstream planning and content probing).}
+\label{tab:efficiency}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Route / System} & \textbf{Queries (\%)} & \textbf{Scorable} & \textbf{EX} & \textbf{Direct EX} & \textbf{Prompt Tok.} & \textbf{Total Tok.} & \textbf{p50 / p95 (s)} \\
+\midrule
+\quad \tone template compiled direct & 614 (40.03\%) & 614 & 77.36\% (475) & 73.45\% & 2{,}397 & 3{,}503 & 13.56 / 27.10 \\
+\quad Built-in compiler direct & 80 (5.22\%) & 80 & 68.75\% (55) & 60.00\% & 2{,}621 & 4{,}043 & 16.02 / 29.47 \\
+\textbf{Subtotal: Compiled Direct} & \textbf{694 (45.24\%)} & \textbf{694} & \textbf{76.37\% (530)} & \textbf{71.90\%} & \textbf{2{,}423} & \textbf{3{,}565} & \textbf{13.72 / 27.68} \\
+\quad Compile fallback $\to$ LLM & 67 (4.37\%) & 67 & 59.70\% (40) & 56.72\% & 5{,}327 & 7{,}473 & 26.03 / 73.71 \\
+\quad Direct fallback $\to$ LLM & 773 (50.39\%) & 771 & 56.42\% (435) & 47.34\% & 5{,}191 & 8{,}538 & 38.36 / 80.92 \\
+\textbf{Subtotal: Fallback Path} & \textbf{840 (54.76\%)} & \textbf{838} & \textbf{56.68\% (475)} & \textbf{48.09\%} & \textbf{5{,}202} & \textbf{8{,}453} & \textbf{37.31 / 80.26} \\
+\midrule
+MAC-SQL~\citep{wang2025macsql} (2.09 calls/q) & 1{,}534 (100\%) & 1{,}532 & 63.97\% (980) & 58.88\% & 6{,}181 & 7{,}569 & \textbf{20.43 / 60.19} \\
+\sys w/o Repair \& Prune & 1{,}534 (100\%) & 1{,}532 & 64.88\% (994) & 58.88\% & \textbf{3{,}805} & \textbf{6{,}046} & 22.88 / 65.23 \\
+\sys w/o Prune (+Repair) & 1{,}534 (100\%) & 1{,}532 & 65.60\% (1{,}005) & 58.88\% & 3{,}945 & 6{,}242 & 23.37 / 70.65 \\
+\textbf{\sys Full (+Repair +Prune)} & \textbf{1{,}534 (100\%)} & \textbf{1{,}532} & \textbf{66.12\% (1{,}013)} & \textbf{58.88\%} & 4{,}081 ($-34.0\%$) & 6{,}395 ($-15.5\%$) & --- \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.2pt}
+\caption{Zero-generation sensitivity re-scoring on BIRD~2025.11 revised gold labels (\texttt{gpt-6-luna}, zero new LLM calls).}
+\label{tab:bird2025}
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Subset (Gold Version)} & \textbf{$N$} & \textbf{Direct} & \textbf{DAIL-F} & \textbf{DAIL-I} & \textbf{MAC-SQL} & \textbf{\sys w/o Prune} & \textbf{\sys Full} \\
+\midrule
+Same-input, changed gold (2025.11) & 201 & 53.73\% & 58.71\% & 57.21\% & \textbf{62.19\%} & 59.70\% & 60.70\% (122) \\
+\textbf{Same-input all (2025.11)} & \textbf{1{,}120} & 61.52\% & 65.80\% & 65.71\% & 68.39\% & 69.38\% & \textbf{69.82\% (782)} \\
+\textbf{Same-input unseen (2025.11)} & \textbf{738} & 61.25\% & 66.12\% & 65.85\% & 68.02\% & 69.51\% & \textbf{70.33\% (519)} \\
+Changed-input all (2025.11, diff.\ input) & 409 & 46.21\% & 46.70\% & 48.41\% & 49.39\% & 50.12\% & \textbf{50.61\% (207)} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Per-Database Breakdown}
+\label{app:perdb}
+
+Table~\ref{tab:per_db} reports per-database execution accuracy across all 11 BIRD Dev~2024 target databases on \texttt{gpt-6-luna}.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Per-database EX across all 11 BIRD Dev~2024 target databases (\texttt{gpt-6-luna}, 1{,}532 scorable).}
+\label{tab:per_db}
+\begin{tabular}{lcccccccc}
+\toprule
+\textbf{Database} & \textbf{$N$} & \textbf{Direct} & \textbf{DAIL-F} & \textbf{MAC-SQL} & \textbf{\sys Full} & \textbf{$\Delta$ Direct} & \textbf{$\Delta$ DAIL-F} & \textbf{$\Delta$ MAC} \\
+\midrule
+\texttt{california\_schools} & 89 & 51.69\% & 50.56\% & \textbf{60.67\%} & 58.43\% (52) & +6 & +7 & $-2$ \\
+\texttt{card\_games} & 190 & 51.05\% & 57.37\% & \textbf{62.63\%} & 58.95\% (112) & +15 & +3 & $-7$ \\
+\texttt{codebase\_community} & 185 & 63.78\% & 69.73\% & 67.57\% & \textbf{72.43\% (134)} & +16 & +5 & +9 \\
+\texttt{debit\_card\_specializing} & 64 & 57.81\% & 62.50\% & \textbf{73.44\%} & 67.19\% (43) & +6 & +3 & $-4$ \\
+\texttt{european\_football\_2} & 129 & 67.44\% & \textbf{75.97\%} & 72.09\% & 71.32\% (92) & +5 & $-6$ & $-1$ \\
+\texttt{financial} & 106 & 60.38\% & 56.60\% & 64.15\% & \textbf{65.09\% (69)} & +5 & +9 & +1 \\
+\texttt{formula\_1} & 174 & 54.60\% & 56.90\% & 55.17\% & \textbf{63.22\% (110)} & +15 & +11 & +14 \\
+\texttt{student\_club} & 158 & 67.09\% & 75.32\% & 72.15\% & \textbf{79.11\% (125)} & +19 & +6 & +11 \\
+\texttt{superhero} & 129 & 82.95\% & 83.72\% & 84.50\% & \textbf{86.05\% (111)} & +4 & +3 & +2 \\
+\texttt{thrombosis\_prediction} & 163 & 46.63\% & 48.47\% & 46.01\% & \textbf{50.31\% (82)} & +6 & +3 & +7 \\
+\texttt{toxicology} & 145 & 47.59\% & 48.28\% & 55.17\% & \textbf{57.24\% (83)} & +14 & +13 & +3 \\
+\midrule
+\textbf{Total (W / T / L)} & \textbf{1{,}532} & \textbf{58.88\%} & \textbf{62.40\%} & \textbf{63.97\%} & \textbf{66.12\% (1{,}013)} & \textbf{11/0/0} & \textbf{10/0/1} & \textbf{7/0/4} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Representative Case Studies}
+\label{app:cases}
+
+Table~\ref{tab:cases} presents six verified cases from full \texttt{gpt-6-luna} run logs illustrating every core mechanism in \sys.
+
+\begin{table*}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\caption{Representative case studies from full \texttt{gpt-6-luna} logs illustrating all six core mechanisms in \sys.}
+\label{tab:cases}
+\begin{tabular}{p{2.3cm}p{2.6cm}p{4.8cm}p{5.0cm}}
+\toprule
+\textbf{Case (DB, Diff.)} & \textbf{Mechanism} & \textbf{Baseline / Pre-Fix Failure (EX=0)} & \textbf{\sys Output (EX=1)} \\
+\midrule
+D24-0280 (\texttt{toxicology}, Mod.) & Deterministic \tone compile & Direct rewrites column values via \sql{CASE m.label WHEN '+' THEN 'carcinogenic'...} & Compiles directly via \tone CTE without value rewriting (6.78s, 0 retries). \\
+D24-1073 / 1048 / 0421 (\texttt{football}, \texttt{cards}) & Read-only content probing & Raw timestamp \sql{BETWEEN} drops boundary day; \sql{year = 2011} vs.\ timestamp; \sql{IS NULL AND = '*'}. & Auto-normalizes \sql{DATE(col) BETWEEN...} (0 LLM calls); routes conflict to \sql{strftime('\%Y', date)} and \sql{OR}. \\
+D24-0604 (\texttt{codebase}, Mod.) & AST granularity diagnostic retry & Baseline \& w/o Contract compute \sql{SUM(u.Age)/COUNT(u.Id)}, including \sql{NULL} ages in denominator. & First-round stage violation triggers AST retry; model rebuilds CTE with \sql{AVG(u.UpVotes), AVG(u.Age)}. \\
+D24-0036 / 0892 (\texttt{schools}, \texttt{f1}) & Gated \tone{}+\ttwo multi-stage reuse & Baseline concatenates strings via \sql{UNION ALL} or \sql{forename || ' ' || surname} without staging. & Gated \tone CTE + \ttwo skeleton produce staged \sql{school\_scores}$\to$\sql{top\_school} and separate columns (0 retries). \\
+D24-1194 / 1329 (\texttt{thromb.}, \texttt{club}) & De-anchored exec-feedback repair & D24-1194 conjoins 3 lab tests in one \sql{EXISTS} (empty set); D24-1329 outputs \sql{SELECT NULL AS county}. & Stripping failed prior + injecting referenced metadata splits 3 \sql{EXISTS} clauses and joins \sql{zip\_code}. \\
+D24-1145 / 0435 (\texttt{football}, \texttt{cards}) & De-anchored AST projection pruning & Compiled CTE outputs \sql{SELECT g0, a0 ... ORDER BY a0 DESC LIMIT 4}; fallback adds \sql{COUNT(*) OVER ()}. & Multi-hop lineage + AST surgery prunes to \sql{SELECT g0} (preserving \sql{ORDER BY a0}) and \sql{SELECT id}. \\
+\bottomrule
+\end{tabular}
+\end{table*}

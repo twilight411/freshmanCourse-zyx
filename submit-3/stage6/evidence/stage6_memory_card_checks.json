@@ -1,0 +1,194 @@
+{
+  "scope": "authoring cases and constructed counterexamples, separate from the 42-case pilot",
+  "cases": [
+    {
+      "case_id": "D24-0062",
+      "source": "authoring case, archived draft",
+      "before_sql": "SELECT COUNT(*) AS total_number_of_schools FROM frpm WHERE \"County Name\" = 'Los Angeles' AND \"Charter School (Y/N)\" = 0 AND \"Percent (%) Eligible Free (K-12)\" < 0.18",
+      "after_sql": "SELECT COUNT(*) AS total_number_of_schools FROM frpm WHERE \"County Name\" = 'Los Angeles' AND \"Charter School (Y/N)\" = 0 AND CAST(100.0 * \"Free Meal Count (K-12)\" AS REAL) / \"Enrollment (K-12)\" < 0.18",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "applied",
+          "evidence": {
+            "mode": "stored_fraction_threshold",
+            "agreement": [
+              9930,
+              9930
+            ],
+            "probe_sql": "SELECT count(\"Percent (%) Eligible Free (K-12)\"),sum(abs(\"Percent (%) Eligible Free (K-12)\"-1.0*\"Free Meal Count (K-12)\"/\"Enrollment (K-12)\")<0.0001) FROM frpm WHERE \"Enrollment (K-12)\">0 AND \"Free Meal Count (K-12)\" IS NOT NULL"
+          },
+          "before_sql": "SELECT COUNT(*) AS total_number_of_schools FROM frpm WHERE \"County Name\" = 'Los Angeles' AND \"Charter School (Y/N)\" = 0 AND \"Percent (%) Eligible Free (K-12)\" < 0.18",
+          "after_sql": "SELECT COUNT(*) AS total_number_of_schools FROM frpm WHERE \"County Name\" = 'Los Angeles' AND \"Charter School (Y/N)\" = 0 AND CAST(100.0 * \"Free Meal Count (K-12)\" AS REAL) / \"Enrollment (K-12)\" < 0.18",
+          "after_rows": 1,
+          "after_sample": [
+            [
+              1
+            ]
+          ]
+        }
+      ],
+      "ex": {
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "case_id": "D24-0324",
+      "source": "authoring case, archived draft",
+      "before_sql": "SELECT 1.0 * SUM(bond_type = '-') / COUNT(bond_id) AS percentage FROM bond",
+      "after_sql": "SELECT CAST(100.0 * (1.0 * SUM(bond_type = '-')) AS REAL) / COUNT(bond_id) AS percentage FROM bond",
+      "decisions": [
+        {
+          "card": "percent_scale",
+          "status": "applied",
+          "evidence": {
+            "mode": "computed_fraction",
+            "observed_unscaled": [
+              [
+                0.8504725745213668
+              ]
+            ],
+            "request": "explicit percentage",
+            "probe_sql": "SELECT 1.0 * SUM(bond_type = '-') / COUNT(bond_id) FROM bond"
+          },
+          "before_sql": "SELECT 1.0 * SUM(bond_type = '-') / COUNT(bond_id) AS percentage FROM bond",
+          "after_sql": "SELECT CAST(100.0 * (1.0 * SUM(bond_type = '-')) AS REAL) / COUNT(bond_id) AS percentage FROM bond",
+          "after_rows": 1,
+          "after_sample": [
+            [
+              85.04725745213668
+            ]
+          ]
+        }
+      ],
+      "ex": {
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "case_id": "D24-0366",
+      "source": "authoring case, archived draft",
+      "before_sql": "SELECT DISTINCT legalities.format, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+      "after_sql": "SELECT DISTINCT legalities.format FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+      "decisions": [
+        {
+          "card": "requested_projection",
+          "status": "applied",
+          "evidence": {
+            "expected": [
+              "format"
+            ],
+            "kept_positions": [
+              0
+            ],
+            "projection": {
+              "columns": [
+                [
+                  "legalities",
+                  "format"
+                ],
+                [
+                  "legalities",
+                  "status"
+                ]
+              ],
+              "source_rows": 8
+            }
+          },
+          "before_sql": "SELECT DISTINCT legalities.format, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+          "after_sql": "SELECT DISTINCT legalities.format FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+          "after_rows": 8,
+          "after_sample": [
+            [
+              "commander"
+            ],
+            [
+              "duel"
+            ],
+            [
+              "legacy"
+            ]
+          ]
+        }
+      ],
+      "ex": {
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "case_id": "D24-1292",
+      "source": "authoring case, synthetic flat scalar-subquery variant",
+      "before_sql": "SELECT e.\"aCL IgG\",e.\"aCL IgM\",e.\"aCL IgA\"\n                     FROM Patient p JOIN Laboratory l ON l.ID=p.ID JOIN Examination e ON e.ID=p.ID\n                     WHERE p.SEX='F' AND l.UA>6.50 AND l.UA=(SELECT MAX(UA) FROM Laboratory)",
+      "after_sql": "SELECT e.\"aCL IgG\", e.\"aCL IgM\", e.\"aCL IgA\" FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID JOIN Examination AS e ON e.ID = p.ID WHERE p.SEX = 'F' AND l.UA > 6.50 AND l.UA = (SELECT MAX(l.UA) FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID JOIN Examination AS e ON e.ID = p.ID WHERE p.SEX = 'F' AND l.UA > 6.50)",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "applied",
+          "evidence": {
+            "metric": [
+              "laboratory",
+              "ua"
+            ],
+            "old_extreme": 17.3,
+            "local_extreme": 8.5,
+            "old_probe_sql": "SELECT MAX(UA) FROM Laboratory",
+            "local_probe_sql": "SELECT MAX(l.UA) FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID JOIN Examination AS e ON e.ID = p.ID WHERE p.SEX = 'F' AND l.UA > 6.50",
+            "before_rows": 0
+          },
+          "before_sql": "SELECT e.\"aCL IgG\",e.\"aCL IgM\",e.\"aCL IgA\"\n                     FROM Patient p JOIN Laboratory l ON l.ID=p.ID JOIN Examination e ON e.ID=p.ID\n                     WHERE p.SEX='F' AND l.UA>6.50 AND l.UA=(SELECT MAX(UA) FROM Laboratory)",
+          "after_sql": "SELECT e.\"aCL IgG\", e.\"aCL IgM\", e.\"aCL IgA\" FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID JOIN Examination AS e ON e.ID = p.ID WHERE p.SEX = 'F' AND l.UA > 6.50 AND l.UA = (SELECT MAX(l.UA) FROM Patient AS p JOIN Laboratory AS l ON l.ID = p.ID JOIN Examination AS e ON e.ID = p.ID WHERE p.SEX = 'F' AND l.UA > 6.50)",
+          "after_rows": 2,
+          "after_sample": [
+            [
+              1.3,
+              2.0,
+              3
+            ],
+            [
+              1.3,
+              2.0,
+              3
+            ]
+          ]
+        }
+      ],
+      "ex": {
+        "before": 0,
+        "after": 1
+      }
+    },
+    {
+      "case_id": "D24-0366",
+      "source": "counterexample explicitly requests both outputs",
+      "before_sql": "SELECT DISTINCT legalities.format, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+      "after_sql": "SELECT DISTINCT legalities.format, legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+      "decisions": [],
+      "ex": null
+    },
+    {
+      "case_id": "D24-0324",
+      "source": "counterexample explicitly requests fraction",
+      "before_sql": "SELECT 1.0 * SUM(bond_type = '-') / COUNT(bond_id) AS percentage FROM bond",
+      "after_sql": "SELECT 1.0 * SUM(bond_type = '-') / COUNT(bond_id) AS percentage FROM bond",
+      "decisions": [],
+      "ex": null
+    },
+    {
+      "case_id": "D24-1292",
+      "source": "archived multi-scope CTE shape is intentionally unsupported",
+      "before_sql": "WITH max_ua AS (SELECT MAX(l.UA) AS ua FROM Laboratory AS l JOIN Patient AS p ON p.ID = l.ID WHERE p.SEX = 'F' AND l.UA > 6.50) SELECT e.\"aCL IgG\", e.\"aCL IgM\", e.\"aCL IgA\" FROM Examination AS e JOIN Patient AS p ON p.ID = e.ID WHERE p.SEX = 'F' AND EXISTS (SELECT 1 FROM Laboratory AS l CROSS JOIN max_ua AS m WHERE l.ID = p.ID AND l.UA = m.ua)",
+      "after_sql": "WITH max_ua AS (SELECT MAX(l.UA) AS ua FROM Laboratory AS l JOIN Patient AS p ON p.ID = l.ID WHERE p.SEX = 'F' AND l.UA > 6.50) SELECT e.\"aCL IgG\", e.\"aCL IgM\", e.\"aCL IgA\" FROM Examination AS e JOIN Patient AS p ON p.ID = e.ID WHERE p.SEX = 'F' AND EXISTS (SELECT 1 FROM Laboratory AS l CROSS JOIN max_ua AS m WHERE l.ID = p.ID AND l.UA = m.ua)",
+      "decisions": [
+        {
+          "card": "extremum_scope",
+          "status": "abstained",
+          "reason": "no explicit local population or query scope is complex"
+        }
+      ],
+      "ex": null
+    }
+  ]
+}

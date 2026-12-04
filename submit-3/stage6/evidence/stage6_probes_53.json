@@ -1,0 +1,555 @@
+{
+  "D24-1012": [
+    {
+      "id": "global_vs_per_race",
+      "sql": "SELECT count(DISTINCT lt.raceId) AS races,min(lt.time) AS fastest_time FROM lapTimes lt JOIN drivers d ON d.driverId=lt.driverId WHERE d.forename='Lewis' AND d.surname='Hamilton'",
+      "purpose": "分离单个驾驶员的参与场次数与全局最快圈速"
+    },
+    {
+      "id": "fastest_laps",
+      "sql": "SELECT lt.position,lt.time,lt.raceId FROM lapTimes lt JOIN drivers d ON d.driverId=lt.driverId WHERE d.forename='Lewis' AND d.surname='Hamilton' AND lt.time IS NOT NULL ORDER BY lt.time LIMIT 5",
+      "purpose": "核对最快圈的名次和极值并列情况"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "WITH hamilton_laps AS (SELECT lt.raceId, lt.position, lt.time FROM lapTimes AS lt JOIN drivers AS d ON d.driverId = lt.driverId WHERE d.forename = 'Lewis' AND d.surname = 'Hamilton'), fastest_lap AS (SELECT MIN(time) AS time FROM hamilton_laps) SELECT hl.position FROM hamilton_laps AS hl JOIN races AS r ON r.raceId = hl.raceId JOIN circuits AS c ON c.circuitId = r.circuitId WHERE hl.time = (SELECT time FROM fastest_lap)",
+      "purpose": "在本来求全局最快圈的无记忆 SQL 上去掉附带赛道名",
+      "compare_gold": true
+    },
+    {
+      "id": "shortest_numeric_laps",
+      "sql": "SELECT lt.position,lt.time,lt.milliseconds,lt.raceId FROM lapTimes lt JOIN drivers d ON d.driverId=lt.driverId WHERE d.forename='Lewis' AND d.surname='Hamilton' AND lt.milliseconds>0 AND lt.milliseconds IS NOT NULL ORDER BY lt.milliseconds LIMIT 5",
+      "purpose": "核查文本排序是否真的选到最短耗时"
+    }
+  ],
+  "D24-1015": [
+    {
+      "id": "race_vs_circuit",
+      "sql": "SELECT r.name AS race_name,c.name AS circuit_name,c.country,count(*) AS race_editions FROM races r JOIN circuits c ON c.circuitId=r.circuitId WHERE r.name='Austrian Grand Prix' OR c.country='Austria' GROUP BY r.name,c.name,c.country",
+      "purpose": "核实赛事名、赛道名、举办国家并非同一字段"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT r.name AS race_name\nFROM races AS r\nJOIN lapTimes AS lt ON lt.raceId = r.raceId\nWHERE r.name = 'Austrian Grand Prix'\n  AND lt.milliseconds IS NOT NULL\nORDER BY lt.milliseconds ASC\nLIMIT 1",
+      "purpose": "只移除年份，验证当前快照上的投影影响，暂不证明两个圈速来源等价",
+      "compare_gold": true
+    }
+  ],
+  "D24-1017": [
+    {
+      "id": "hit_vs_record",
+      "sql": "WITH x AS (SELECT r.circuitId,min(l.milliseconds) AS best,max(l.time='1:29.488') AS hit FROM lapTimes l JOIN races r ON r.raceId=l.raceId GROUP BY r.circuitId) SELECT sum(hit) AS circuits_with_exact_lap,sum(best=89488) AS circuits_with_fastest_exact_lap FROM x",
+      "purpose": "对照任一圈的存储值与赛道最短圈速"
+    }
+  ],
+  "D24-1026": [
+    {
+      "id": "zero_losses",
+      "sql": "WITH cnt AS (SELECT home_team_api_id,sum(home_team_goal<away_team_goal) n FROM Match WHERE season='2015/2016' GROUP BY home_team_api_id) SELECT min(n) AS all_teams_min,min(CASE WHEN n>0 THEN n END) AS losing_teams_min,sum(n=0) AS zero_loss_teams FROM cnt",
+      "purpose": "确认为什么预筛输球行会改变最低值"
+    }
+  ],
+  "D24-1032": [
+    {
+      "id": "ties",
+      "sql": "WITH x AS (SELECT league_id,count(*) n FROM Match GROUP BY league_id) SELECT l.name,x.n FROM x JOIN League l ON l.id=x.league_id WHERE x.n=(SELECT max(n) FROM x) ORDER BY l.name",
+      "purpose": "验证三个联赛并列第一"
+    }
+  ],
+  "D24-1038": [
+    {
+      "id": "top_bottom",
+      "sql": "WITH x AS (SELECT l.name,sum(m.home_team_goal)+sum(m.away_team_goal) AS n FROM League l JOIN Match m ON m.league_id=l.id GROUP BY l.id,l.name) SELECT direction,min(n) smallest,max(n) biggest FROM (SELECT 'smallest_5' direction,n FROM (SELECT n FROM x ORDER BY n ASC LIMIT 5) UNION ALL SELECT 'largest_5',n FROM (SELECT n FROM x ORDER BY n DESC LIMIT 5)) GROUP BY direction",
+      "purpose": "验证选最高五个后升序展示与直接取最低五个不是一回事"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "WITH top_leagues AS (SELECT League.name AS league, SUM(Match.home_team_goal + Match.away_team_goal) AS total_goals FROM League JOIN Match ON Match.league_id = League.id GROUP BY League.id, League.name ORDER BY total_goals ASC LIMIT 5) SELECT league, total_goals FROM top_leagues ORDER BY total_goals ASC",
+      "purpose": "只调整入选方向，核对 Gold 对歧义表述的解释",
+      "compare_gold": true
+    }
+  ],
+  "D24-1063": [
+    {
+      "id": "history",
+      "sql": "SELECT count(*) AS history_rows,count(DISTINCT pa.potential) AS distinct_scores,min(pa.date) earliest,max(pa.date) latest,avg(pa.potential) average FROM Player p JOIN Player_Attributes pa ON pa.player_api_id=p.player_api_id WHERE p.player_name='Aaron Doran'",
+      "purpose": "核实一名球员对应多期属性"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT pa.potential AS potential FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.player_name = 'Aaron Doran'",
+      "purpose": "去掉未在题目里指定的最近日期截断",
+      "compare_gold": true
+    }
+  ],
+  "D24-1086": [
+    {
+      "id": "history",
+      "sql": "SELECT count(*) AS history_rows,count(DISTINCT pa.heading_accuracy) AS distinct_scores,min(pa.date) earliest,max(pa.date) latest,avg(pa.heading_accuracy) average FROM Player p JOIN Player_Attributes pa ON pa.player_api_id=p.player_api_id WHERE p.player_name='Ariel Borysiuk'",
+      "purpose": "核实最近、均值、完整历史三种口径"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT pa.heading_accuracy FROM Player AS p JOIN Player_Attributes AS pa ON pa.player_api_id = p.player_api_id WHERE p.player_name = 'Ariel Borysiuk'",
+      "purpose": "去掉未在题目里指定的最近日期截断",
+      "compare_gold": true
+    }
+  ],
+  "D24-1134": [
+    {
+      "id": "two_id_spaces",
+      "sql": "SELECT 'attribute_row' AS role,pa.id AS id,pa.player_api_id AS player_key,count(*) AS matched,avg(pa.jumping) AS jumping FROM Player_Attributes pa WHERE pa.id IN (6,23) GROUP BY pa.id,pa.player_api_id UNION ALL SELECT 'player_row',p.id,p.player_api_id,count(*),avg(pa.jumping) FROM Player p JOIN Player_Attributes pa ON pa.player_api_id=p.player_api_id WHERE p.id IN (6,23) GROUP BY p.id,p.player_api_id",
+      "purpose": "证明两个 id 命中不同实体和行粒度"
+    }
+  ],
+  "D24-1226": [
+    {
+      "id": "rank_conflict",
+      "sql": "WITH x AS (SELECT p.ID,p.Birthday,l.\"T-CHO\" AS cho FROM Patient p JOIN Laboratory l ON l.ID=p.ID) SELECT (SELECT min(Birthday) FROM Patient) AS earliest_birthday,(SELECT max(cho) FROM x) AS highest_cho,(SELECT min(Birthday) FROM x WHERE cho=(SELECT max(cho) FROM x)) AS earliest_among_highest,(SELECT max(cho) FROM x WHERE Birthday=(SELECT min(Birthday) FROM x)) AS highest_among_earliest",
+      "purpose": "校验两个无条件极值的交集和组合排名"
+    }
+  ],
+  "D24-1227": [
+    {
+      "id": "unit_of_average",
+      "sql": "WITH hi AS (SELECT p.ID,p.Birthday,count(*) AS tests FROM Patient p JOIN Laboratory l ON l.ID=p.ID WHERE p.SEX='M' AND l.\"T-CHO\">=250 GROUP BY p.ID,p.Birthday) SELECT count(*) AS patients,sum(tests) AS lab_records,max(tests) AS max_tests_per_person,avg(strftime('%Y','now')-strftime('%Y',Birthday)) AS patient_average,1.0*sum((strftime('%Y','now')-strftime('%Y',Birthday))*tests)/sum(CASE WHEN Birthday IS NOT NULL THEN tests END) AS lab_weighted_average FROM hi",
+      "purpose": "显示患者与化验行两种权重"
+    }
+  ],
+  "D24-1282": [
+    {
+      "id": "top_lab_rows",
+      "sql": "SELECT p.ID,p.Birthday,l.GPT FROM Patient p JOIN Laboratory l ON l.ID=p.ID WHERE l.GPT<60 ORDER BY l.GPT DESC LIMIT 5",
+      "purpose": "观察前列化验记录是否包含同一患者"
+    },
+    {
+      "id": "score_ties",
+      "sql": "SELECT p.ID,p.Birthday,count(l.GPT) AS tied_tests FROM Patient p JOIN Laboratory l ON l.ID=p.ID WHERE l.GPT=(SELECT max(GPT) FROM Laboratory WHERE GPT<60) GROUP BY p.ID,p.Birthday ORDER BY tied_tests DESC,p.ID LIMIT 5",
+      "purpose": "查相同最高合格 GPT 的重复化验和不同患者"
+    }
+  ],
+  "D24-1292": [
+    {
+      "id": "before_after_join",
+      "sql": "WITH x AS (SELECT l.ID,l.UA FROM Laboratory l JOIN Patient p ON p.ID=l.ID WHERE p.SEX='F' AND l.UA>6.5) SELECT max(UA) AS max_before_exam,max(CASE WHEN EXISTS(SELECT 1 FROM Examination e WHERE e.ID=x.ID) THEN UA END) AS max_with_exam FROM x",
+      "purpose": "观察连接必要输出表前后候选总体的极值"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "WITH max_ua AS (SELECT MAX(l.UA) AS ua FROM Laboratory AS l JOIN Patient AS p ON p.ID = l.ID WHERE p.SEX = 'F' AND l.UA > 6.50 AND EXISTS (SELECT 1 FROM Examination x WHERE x.ID = l.ID)) SELECT e.\"aCL IgG\", e.\"aCL IgM\", e.\"aCL IgA\" FROM Examination AS e JOIN Patient AS p ON p.ID = e.ID WHERE p.SEX = 'F' AND EXISTS (SELECT 1 FROM Laboratory AS l CROSS JOIN max_ua AS m WHERE l.ID = p.ID AND l.UA = m.ua)",
+      "purpose": "按题设 evidence 的 UA 条件，只在求极值的范围里补上输出所需的检查表覆盖",
+      "compare_gold": true
+    }
+  ],
+  "D24-1324": [
+    {
+      "id": "meeting_coverage",
+      "sql": "WITH m AS (SELECT e.event_id,e.event_name,count(a.link_to_event) AS seen FROM event e LEFT JOIN attendance a ON a.link_to_event=e.event_id WHERE e.type='Meeting' AND substr(e.event_date,1,4)='2020' GROUP BY e.event_id,e.event_name) SELECT count(*) AS listed_meetings,count(DISTINCT event_name) AS meeting_names,sum(seen>0) AS meetings_with_rows,sum(seen) AS attendance_rows,avg(seen) AS avg_all,avg(CASE WHEN seen>0 THEN seen END) AS avg_observed FROM m",
+      "purpose": "区分没有签到行的会议和有观察值的会议"
+    }
+  ],
+  "D24-1329": [
+    {
+      "id": "address_only",
+      "sql": "SELECT m.zip,z.county FROM member m JOIN zip_code z ON z.zip_code=m.zip WHERE m.first_name='Sherri' AND m.last_name='Ramsey'",
+      "purpose": "当前记录只能支持邮编对应县"
+    },
+    {
+      "id": "metadata_backed_rebind",
+      "sql": "SELECT z.county FROM member m JOIN zip_code z ON m.zip=z.zip_code WHERE m.first_name='Sherri' AND m.last_name='Ramsey'",
+      "purpose": "member.csv 明确定义 zip 为家乡邮编，在题面允许按家乡代理的口径下恢复连接",
+      "compare_gold": true
+    }
+  ],
+  "D24-1358": [
+    {
+      "id": "name_and_date",
+      "sql": "SELECT i.date_received,m.first_name,m.last_name,m.first_name||' '||m.last_name AS joined_name FROM income i JOIN member m ON i.link_to_member=m.member_id WHERE i.source='Dues' ORDER BY i.date_received LIMIT 3",
+      "purpose": "检查首笔缴费日期、姓名拆列及并列"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT DISTINCT m.first_name, m.last_name FROM income AS i JOIN member AS m ON i.link_to_member = m.member_id WHERE i.source = 'Dues' AND i.date_received = (SELECT MIN(date_received) FROM income WHERE source = 'Dues')",
+      "purpose": "只按明确 evidence 恢复姓名分列",
+      "compare_gold": true
+    }
+  ],
+  "D24-1385": [
+    {
+      "id": "name_components",
+      "sql": "SELECT count(*) AS income_rows,count(DISTINCT m.member_id) AS members,count(DISTINCT m.first_name||' '||m.last_name) AS concatenated_names,(SELECT count(*) FROM income WHERE amount>50) AS income_rows_over_50 FROM member m JOIN income i ON i.link_to_member=m.member_id WHERE i.amount>40",
+      "purpose": "核对数值阈值以及姓名输出粒度"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT DISTINCT member.first_name, member.last_name FROM member JOIN income ON income.link_to_member = member.member_id WHERE income.amount > 40",
+      "purpose": "只按明确 evidence 恢复姓名分列",
+      "compare_gold": true
+    }
+  ],
+  "D24-1389": [
+    {
+      "id": "min_ties",
+      "sql": "WITH x AS (SELECT e.event_name,z.cost FROM event e JOIN budget b ON b.link_to_event=e.event_id JOIN expense z ON z.link_to_budget=b.budget_id) SELECT event_name,cost,count(*) AS rows_with_min FROM x WHERE cost=(SELECT min(cost) FROM x) GROUP BY event_name,cost ORDER BY event_name",
+      "purpose": "检验是否不同活动共享同一最低费用"
+    }
+  ],
+  "D24-1407": [
+    {
+      "id": "order_vs_output",
+      "sql": "SELECT budget_id,amount FROM budget WHERE category='Advertisement' ORDER BY amount DESC LIMIT 5",
+      "purpose": "区分排序依据、是否要求返回金额及截断边界"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT budget_id FROM budget WHERE category = 'Advertisement' ORDER BY amount DESC LIMIT 3",
+      "purpose": "仅移除排序辅助列，独立记录并列截断风险",
+      "compare_gold": true
+    }
+  ],
+  "D24-1410": [
+    {
+      "id": "name_and_total",
+      "sql": "SELECT m.first_name,m.last_name,m.first_name||' '||m.last_name AS joined_name,count(*) AS expense_rows,sum(e.cost) AS cost FROM member m JOIN expense e ON e.link_to_member=m.member_id WHERE m.member_id='rec4BLdZHS2Blfp4v' GROUP BY m.member_id",
+      "purpose": "独立确认总费用相同，列契约不同"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT m.first_name, m.last_name, SUM(e.cost) AS total_cost FROM member AS m JOIN expense AS e ON e.link_to_member = m.member_id WHERE m.member_id = 'rec4BLdZHS2Blfp4v' GROUP BY m.member_id",
+      "purpose": "只按明确 evidence 恢复姓名分列",
+      "compare_gold": true
+    }
+  ],
+  "D24-1429": [
+    {
+      "id": "location_in_scope",
+      "sql": "SELECT e.event_name,e.location,count(*) AS matching_attendance FROM attendance a JOIN event e ON e.event_id=a.link_to_event JOIN member m ON m.member_id=a.link_to_member WHERE m.position='Vice President' AND e.type='Social' GROUP BY e.event_name,e.location ORDER BY e.event_name",
+      "purpose": "在副会长出席的活动总体内重新核查地址"
+    },
+    {
+      "id": "rebind_location",
+      "sql": "SELECT DISTINCT e.event_name FROM attendance AS a JOIN event AS e ON a.link_to_event = e.event_id JOIN member AS m ON a.link_to_member = m.member_id WHERE e.type = 'Social' AND m.position = 'Vice President' AND e.location = '900 E. Washington St.'",
+      "purpose": "定位能同时满足地址、社交活动及出席条件的列和过滤位置",
+      "compare_gold": true
+    }
+  ],
+  "D24-1445": [
+    {
+      "id": "name_components",
+      "sql": "SELECT first_name,last_name,first_name||' '||last_name AS joined_name FROM member WHERE t_shirt_size='X-Large' ORDER BY first_name,last_name",
+      "purpose": "核对 Gold 指定的双列字段与拼接值"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT first_name, last_name FROM member WHERE t_shirt_size = 'X-Large'",
+      "purpose": "只按明确 evidence 恢复姓名分列",
+      "compare_gold": true
+    }
+  ],
+  "D24-1457": [
+    {
+      "id": "avg_scope",
+      "sql": "SELECT (SELECT avg(cost) FROM expense) AS expense_avg,avg(e.cost) AS joined_avg,count(*) AS joined_rows FROM expense e JOIN budget b ON b.budget_id=e.link_to_budget JOIN member m ON m.member_id=e.link_to_member",
+      "purpose": "独立核对全表与连接后的费用均值"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT DISTINCT m.first_name, m.last_name, m.phone AS contact_number FROM member AS m JOIN expense AS e ON e.link_to_member = m.member_id WHERE e.cost > (SELECT AVG(cost) FROM expense)",
+      "purpose": "只按明确 evidence 恢复姓名分列",
+      "compare_gold": true
+    }
+  ],
+  "D24-1466": [
+    {
+      "id": "name_and_major",
+      "sql": "SELECT m.first_name,m.last_name,m.first_name||' '||m.last_name AS joined_name,j.college FROM member m JOIN major j ON j.major_id=m.link_to_major WHERE m.position='Secretary'",
+      "purpose": "核对姓名拆列和学院字段"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT member.first_name, member.last_name, major.college AS college FROM member JOIN major ON member.link_to_major = major.major_id WHERE member.position = 'Secretary'",
+      "purpose": "只按明确 evidence 恢复姓名分列",
+      "compare_gold": true
+    }
+  ],
+  "D24-1470": [
+    {
+      "id": "segment_vs_product",
+      "sql": "SELECT (SELECT count(*) FROM gasstations WHERE Country='CZE' AND Segment='Premium') AS premium_station_segments,(SELECT count(*) FROM products WHERE Description='Premium') AS exact_premium_products,(SELECT count(*) FROM products WHERE Description LIKE '%Premium%') AS containing_premium_products",
+      "purpose": "核对站点分段标签和商品描述的不同证据"
+    },
+    {
+      "id": "premium_coverage",
+      "sql": "SELECT p.ProductID,p.Description,gs.Country,count(t.ProductID) AS exact_product_transactions FROM products p LEFT JOIN transactions_1k t ON t.ProductID=p.ProductID LEFT JOIN gasstations gs ON gs.GasStationID=t.GasStationID WHERE p.Description='Premium' GROUP BY p.ProductID,p.Description,gs.Country",
+      "purpose": "检查 Premium 确实是产品名，但站点样本是否连接得到这种交易"
+    }
+  ],
+  "D24-1500": [
+    {
+      "id": "time_scope",
+      "sql": "SELECT (SELECT min(Date) FROM transactions_1k) AS first_transaction,(SELECT max(Date) FROM transactions_1k) AS last_transaction,(SELECT count(*) FROM transactions_1k WHERE Date>='2013-09-01' AND Date<'2013-10-01') AS sep_transactions,(SELECT count(*) FROM yearmonth WHERE Date='201309') AS sep_customer_months",
+      "purpose": "查证交易日期与客户月汇总各自的观察范围"
+    }
+  ],
+  "D24-0062": [
+    {
+      "id": "scale",
+      "sql": "SELECT count(*) AS n, sum(\"Percent (%) Eligible Free (K-12)\" < .18) AS stored_below, sum(100.0*\"Free Meal Count (K-12)\"/\"Enrollment (K-12)\" < .18) AS computed_below, sum(abs(\"Percent (%) Eligible Free (K-12)\" - 1.0*\"Free Meal Count (K-12)\"/\"Enrollment (K-12)\") < .0001) AS fraction_evidence FROM frpm WHERE \"County Name\"='Los Angeles' AND \"Charter School (Y/N)\"=0",
+      "purpose": "隔离预存比例尺度与题设百分数阈值"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT COUNT(*) AS total_number_of_schools FROM frpm WHERE \"County Name\" = 'Los Angeles' AND \"Charter School (Y/N)\" = 0 AND 100.0 * \"Free Meal Count (K-12)\" / \"Enrollment (K-12)\" < 0.18",
+      "purpose": "只换为题设百分数公式",
+      "compare_gold": true
+    }
+  ],
+  "D24-0176": [
+    {
+      "id": "roles",
+      "sql": "SELECT l.amount,l.payments,l.status,l.duration FROM disp d JOIN loan l ON l.account_id=d.account_id WHERE d.client_id=992",
+      "purpose": "检查金额、每期付款额、还款状态是不同角色"
+    }
+  ],
+  "D24-0191": [
+    {
+      "id": "status_counts",
+      "sql": "SELECT l.status,count(*) FROM loan l JOIN account a ON a.account_id=l.account_id WHERE l.duration=24 AND a.frequency='POPLATEK TYDNE' GROUP BY l.status",
+      "purpose": "定位擅加状态条件排除哪些值"
+    }
+  ],
+  "D24-0210": [
+    {
+      "id": "endpoint_grain",
+      "sql": "SELECT count(*) AS directed_pairs, count(DISTINCT c.atom_id) AS endpoint_ids,count(DISTINCT a1.element||'/'||a2.element) AS element_pairs FROM bond b JOIN connected c ON b.bond_id=c.bond_id JOIN atom a1 ON a1.atom_id=c.atom_id JOIN atom a2 ON a2.atom_id=c.atom_id2 WHERE b.bond_type='-'",
+      "purpose": "固化原子身份与元素类别两种粒度"
+    }
+  ],
+  "D24-0212": [
+    {
+      "id": "rank_populations",
+      "sql": "SELECT a.element,count(*) AS atoms,count(DISTINCT a.molecule_id) AS molecules FROM atom a JOIN molecule m ON a.molecule_id=m.molecule_id WHERE m.label='-' GROUP BY a.element ORDER BY atoms,a.element LIMIT 8",
+      "purpose": "检查两种计数粒度与并列最小"
+    }
+  ],
+  "D24-0248": [
+    {
+      "id": "pairs",
+      "sql": "SELECT c.atom_id,c.atom_id2,a.element,b2.element FROM bond b JOIN connected c ON c.bond_id=b.bond_id JOIN atom a ON a.atom_id=c.atom_id JOIN atom b2 ON b2.atom_id=c.atom_id2 WHERE b.bond_type='#' AND b.molecule_id='TR041' ORDER BY c.atom_id,c.atom_id2",
+      "purpose": "证明输出键对被摊平成端点+元素"
+    }
+  ],
+  "D24-0273": [
+    {
+      "id": "units_and_value",
+      "sql": "SELECT count(*) AS atoms,count(a.element) AS nonnull_elements,count(a.molecule_id) AS molecule_id_rows,count(DISTINCT a.molecule_id) AS molecules,sum(a.element='cl') AS chlorine,sum(a.element='pb') AS lead FROM atom a JOIN molecule m ON m.molecule_id=a.molecule_id WHERE m.label='+'",
+      "purpose": "核对单位倍率、分母和证据中互相冲突的两个元素"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT 100.0 * SUM(CASE WHEN a.element = 'cl' THEN 1 ELSE 0 END) / COUNT(a.molecule_id) AS percentage FROM atom AS a JOIN molecule AS m ON a.molecule_id = m.molecule_id WHERE m.label = '+'",
+      "purpose": "保持分母和 chlorine 不变，只改百分数倍率",
+      "compare_gold": true
+    }
+  ],
+  "D24-0283": [
+    {
+      "id": "raw_label",
+      "sql": "SELECT a.molecule_id,m.label,count(*) FROM atom a JOIN molecule m ON a.molecule_id=m.molecule_id WHERE a.element='ca' GROUP BY a.molecule_id,m.label",
+      "purpose": "查原始类别标签和实体覆盖"
+    }
+  ],
+  "D24-0324": [
+    {
+      "id": "scale",
+      "sql": "SELECT count(*) AS bonds,sum(bond_type='-') AS single_bonds,100.0*sum(bond_type='-')/count(*) AS percent FROM bond",
+      "purpose": "确认同一分子分母只差百分数倍率"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT 100.0 * SUM(bond_type = '-') / COUNT(bond_id) AS percentage FROM bond",
+      "purpose": "保持分子分母不变，只改百分数倍率",
+      "compare_gold": true
+    }
+  ],
+  "D24-0334": [
+    {
+      "id": "raw_element",
+      "sql": "SELECT a.atom_id,a.element,m.label FROM atom a JOIN molecule m ON m.molecule_id=a.molecule_id WHERE a.atom_id='TR004_7'",
+      "purpose": "核实原始编码和标签"
+    }
+  ],
+  "D24-0345": [
+    {
+      "id": "type_and_status",
+      "sql": "SELECT l.status,sum(c.type='Artifact') AS singular_type,sum(c.types='Artifact') AS plural_types FROM cards c JOIN legalities l ON l.uuid=c.uuid WHERE c.side IS NULL AND l.format='vintage' AND (c.type='Artifact' OR c.types='Artifact') GROUP BY l.status",
+      "purpose": "独立比较 type 与 types 的覆盖和投影状态集合"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT DISTINCT legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.types = 'Artifact' AND cards.side IS NULL AND legalities.format = 'vintage'",
+      "purpose": "只恢复要求的状态投影，保留 types 以隔离影响",
+      "compare_gold": true
+    }
+  ],
+  "D24-0347": [
+    {
+      "id": "warning_role",
+      "sql": "SELECT c.hasContentWarning,count(DISTINCT c.id) AS cards,count(r.text) AS ruling_rows FROM cards c LEFT JOIN rulings r ON r.uuid=c.uuid WHERE c.artist='Stephen Daniele' GROUP BY c.hasContentWarning",
+      "purpose": "验证警告字段作输出与作过滤的区别"
+    },
+    {
+      "id": "remove_filter_only",
+      "sql": "SELECT c.id, r.text AS ruling_text, c.hasContentWarning FROM cards AS c LEFT JOIN rulings AS r ON r.uuid = c.uuid WHERE c.artist = 'Stephen Daniele'",
+      "purpose": "只撤销把输出字段当作筛选的条件",
+      "compare_gold": true
+    },
+    {
+      "id": "remove_filter_and_require_ruling",
+      "sql": "SELECT c.id, r.text AS ruling_text, c.hasContentWarning FROM cards AS c JOIN rulings AS r ON r.uuid = c.uuid WHERE c.artist = 'Stephen Daniele'",
+      "purpose": "移除警告过滤，范围限定为有具体 ruling 的卡",
+      "compare_gold": true
+    }
+  ],
+  "D24-0364": [
+    {
+      "id": "projection",
+      "sql": "SELECT l.status,count(*) AS legalities_rows,count(DISTINCT l.format) AS distinct_formats FROM cards c JOIN legalities l ON c.uuid=l.uuid WHERE c.name='Cloudchaser Eagle' GROUP BY l.status",
+      "purpose": "核对同一状态对应多少赛制和卡片版本"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT DISTINCT legalities.status FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Cloudchaser Eagle'",
+      "purpose": "只移除非请求的赛制列",
+      "compare_gold": true
+    }
+  ],
+  "D24-0366": [
+    {
+      "id": "projection",
+      "sql": "SELECT l.format,count(*) AS entries,count(DISTINCT l.status) AS statuses FROM cards c JOIN legalities l ON c.uuid=l.uuid WHERE c.name='Benalish Knight' GROUP BY l.format ORDER BY l.format",
+      "purpose": "确认赛制和状态有不同输入输出角色"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT DISTINCT legalities.format FROM cards JOIN legalities ON legalities.uuid = cards.uuid WHERE cards.name = 'Benalish Knight'",
+      "purpose": "只移除非请求的状态列",
+      "compare_gold": true
+    }
+  ],
+  "D24-0424": [
+    {
+      "id": "denominator",
+      "sql": "SELECT count(*) AS all_cards,count(isTextless) AS known_flag,sum(isTextless=1) AS textless,sum(isTextless=1 AND layout='normal') AS normal_textless FROM cards",
+      "purpose": "核对全部卡片与仅无文本框卡片的不同分母"
+    },
+    {
+      "id": "all_cards_denominator",
+      "sql": "SELECT 100.0 * SUM(CASE WHEN isTextless = 1 AND layout = 'normal' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0) AS proportion FROM cards",
+      "purpose": "只更换分母，核对 Gold 口径，分母选择仍需判题",
+      "compare_gold": true
+    }
+  ],
+  "D24-0427": [
+    {
+      "id": "entity_level",
+      "sql": "SELECT (SELECT count(DISTINCT st.language) FROM sets s JOIN set_translations st ON st.setCode=s.code WHERE s.mcmName='Archenemy' AND s.code='ARC') AS set_languages,(SELECT count(DISTINCT fd.language) FROM sets s JOIN cards c ON c.setCode=s.code JOIN foreign_data fd ON fd.uuid=c.uuid WHERE s.mcmName='Archenemy' AND s.code='ARC') AS card_languages",
+      "purpose": "对照套牌级翻译和卡片级外语记录"
+    },
+    {
+      "id": "select_set_languages",
+      "sql": "SELECT DISTINCT st.language FROM sets s JOIN set_translations st ON st.setCode=s.code WHERE s.mcmName='Archenemy' AND st.setCode='ARC'",
+      "purpose": "保留已有套牌约束，只把翻译关系切回套牌层级",
+      "compare_gold": true
+    }
+  ],
+  "D24-0608": [
+    {
+      "id": "both_timestamps",
+      "sql": "SELECT CreationDate,count(*) AS matching_comments FROM comments WHERE CreationDate IN ('2010-07-19 19:16:14.0','2010-07-19 19:25:47.0') GROUP BY CreationDate ORDER BY CreationDate",
+      "purpose": "题面和 evidence 时间都真实命中"
+    }
+  ],
+  "D24-0648": [
+    {
+      "id": "nullable_output",
+      "sql": "SELECT u.DisplayName,u.WebsiteUrl,p.FavoriteCount FROM posts p JOIN users u ON u.Id=p.OwnerUserId WHERE p.FavoriteCount>150 ORDER BY p.FavoriteCount",
+      "purpose": "核对添加 URL 非空筛选会失去哪位满足帖子条件的用户"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT DISTINCT u.DisplayName, u.WebsiteUrl\nFROM posts AS p\nJOIN users AS u ON p.OwnerUserId = u.Id\nWHERE p.FavoriteCount > 150\n ",
+      "purpose": "只撤销附加的网站非空筛选，核对可选字段的两种解释",
+      "compare_gold": true
+    }
+  ],
+  "D24-0744": [
+    {
+      "id": "two_outputs",
+      "sql": "SELECT p.publisher_name,count(*) AS heroes FROM superhero s JOIN publisher p ON p.id=s.publisher_id WHERE p.publisher_name IN ('DC Comics','Marvel Comics') GROUP BY p.publisher_name",
+      "purpose": "独立核对赢家和差值"
+    }
+  ],
+  "D24-0791": [
+    {
+      "id": "group_scope",
+      "sql": "SELECT count(*) AS hero_rows,count(DISTINCT id) AS heroes,count(height_cm) AS observed_height,avg(height_cm) AS avg_nonnull,1.0*sum(height_cm)/count(id) AS avg_all_ids FROM superhero",
+      "purpose": "分开验证逐人输出、非空平均、指定公式"
+    }
+  ],
+  "D24-0801": [
+    {
+      "id": "gender_mapping",
+      "sql": "SELECT g.id,g.gender,count(*) AS heroes FROM superhero s JOIN gender g ON g.id=s.gender_id WHERE g.id IN (1,2) GROUP BY g.id,g.gender ORDER BY g.id",
+      "purpose": "用代码表核对男性、女性和公式方向"
+    }
+  ],
+  "D24-0802": [
+    {
+      "id": "max_ties",
+      "sql": "SELECT superhero_name,height_cm FROM superhero WHERE height_cm=(SELECT max(height_cm) FROM superhero) ORDER BY superhero_name",
+      "purpose": "证实多人共享最高值"
+    }
+  ],
+  "D24-0812": [
+    {
+      "id": "both_names",
+      "sql": "SELECT s.superhero_name,s.full_name FROM superhero s JOIN colour c ON c.id=s.eye_colour_id WHERE c.colour='Blue' ORDER BY s.superhero_name LIMIT 6",
+      "purpose": "对照英雄名与全名，包括缺失占位符"
+    }
+  ],
+  "D24-0832": [
+    {
+      "id": "max_ties",
+      "sql": "SELECT superhero_name,height_cm FROM superhero WHERE height_cm=(SELECT max(height_cm) FROM superhero) ORDER BY superhero_name",
+      "purpose": "证实多人共享最高值"
+    }
+  ],
+  "D24-0913": [
+    {
+      "id": "alt_coverage",
+      "sql": "SELECT count(*) AS circuits,count(alt) AS nonnull_alt,min(alt) AS min_alt,max(alt) AS max_alt,count(DISTINCT country) AS countries FROM circuits",
+      "purpose": "检测极值列在当前快照是否可用"
+    }
+  ],
+  "D24-0991": [
+    {
+      "id": "name_components",
+      "sql": "SELECT forename,surname,forename||' '||surname AS joined_name,dob FROM drivers WHERE nationality='Austrian' AND strftime('%Y',dob) BETWEEN '1981' AND '1991'",
+      "purpose": "核对姓名拆列与拼接、出生日期"
+    },
+    {
+      "id": "isolated_change",
+      "sql": "SELECT forename, surname, dob FROM drivers WHERE nationality = 'Austrian' AND strftime('%Y', dob) BETWEEN '1981' AND '1991'",
+      "purpose": "只按明示的姓名组件输出，不拼接",
+      "compare_gold": true
+    }
+  ],
+  "D24-0996": [
+    {
+      "id": "calendar",
+      "sql": "SELECT year,count(*) AS races FROM races WHERE year BETWEEN 2000 AND 2010 GROUP BY year ORDER BY year",
+      "purpose": "计数题面十年与 evidence 十一年，核实固定分母"
+    }
+  ]
+}

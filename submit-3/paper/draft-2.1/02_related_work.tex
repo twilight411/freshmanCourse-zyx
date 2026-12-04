@@ -1,0 +1,18 @@
+% Draft 2.1 (ACL 8-page) — Concise Related Work (~450 words, retaining all key citations and positioning).
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{LLM-based Text-to-SQL.}
+Building on neural schema-linking parsers~\citep{yu-etal-2018-spider,wang-etal-2020-rat,li2023resdsql}, LLM approaches evolved from decomposed prompting (DIN-SQL, C3, self-consistency~\citep{pourreza2023dinsql,dong2023c3,wang2023selfconsistency}) to multi-agent pipelines such as MAC-SQL~\citep{wang2025macsql} and CHESS~\citep{talaei2024chess}. Orthogonal directions invest test-time compute in multi-candidate rerankers or ensembles~\citep{pourreza2025chasesql,liu2026xiyan} or fine-tune open models~\citep{li2024codes,sun2024sqlpalm}. \sys is training-free and strictly single-candidate ($K{=}1$): rather than adding agents or sampling multiple candidates, it first tests whether deterministic compilation suffices and reserves LLM synthesis for non-compilable plans.
+
+\paragraph{Structural reuse.}
+Reusing structural abstractions spans sketch decoding, intermediate representations, and constrained decoding~\citep{xu2017sqlnet,dong2018coarse,guo2019irnet,gan2021natsql,scholak2021picard}, and in the LLM era exemplar/skeleton retrieval (DAIL-SQL~\citep{gao2024dailsql}), operator composition (PURPLE~\citep{ren2024purple}), and modular plans (QPL~\citep{eyal2023qpl}). Whereas prior work asks \emph{which} patterns to retrieve, \sys addresses \emph{whether} reuse should fire at all---motivated by evidence that ill-fitting context distracts LLMs~\citep{shi2023distracted}---by separating executable \tone templates from anonymized \ttwo skeletons and gating reuse with a shared granularity contract.
+
+\paragraph{Schema linking and content grounding.}
+Prior systems ground cell values via schema-encoded values (BRIDGE~\citep{lin-etal-2020-bridging}), lexical/LSH indexes (CodeS, CHESS~\citep{li2024codes,talaei2024chess}), whole-database descriptions in every prompt (MAC-SQL~\citep{wang2025macsql}), pre-synthesis alignment (TA-SQL~\citep{qu-etal-2024-before}), or iterative probing (ReFoRCE~\citep{deng2025reforce}), while recent studies question aggressive pruning for strong reasoners~\citep{maamari2024schemalinking}. \sys probes content lazily only for predicates bound in its staged plan, deterministically normalizing date-interval storage conflicts with zero extra LLM calls.
+
+\paragraph{Execution feedback and post-verification.}
+Execution-guided decoding~\citep{wang2018execution}, general self-refinement~\citep{chen2024selfdebug,shinn2023reflexion,madaan2023selfrefine,gou2024critic}, and SQL editors~\citep{chen2023sqlerror,cen2025sqlfix} revise outputs from runtime signals. Because intrinsic self-correction often fails~\citep{huang2024selfcorrect} and retaining failed prompts anchors mistakes, \sys pairs pre-execution AST granularity checks with \emph{dual de-anchored post-verification}: stripping failed pattern priors during guarded anomaly repair and stripping planning roles during AST projection pruning.
+
+\paragraph{Benchmarks and evaluation reliability.}
+Cross-database evaluation progressed from Spider to BIRD and enterprise benchmarks~\citep{yu-etal-2018-spider,li2023bird,lei2025spider2,chen2024beaver}, alongside test-suite, metamorphic, and gold-label audits~\citep{zhong2020test,ma2020mtteql,jin2026pervasive} culminating in BIRD~2025.11~\citep{birdteam2025dev}. Following statistical-testing best practices~\citep{dror2018hitchhikers,mcnemar1947}, we pair ablations via common random numbers~\citep{glasserman1992crn}, report exact two-sided McNemar tests, isolate an untouched held-out split, and re-score under BIRD~2025.11.

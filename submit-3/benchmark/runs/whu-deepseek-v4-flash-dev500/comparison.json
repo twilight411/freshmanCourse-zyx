@@ -1,0 +1,364 @@
+{
+  "config": {
+    "name": "whu-deepseek-v4-flash-dev500",
+    "base_url": "https://api.deepseek.com/chat/completions",
+    "model": "deepseek-flash",
+    "token_param": "max_tokens",
+    "budgets": [
+      8192,
+      16384,
+      32768
+    ],
+    "temperature": 0,
+    "extra_body": {}
+  },
+  "anchor": "grainsql_full",
+  "common_completed": 967,
+  "overall": {
+    "scorable": 965,
+    "methods": {
+      "direct": {
+        "correct": 624,
+        "ex": 64.66,
+        "avg_prompt_tokens": 586.7,
+        "avg_completion_tokens": 793.6,
+        "p50_ms": 4156.0,
+        "p95_ms": 33843.8,
+        "vs_anchor": {
+          "gain": 82,
+          "loss": 47,
+          "net": 35,
+          "p": 0.002618326772195623
+        }
+      },
+      "dail_initial": {
+        "correct": 648,
+        "ex": 67.15,
+        "avg_prompt_tokens": 1579.8,
+        "avg_completion_tokens": 612.9,
+        "p50_ms": null,
+        "p95_ms": null,
+        "vs_anchor": {
+          "gain": 77,
+          "loss": 66,
+          "net": 11,
+          "p": 0.40310390913217026
+        }
+      },
+      "dail_final": {
+        "correct": 638,
+        "ex": 66.11,
+        "avg_prompt_tokens": 3146.1,
+        "avg_completion_tokens": 1194.9,
+        "p50_ms": 6452.0,
+        "p95_ms": 49617.8,
+        "vs_anchor": {
+          "gain": 78,
+          "loss": 57,
+          "net": 21,
+          "p": 0.08481264433974636
+        }
+      },
+      "mac_sql": {
+        "correct": 664,
+        "ex": 68.81,
+        "avg_prompt_tokens": 6051.4,
+        "avg_completion_tokens": 4693.7,
+        "p50_ms": 27343.0,
+        "p95_ms": 116891.2,
+        "vs_anchor": {
+          "gain": 62,
+          "loss": 67,
+          "net": -5,
+          "p": 0.724854366971759
+        }
+      },
+      "grainsql_full": {
+        "correct": 659,
+        "ex": 68.29,
+        "avg_prompt_tokens": 5107.9,
+        "avg_completion_tokens": 7182.9,
+        "p50_ms": 37078.0,
+        "p95_ms": 177553.6
+      }
+    }
+  },
+  "unseen": {
+    "scorable": 650,
+    "methods": {
+      "direct": {
+        "correct": 422,
+        "ex": 64.92,
+        "avg_prompt_tokens": 586.0,
+        "avg_completion_tokens": 769.9,
+        "p50_ms": 4078.0,
+        "p95_ms": 31912.3,
+        "vs_anchor": {
+          "gain": 63,
+          "loss": 35,
+          "net": 28,
+          "p": 0.006092629672064721
+        }
+      },
+      "dail_initial": {
+        "correct": 448,
+        "ex": 68.92,
+        "avg_prompt_tokens": 1581.1,
+        "avg_completion_tokens": 628.9,
+        "p50_ms": null,
+        "p95_ms": null,
+        "vs_anchor": {
+          "gain": 53,
+          "loss": 51,
+          "net": 2,
+          "p": 0.9219488276264309
+        }
+      },
+      "dail_final": {
+        "correct": 441,
+        "ex": 67.85,
+        "avg_prompt_tokens": 3147.9,
+        "avg_completion_tokens": 1205.6,
+        "p50_ms": 6375.0,
+        "p95_ms": 43310.4,
+        "vs_anchor": {
+          "gain": 54,
+          "loss": 45,
+          "net": 9,
+          "p": 0.42152334361577004
+        }
+      },
+      "mac_sql": {
+        "correct": 456,
+        "ex": 70.15,
+        "avg_prompt_tokens": 6032.4,
+        "avg_completion_tokens": 4681.4,
+        "p50_ms": 27171.5,
+        "p95_ms": 115138.8,
+        "vs_anchor": {
+          "gain": 43,
+          "loss": 49,
+          "net": -6,
+          "p": 0.6024122776961509
+        }
+      },
+      "grainsql_full": {
+        "correct": 450,
+        "ex": 69.23,
+        "avg_prompt_tokens": 5021.0,
+        "avg_completion_tokens": 6978.2,
+        "p50_ms": 38163.5,
+        "p95_ms": 172283.5
+      }
+    }
+  },
+  "by_difficulty": {
+    "simple": {
+      "scorable": 633,
+      "methods": {
+        "direct": {
+          "correct": 446,
+          "ex": 70.46,
+          "avg_prompt_tokens": 590.5,
+          "avg_completion_tokens": 603.3,
+          "p50_ms": 3500.0,
+          "p95_ms": 19893.6,
+          "vs_anchor": {
+            "gain": 49,
+            "loss": 26,
+            "net": 23,
+            "p": 0.010582117051705276
+          }
+        },
+        "dail_initial": {
+          "correct": 459,
+          "ex": 72.51,
+          "avg_prompt_tokens": 1541.0,
+          "avg_completion_tokens": 459.0,
+          "p50_ms": null,
+          "p95_ms": null,
+          "vs_anchor": {
+            "gain": 45,
+            "loss": 35,
+            "net": 10,
+            "p": 0.31430657986393706
+          }
+        },
+        "dail_final": {
+          "correct": 451,
+          "ex": 71.25,
+          "avg_prompt_tokens": 3049.7,
+          "avg_completion_tokens": 898.3,
+          "p50_ms": 5516.0,
+          "p95_ms": 32981.4,
+          "vs_anchor": {
+            "gain": 48,
+            "loss": 30,
+            "net": 18,
+            "p": 0.053544392168502264
+          }
+        },
+        "mac_sql": {
+          "correct": 467,
+          "ex": 73.78,
+          "avg_prompt_tokens": 6135.6,
+          "avg_completion_tokens": 4221.9,
+          "p50_ms": 24954.0,
+          "p95_ms": 99746.4,
+          "vs_anchor": {
+            "gain": 37,
+            "loss": 35,
+            "net": 2,
+            "p": 0.9062943247030809
+          }
+        },
+        "grainsql_full": {
+          "correct": 469,
+          "ex": 74.09,
+          "avg_prompt_tokens": 4705.0,
+          "avg_completion_tokens": 5450.2,
+          "p50_ms": 28563.0,
+          "p95_ms": 139838.0
+        }
+      }
+    },
+    "moderate": {
+      "scorable": 251,
+      "methods": {
+        "direct": {
+          "correct": 137,
+          "ex": 54.58,
+          "avg_prompt_tokens": 599.6,
+          "avg_completion_tokens": 1022.2,
+          "p50_ms": 6328.0,
+          "p95_ms": 40640.5,
+          "vs_anchor": {
+            "gain": 25,
+            "loss": 17,
+            "net": 8,
+            "p": 0.27995623852893914
+          }
+        },
+        "dail_initial": {
+          "correct": 142,
+          "ex": 56.57,
+          "avg_prompt_tokens": 1660.9,
+          "avg_completion_tokens": 781.3,
+          "p50_ms": null,
+          "p95_ms": null,
+          "vs_anchor": {
+            "gain": 25,
+            "loss": 22,
+            "net": 3,
+            "p": 0.7708669945730264
+          }
+        },
+        "dail_final": {
+          "correct": 141,
+          "ex": 56.18,
+          "avg_prompt_tokens": 3348.8,
+          "avg_completion_tokens": 1529.7,
+          "p50_ms": 8374.0,
+          "p95_ms": 57328.5,
+          "vs_anchor": {
+            "gain": 23,
+            "loss": 19,
+            "net": 4,
+            "p": 0.6439689563703723
+          }
+        },
+        "mac_sql": {
+          "correct": 150,
+          "ex": 59.76,
+          "avg_prompt_tokens": 6228.1,
+          "avg_completion_tokens": 5475.2,
+          "p50_ms": 33969.0,
+          "p95_ms": 125578.0,
+          "vs_anchor": {
+            "gain": 18,
+            "loss": 23,
+            "net": -5,
+            "p": 0.5327092552361137
+          }
+        },
+        "grainsql_full": {
+          "correct": 145,
+          "ex": 57.77,
+          "avg_prompt_tokens": 5856.1,
+          "avg_completion_tokens": 9851.5,
+          "p50_ms": 61016.0,
+          "p95_ms": 201039.0
+        }
+      }
+    },
+    "challenging": {
+      "scorable": 81,
+      "methods": {
+        "direct": {
+          "correct": 41,
+          "ex": 50.62,
+          "avg_prompt_tokens": 517.0,
+          "avg_completion_tokens": 1572.9,
+          "p50_ms": 7328.0,
+          "p95_ms": 82047.0,
+          "vs_anchor": {
+            "gain": 8,
+            "loss": 4,
+            "net": 4,
+            "p": 0.3876953125
+          }
+        },
+        "dail_initial": {
+          "correct": 47,
+          "ex": 58.02,
+          "avg_prompt_tokens": 1631.8,
+          "avg_completion_tokens": 1294.2,
+          "p50_ms": null,
+          "p95_ms": null,
+          "vs_anchor": {
+            "gain": 7,
+            "loss": 9,
+            "net": -2,
+            "p": 0.803619384765625
+          }
+        },
+        "dail_final": {
+          "correct": 46,
+          "ex": 56.79,
+          "avg_prompt_tokens": 3271.6,
+          "avg_completion_tokens": 2475.1,
+          "p50_ms": 11047.0,
+          "p95_ms": 121062.0,
+          "vs_anchor": {
+            "gain": 7,
+            "loss": 8,
+            "net": -1,
+            "p": 1.0
+          }
+        },
+        "mac_sql": {
+          "correct": 47,
+          "ex": 58.02,
+          "avg_prompt_tokens": 4846.6,
+          "avg_completion_tokens": 5959.2,
+          "p50_ms": 32344.0,
+          "p95_ms": 142937.0,
+          "vs_anchor": {
+            "gain": 7,
+            "loss": 9,
+            "net": -2,
+            "p": 0.803619384765625
+          }
+        },
+        "grainsql_full": {
+          "correct": 45,
+          "ex": 55.56,
+          "avg_prompt_tokens": 5938.3,
+          "avg_completion_tokens": 12454.3,
+          "p50_ms": 75828.0,
+          "p95_ms": 264875.0
+        }
+      }
+    }
+  }
+}

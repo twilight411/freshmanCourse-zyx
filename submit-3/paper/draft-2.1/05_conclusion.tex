@@ -1,0 +1,7 @@
+% Draft 2.1 (ACL 8-page) — Concise Conclusion (~165 words).
+\section{Conclusion}
+\label{sec:conclusion}
+
+We showed that residual Text-to-SQL failures on realistic cross-database benchmarks are overwhelmingly silent and arise from three checkable structural mismatches. Treating query structure as a first-class machine-checkable object, \sys unifies content-grounded deterministic compilation, multi-stage-gated cross-database reuse with static AST diagnostics, and dual de-anchored post-verification along a single forward dataflow under a strict single-candidate budget.
+
+Across full paired evaluations on BIRD Dev~2024 and revised BIRD~2025.11 annotations with two distinct backbones (\texttt{gpt-6-luna} and \texttt{deepseek-flash}), \sys establishes three practical takeaways: (1)~deterministic compilation and granularity-gated reuse outperform indiscriminate prompting; (2)~explicit de-anchoring during both execution-feedback repair and lineage-aware AST projection pruning yields large, near-zero-regression gains at minimal token cost; and (3)~on-demand targeted metadata beats eager full-schema narration in both accuracy and prompt efficiency. Future work includes multi-dialect enterprise warehouses (e.g., Spider~2.0~\citep{lei2025spider2}), integration with foreign-key fan-out guards~\citep{mahran2026grain}, and budgeted multi-candidate reranking.

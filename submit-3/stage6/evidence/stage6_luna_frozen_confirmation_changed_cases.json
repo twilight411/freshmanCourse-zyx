@@ -1,0 +1,83 @@
+{
+  "D24-0317": {
+    "gold": {
+      "sql": "SELECT COUNT(CASE WHEN T2.label = '+' AND T1.element = 'cl' THEN T2.molecule_id ELSE NULL END) * 100 / COUNT(T2.molecule_id) FROM atom AS T1 INNER JOIN molecule AS T2 ON T1.molecule_id = T2.molecule_id",
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    "off": {
+      "sql": "SELECT 1.0 * SUM(CASE WHEN EXISTS (SELECT 1 FROM atom a WHERE a.molecule_id = m.molecule_id AND a.element = 'cl') THEN 1 ELSE 0 END) / COUNT(*) AS percentage FROM molecule m WHERE m.label = '+'",
+      "rows": [
+        [
+          0.2894736842105263
+        ]
+      ]
+    },
+    "on": {
+      "sql": "SELECT CAST(100.0 * (1.0 * SUM(CASE WHEN EXISTS(SELECT 1 FROM atom AS a WHERE a.molecule_id = m.molecule_id AND a.element = 'cl') THEN 1 ELSE 0 END)) AS REAL) / COUNT(*) AS percentage FROM molecule AS m WHERE m.label = '+'",
+      "rows": [
+        [
+          28.94736842105263
+        ]
+      ]
+    },
+    "entity_grain": {
+      "sql": "SELECT count(*),sum(EXISTS (SELECT 1 FROM atom a WHERE a.molecule_id=m.molecule_id AND a.element='cl')) FROM molecule m WHERE m.label='+'",
+      "rows": [
+        [
+          152,
+          44
+        ]
+      ]
+    },
+    "atom_join_grain": {
+      "sql": "SELECT count(*),sum(m.label='+' AND a.element='cl') FROM atom a JOIN molecule m ON a.molecule_id=m.molecule_id",
+      "rows": [
+        [
+          9111,
+          116
+        ]
+      ]
+    }
+  },
+  "D24-1279": {
+    "gold": {
+      "sql": "SELECT COUNT(CASE WHEN T1.Diagnosis LIKE '%SLE%' THEN T1.ID ELSE 0 END) / COUNT(T1.ID) FROM Patient AS T1 INNER JOIN Laboratory AS T2 ON T1.ID = T2.ID WHERE T2.`GOT` >= 60",
+      "rows": [
+        [
+          1
+        ]
+      ]
+    },
+    "off": {
+      "sql": "SELECT 1.0 * COUNT(CASE WHEN Patient.Diagnosis = 'SLE' THEN Laboratory.ID END) / COUNT(Laboratory.ID) AS percentage FROM Laboratory JOIN Patient ON Laboratory.ID = Patient.ID WHERE Laboratory.GOT >= 60",
+      "rows": [
+        [
+          0.32162661737523107
+        ]
+      ]
+    },
+    "on": {
+      "sql": "SELECT CAST(100.0 * (1.0 * COUNT(CASE WHEN Patient.Diagnosis = 'SLE' THEN Laboratory.ID END)) AS REAL) / COUNT(Laboratory.ID) AS percentage FROM Laboratory JOIN Patient ON Laboratory.ID = Patient.ID WHERE Laboratory.GOT >= 60",
+      "rows": [
+        [
+          32.1626617375231
+        ]
+      ]
+    },
+    "conditional_count": {
+      "sql": "SELECT count(p.ID),count(CASE WHEN p.Diagnosis LIKE '%SLE%' THEN p.ID ELSE 0 END),count(CASE WHEN p.Diagnosis='SLE' THEN p.ID END),count(DISTINCT p.ID) FROM Patient p JOIN Laboratory l ON p.ID=l.ID WHERE l.GOT>=60",
+      "rows": [
+        [
+          541,
+          541,
+          174,
+          73
+        ]
+      ]
+    }
+  }
+}

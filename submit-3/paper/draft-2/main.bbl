@@ -1,0 +1,399 @@
+\begin{thebibliography}{47}
+\providecommand{\natexlab}[1]{#1}
+
+\bibitem[{Cen et~al.(2025)Cen, Liu, Li, and Wang}]{cen2025sqlfix}
+Jipeng Cen, Jiaxin Liu, Zhixu Li, and Jingjing Wang. 2025.
+\newblock \href {https://dblp.org/rec/conf/aaai/CenLLW25.html} {{SQLFixAgent:
+  Towards Semantic-Accurate Text-to-SQL Parsing via Consistency-Enhanced
+  Multi-Agent Collaboration}}.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}.
+
+\bibitem[{Chen et~al.(2024{\natexlab{a}})Chen, Yang, Li, Wenz, Zhang, Tatbul,
+  Cafarella, Demiralp, and Stonebraker}]{chen2024beaver}
+Peter~Baile Chen, Devin Yang, Weiyue Li, Fabian Wenz, Yi~Zhang, Nesime Tatbul,
+  Michael Cafarella, {\c{C}}a{\u{g}}atay Demiralp, and Michael Stonebraker.
+  2024{\natexlab{a}}.
+\newblock \href {https://arxiv.org/abs/2409.02038} {{BEAVER}: An enterprise
+  benchmark for text-to-{SQL}}.
+\newblock \emph{arXiv preprint arXiv:2409.02038}.
+
+\bibitem[{Chen et~al.(2024{\natexlab{b}})Chen, Lin, Sch{\"a}rli, and
+  Zhou}]{chen2024selfdebug}
+Xinyun Chen, Maxwell Lin, Nathanael Sch{\"a}rli, and Denny Zhou.
+  2024{\natexlab{b}}.
+\newblock \href
+  {https://proceedings.iclr.cc/paper_files/paper/2024/hash/2460396f2d0d421885997dd1612ac56b-Abstract-Conference.html}
+  {Teaching large language models to self-debug}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations}.
+
+\bibitem[{Chen et~al.(2023)Chen, Chen, White, Mooney, Payani, Srinivasa, Su,
+  and Sun}]{chen2023sqlerror}
+Ziru Chen, Shijie Chen, Michael White, Raymond Mooney, Ali Payani, Jayanth
+  Srinivasa, Yu~Su, and Huan Sun. 2023.
+\newblock \href {https://aclanthology.org/2023.acl-short.117/} {Text-to-{SQL}
+  error correction with language models of code}.
+\newblock In \emph{Proceedings of the 61st Annual Meeting of the Association
+  for Computational Linguistics (Volume 2: Short Papers)}, pages 1359--1372.
+
+\bibitem[{Deng et~al.(2025)Deng, Ramachandran, Xu, Hu, Yao, Datta, and
+  Zhang}]{deng2025reforce}
+Minghang Deng, Ashwin Ramachandran, Canwen Xu, Lanxiang Hu, Zhewei Yao, Anupam
+  Datta, and Hao Zhang. 2025.
+\newblock \href {https://arxiv.org/abs/2502.00675} {{ReFoRCE}: A text-to-{SQL}
+  agent with self-refinement, consensus enforcement, and column exploration}.
+\newblock \emph{arXiv preprint arXiv:2502.00675}.
+
+\bibitem[{Dong and Lapata(2018)}]{dong2018coarse}
+Li~Dong and Mirella Lapata. 2018.
+\newblock \href {https://aclanthology.org/P18-1068/} {Coarse-to-fine decoding
+  for neural semantic parsing}.
+\newblock In \emph{Proceedings of the 56th Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 731--742.
+
+\bibitem[{Dong et~al.(2023)Dong, Zhang, Ge, Mao, Gao, Chen, Lin, and
+  Lou}]{dong2023c3}
+Xuemei Dong, Chao Zhang, Yuhang Ge, Yuren Mao, Yunjun Gao, Lu~Chen, Jinshu Lin,
+  and Dongfang Lou. 2023.
+\newblock \href {https://arxiv.org/abs/2307.07306} {{C3}: Zero-shot
+  text-to-{SQL} with {ChatGPT}}.
+\newblock \emph{arXiv preprint arXiv:2307.07306}.
+
+\bibitem[{Dror et~al.(2018)Dror, Baumer, Shlomov, and
+  Reichart}]{dror2018hitchhikers}
+Rotem Dror, Gili Baumer, Segev Shlomov, and Roi Reichart. 2018.
+\newblock \href {https://aclanthology.org/P18-1128/} {The hitchhiker's guide to
+  testing statistical significance in natural language processing}.
+\newblock In \emph{Proceedings of the 56th Annual Meeting of the Association
+  for Computational Linguistics (Volume 1: Long Papers)}, pages 1383--1392.
+
+\bibitem[{Eyal et~al.(2023)Eyal, Mahabi, Haroche, Bachar, and
+  Elhadad}]{eyal2023qpl}
+Ben Eyal, Moran Mahabi, Ophir Haroche, Amir Bachar, and Michael Elhadad. 2023.
+\newblock \href {https://aclanthology.org/2023.findings-emnlp.910/} {Semantic
+  decomposition of question and {SQL} for text-to-{SQL} parsing}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2023}, pages 13629--13645.
+
+\bibitem[{Gan et~al.(2021)Gan, Chen, Xie, Purver, Woodward, Drake, and
+  Zhang}]{gan2021natsql}
+Yujian Gan, Xinyun Chen, Jinxia Xie, Matthew Purver, John~R. Woodward, John
+  Drake, and Qiaofu Zhang. 2021.
+\newblock \href {https://aclanthology.org/2021.findings-emnlp.174/} {{Natural
+  SQL: Making SQL Easier to Infer from Natural Language Specifications}}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2021}.
+
+\bibitem[{Gao et~al.(2024)Gao, Wang, Li, Sun, Qian, Ding, and
+  Zhou}]{gao2024dailsql}
+Dawei Gao, Haibin Wang, Yaliang Li, Xiuyu Sun, Yichen Qian, Bolin Ding, and
+  Jingren Zhou. 2024.
+\newblock \href {https://vldb.org/pvldb/vol17/p1132-gao.pdf} {Text-to-{SQL}
+  empowered by large language models: A benchmark evaluation}.
+\newblock \emph{Proceedings of the VLDB Endowment}, 17(5):1132--1145.
+
+\bibitem[{Glasserman and Yao(1992)}]{glasserman1992crn}
+Paul Glasserman and David~D. Yao. 1992.
+\newblock \href {https://doi.org/10.1287/mnsc.38.6.884} {Some guidelines and
+  guarantees for common random numbers}.
+\newblock \emph{Management Science}, 38(6):884--908.
+
+\bibitem[{Gou et~al.(2024)Gou, Shao, Gong, Shen, Yang, Duan, and
+  Chen}]{gou2024critic}
+Zhibin Gou, Zhihong Shao, Yeyun Gong, Yelong Shen, Yujiu Yang, Nan Duan, and
+  Weizhu Chen. 2024.
+\newblock \href {https://openreview.net/pdf?id=Sx038qxjek} {{CRITIC: Large
+  Language Models Can Self-Correct with Tool-Interactive Critiquing}}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Guo et~al.(2019)Guo, Zhan, Gao, Xiao, Lou, Liu, and
+  Zhang}]{guo2019irnet}
+Jiaqi Guo, Zecheng Zhan, Yan Gao, Yan Xiao, Jian-Guang Lou, Ting Liu, and
+  Dongmei Zhang. 2019.
+\newblock \href {https://aclanthology.org/P19-1444/} {{Towards Complex
+  Text-to-SQL in Cross-Domain Database with Intermediate Representation}}.
+\newblock In \emph{Proceedings of the 57th Annual Meeting of the Association
+  for Computational Linguistics}.
+
+\bibitem[{Huang et~al.(2024)Huang, Chen, Mishra, Zheng, Yu, Song, and
+  Zhou}]{huang2024selfcorrect}
+Jie Huang, Xinyun Chen, Swaroop Mishra, Huaixiu~Steven Zheng, Adams~Wei Yu,
+  Xinying Song, and Denny Zhou. 2024.
+\newblock \href {https://openreview.net/forum?id=IkmD3fKBPQ} {Large language
+  models cannot self-correct reasoning yet}.
+\newblock In \emph{The Twelfth International Conference on Learning
+  Representations}.
+
+\bibitem[{Jin et~al.(2026)Jin, Choi, Zhu, and Kang}]{jin2026pervasive}
+Tengjun Jin, Yoojin Choi, Yuxuan Zhu, and Daniel Kang. 2026.
+\newblock \href {https://www.vldb.org/pvldb/vol19/p931-jin.pdf} {Pervasive
+  annotation errors break text-to-{SQL} benchmarks and leaderboards}.
+\newblock \emph{Proceedings of the VLDB Endowment}, 19(5).
+
+\bibitem[{Lei et~al.(2025)Lei, Chen, Ye, Cao, Shin, Su, Suo, Gao, Hu, Yin,
+  Zhong, Xiong, Sun, Liu, Wang, and Yu}]{lei2025spider2}
+Fangyu Lei, Jixuan Chen, Yuxiao Ye, Ruisheng Cao, Dongchan Shin, Hongjin Su,
+  Zhaoqing Suo, Hongcheng Gao, Wenjing Hu, Pengcheng Yin, Victor Zhong, Caiming
+  Xiong, Ruoxi Sun, Qian Liu, Sida Wang, and Tao Yu. 2025.
+\newblock \href
+  {https://proceedings.iclr.cc/paper_files/paper/2025/hash/46c10f6c8ea5aa6f267bcdabcb123f97-Abstract-Conference.html}
+  {Spider 2.0: Evaluating language models on real-world enterprise
+  text-to-{SQL} workflows}.
+\newblock In \emph{The Thirteenth International Conference on Learning
+  Representations}.
+
+\bibitem[{Li et~al.(2023{\natexlab{a}})Li, Zhang, Li, and Chen}]{li2023resdsql}
+Haoyang Li, Jing Zhang, Cuiping Li, and Hong Chen. 2023{\natexlab{a}}.
+\newblock \href
+  {https://ojs.aaai.org/index.php/AAAI/article/download/26535/26307}
+  {{RESDSQL}: Decoupling schema linking and skeleton parsing for
+  text-to-{SQL}}.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, volume~37.
+
+\bibitem[{Li et~al.(2024)Li, Zhang, Liu, Fan, Zhang, Zhu, Wei, Pan, Li, and
+  Chen}]{li2024codes}
+Haoyang Li, Jing Zhang, Hanbing Liu, Ju~Fan, Xiaokang Zhang, Jun Zhu, Renjie
+  Wei, Hongyan Pan, Cuiping Li, and Hong Chen. 2024.
+\newblock \href {https://doi.org/10.1145/3654930} {{CodeS}: Towards building
+  open-source language models for text-to-{SQL}}.
+\newblock \emph{Proceedings of the ACM on Management of Data}, 2(3).
+
+\bibitem[{Li et~al.(2023{\natexlab{b}})Li, Hui, Qu, Yang, Li, Li, Wang, Qin,
+  Geng, Huo, Zhou, Ma, Li, Chang, Huang, Cheng, and Li}]{li2023bird}
+Jinyang Li, Binyuan Hui, Ge~Qu, Jiaxi Yang, Binhua Li, Bowen Li, Bailin Wang,
+  Bowen Qin, Ruiying Geng, Nan Huo, Xuanhe Zhou, Chenhao Ma, Guoliang Li, Kevin
+  C.~C. Chang, Fei Huang, Reynold Cheng, and Yongbin Li. 2023{\natexlab{b}}.
+\newblock \href
+  {https://proceedings.neurips.cc/paper_files/paper/2023/file/83fc8fab1710363050bbd1d4b8cc0021-Paper-Datasets_and_Benchmarks.pdf}
+  {Can {LLM} already serve as a database interface? {A} {BI}g bench for
+  large-scale database grounded text-to-{SQL}s}.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36.
+
+\bibitem[{Lin et~al.(2020)Lin, Socher, and Xiong}]{lin-etal-2020-bridging}
+Xi~Victoria Lin, Richard Socher, and Caiming Xiong. 2020.
+\newblock \href {https://aclanthology.org/2020.findings-emnlp.438/} {Bridging
+  textual and tabular data for cross-domain text-to-{SQL} semantic parsing}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  EMNLP 2020}, pages 4870--4888.
+
+\bibitem[{Liu et~al.(2026)Liu, Zhu, Gao, Luo, Li, Shi, Hong, Gao, Li, Ding, and
+  Zhou}]{liu2026xiyan}
+Yifu Liu, Yin Zhu, Yingqi Gao, Zhiling Luo, Xiaoxia Li, Xiaorong Shi, Yuntao
+  Hong, Jinyang Gao, Yu~Li, Bolin Ding, and Jingren Zhou. 2026.
+\newblock \href {https://dblp.org/rec/journals/tkde/LiuZGLLSHGLDZ26.html}
+  {{XiYan-SQL}: A novel multi-generator framework for text-to-{SQL}}.
+\newblock \emph{IEEE Transactions on Knowledge and Data Engineering},
+  38:2474--2487.
+
+\bibitem[{Ma and Wang(2020)}]{ma2020mtteql}
+Pingchuan Ma and Shuai Wang. 2020.
+\newblock \href {https://arxiv.org/abs/2012.11163} {{MT-Teql: Evaluating and
+  Augmenting Consistency of Text-to-SQL Models with Metamorphic Testing}}.
+\newblock \emph{arXiv preprint arXiv:2012.11163}.
+
+\bibitem[{Maamari et~al.(2024)Maamari, Abubaker, Jaroslawicz, and
+  Mhedhbi}]{maamari2024schemalinking}
+Karime Maamari, Fadhil Abubaker, Daniel Jaroslawicz, and Amine Mhedhbi. 2024.
+\newblock \href {https://arxiv.org/abs/2408.07702} {The death of schema
+  linking? {T}ext-to-{SQL} in the age of well-reasoned language models}.
+\newblock \emph{arXiv preprint arXiv:2408.07702}.
+
+\bibitem[{Madaan et~al.(2023)Madaan, Tandon, Gupta, Hallinan, Gao, Wiegreffe,
+  Alon, Dziri, Prabhumoye, Yang, Gupta, Majumder, Hermann, Welleck,
+  Yazdanbakhsh, and Clark}]{madaan2023selfrefine}
+Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah
+  Wiegreffe, Uri Alon, Nouha Dziri, Shrimai Prabhumoye, Yiming Yang, Shashank
+  Gupta, Bodhisattwa~Prasad Majumder, Katherine Hermann, Sean Welleck, Amir
+  Yazdanbakhsh, and Peter Clark. 2023.
+\newblock \href
+  {https://proceedings.neurips.cc/paper_files/paper/2023/hash/91edff07232fb1b55a505a9e9f6c0ff3-Abstract-Conference.html}
+  {{Self-Refine: Iterative Refinement with Self-Feedback}}.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Mahran(2026)}]{mahran2026grain}
+Ahmed~M. Mahran. 2026.
+\newblock \href {https://arxiv.org/abs/2611.29009} {Mind the trap as {LLMs}
+  guess the data model: Grain-aware guards against fan-out in text-to-{SQL} and
+  its benchmarks}.
+\newblock \emph{arXiv preprint arXiv:2611.29009}.
+
+\bibitem[{Mao(n.d.)}]{sqlglot}
+Toby Mao. n.d.
+\newblock \href {https://github.com/tobymao/sqlglot} {{SQLGlot}: Python {SQL}
+  parser and transpiler}.
+\newblock Open-source software.
+
+\bibitem[{McNemar(1947)}]{mcnemar1947}
+Quinn McNemar. 1947.
+\newblock \href {https://doi.org/10.1007/BF02295996} {Note on the sampling
+  error of the difference between correlated proportions or percentages}.
+\newblock \emph{Psychometrika}, 12(2):153--157.
+
+\bibitem[{Pourreza et~al.(2025)Pourreza, Li, Sun, Chung, Talaei, Kakkar, Gan,
+  Saberi, Ozcan, and Arik}]{pourreza2025chasesql}
+Mohammadreza Pourreza, Hailong Li, Ruoxi Sun, Yeounoh Chung, Shayan Talaei,
+  Gaurav~Tarlok Kakkar, Yu~Gan, Amin Saberi, Fatma Ozcan, and Sercan~O. Arik.
+  2025.
+\newblock \href
+  {https://proceedings.iclr.cc/paper_files/paper/2025/hash/974ff7b5bf08dbf9400b5d599a39c77f-Abstract-Conference.html}
+  {{CHASE-SQL}: Multi-path reasoning and preference optimized candidate
+  selection in text-to-{SQL}}.
+\newblock In \emph{The Thirteenth International Conference on Learning
+  Representations}.
+
+\bibitem[{Pourreza and Rafiei(2023)}]{pourreza2023dinsql}
+Mohammadreza Pourreza and Davood Rafiei. 2023.
+\newblock \href
+  {https://papers.neurips.cc/paper_files/paper/2023/hash/72223cc66f63ca1aa59edaec1b3670e6-Abstract-Conference.html}
+  {{DIN-SQL}: Decomposed in-context learning of text-to-{SQL} with
+  self-correction}.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36.
+
+\bibitem[{Qu et~al.(2024)Qu, Li, Li, Qin, Huo, Ma, and
+  Cheng}]{qu-etal-2024-before}
+Ge~Qu, Jinyang Li, Bowen Li, Bowen Qin, Nan Huo, Chenhao Ma, and Reynold Cheng.
+  2024.
+\newblock \href {https://aclanthology.org/2024.findings-acl.324/} {Before
+  generation, align it! a novel and effective strategy for mitigating
+  hallucinations in text-to-{SQL} generation}.
+\newblock In \emph{Findings of the Association for Computational Linguistics:
+  ACL 2024}.
+
+\bibitem[{Reimers and Gurevych(2019)}]{reimers-gurevych-2019-sentence}
+Nils Reimers and Iryna Gurevych. 2019.
+\newblock \href {https://aclanthology.org/D19-1410/} {Sentence-{BERT}: Sentence
+  embeddings using {S}iamese {BERT}-networks}.
+\newblock In \emph{Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing and the 9th International Joint Conference on
+  Natural Language Processing}, pages 3982--3992.
+
+\bibitem[{Ren et~al.(2024)Ren, Fan, He, Huang, Dai, Huang, Jing, Zhang, Yang,
+  and Wang}]{ren2024purple}
+Tonghui Ren, Yuankai Fan, Zhenying He, Ren Huang, Jiaqi Dai, Can Huang, Yinan
+  Jing, Kai Zhang, Yifan Yang, and X.~Sean Wang. 2024.
+\newblock \href {https://arxiv.org/abs/2403.20014} {{PURPLE}: Making a large
+  language model a better {SQL} writer}.
+\newblock \emph{arXiv preprint arXiv:2403.20014}.
+
+\bibitem[{Scholak et~al.(2021)Scholak, Schucher, and
+  Bahdanau}]{scholak2021picard}
+Torsten Scholak, Nathan Schucher, and Dzmitry Bahdanau. 2021.
+\newblock \href {https://aclanthology.org/2021.emnlp-main.779/} {{PICARD:
+  Parsing Incrementally for Constrained Auto-Regressive Decoding from Language
+  Models}}.
+\newblock In \emph{Proceedings of the 2021 Conference on Empirical Methods in
+  Natural Language Processing}.
+
+\bibitem[{Shi et~al.(2023)Shi, Chen, Misra, Scales, Dohan, Chi, Sch{\"a}rli,
+  and Zhou}]{shi2023distracted}
+Freda Shi, Xinyun Chen, Kanishka Misra, Nathan Scales, David Dohan, Ed~H. Chi,
+  Nathanael Sch{\"a}rli, and Denny Zhou. 2023.
+\newblock \href {https://proceedings.mlr.press/v202/shi23a.html} {Large
+  language models can be easily distracted by irrelevant context}.
+\newblock In \emph{Proceedings of the 40th International Conference on Machine
+  Learning}, volume 202 of \emph{PMLR}, pages 31210--31227.
+
+\bibitem[{Shinn et~al.(2023)Shinn, Cassano, Gopinath, Narasimhan, and
+  Yao}]{shinn2023reflexion}
+Noah Shinn, Federico Cassano, Ashwin Gopinath, Karthik Narasimhan, and Shunyu
+  Yao. 2023.
+\newblock \href
+  {https://proceedings.neurips.cc/paper/2023/hash/1b44b878bb782e6954cd888628510e90-Abstract-Conference.html}
+  {{Reflexion: Language Agents with Verbal Reinforcement Learning}}.
+\newblock In \emph{Advances in Neural Information Processing Systems}.
+
+\bibitem[{Song et~al.(2020)Song, Tan, Qin, Lu, and Liu}]{song2020mpnet}
+Kaitao Song, Xu~Tan, Tao Qin, Jianfeng Lu, and Tie-Yan Liu. 2020.
+\newblock \href
+  {https://proceedings.neurips.cc/paper/2020/hash/c3a690be93aa602ee2dc0ccab5b7b67e-Abstract.html}
+  {{MPNet}: Masked and permuted pre-training for language understanding}.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, pages 16857--16867.
+
+\bibitem[{Sun et~al.(2024)Sun, Arik, Muzio, Miculicich, Gundabathula, Yin, Dai,
+  Nakhost, Sinha, Wang, and Pfister}]{sun2024sqlpalm}
+Ruoxi Sun, Sercan~{\"O}. Arik, Alex Muzio, Lesly Miculicich, Satya
+  Gundabathula, Pengcheng Yin, Hanjun Dai, Hootan Nakhost, Rajarishi Sinha,
+  Zifeng Wang, and Tomas Pfister. 2024.
+\newblock \href
+  {https://research.google/pubs/sql-palm-improved-large-language-model-adaptation-for-text-to-sql/}
+  {{SQL-PaLM: Improved Large Language Model Adaptation for Text-to-SQL}}.
+\newblock \emph{Transactions on Machine Learning Research}.
+
+\bibitem[{Talaei et~al.(2024)Talaei, Pourreza, Chang, Mirhoseini, and
+  Saberi}]{talaei2024chess}
+Shayan Talaei, Mohammadreza Pourreza, Yu-Chen Chang, Azalia Mirhoseini, and
+  Amin Saberi. 2024.
+\newblock \href {https://arxiv.org/abs/2405.16755} {{CHESS}: Contextual
+  harnessing for efficient {SQL} synthesis}.
+\newblock \emph{arXiv preprint arXiv:2405.16755}.
+
+\bibitem[{{The BIRD Team}(2025)}]{birdteam2025dev}
+{The BIRD Team}. 2025.
+\newblock \href {https://huggingface.co/datasets/birdsql/bird_sql_dev_20251106}
+  {{BIRD-SQL Dev}: 2025-11-06 update}.
+\newblock Dataset release, Hugging Face.
+
+\bibitem[{Wang et~al.(2020)Wang, Shin, Liu, Polozov, and
+  Richardson}]{wang-etal-2020-rat}
+Bailin Wang, Richard Shin, Xiaodong Liu, Oleksandr Polozov, and Matthew
+  Richardson. 2020.
+\newblock \href {https://aclanthology.org/2020.acl-main.677/} {{RAT-SQL}:
+  Relation-aware schema encoding and linking for text-to-{SQL} parsers}.
+\newblock In \emph{Proceedings of the 58th Annual Meeting of the Association
+  for Computational Linguistics}, pages 7567--7578.
+
+\bibitem[{Wang et~al.(2025)Wang, Ren, Yang, Liang, Bai, Chai, Yan, Zhang, Yin,
+  Sun, and Li}]{wang2025macsql}
+Bing Wang, Changyu Ren, Jian Yang, Xinnian Liang, Jiaqi Bai, Linzheng Chai,
+  Zhao Yan, Qian-Wen Zhang, Di~Yin, Xing Sun, and Zhoujun Li. 2025.
+\newblock \href {https://aclanthology.org/2025.coling-main.36/} {{MAC-SQL}: A
+  multi-agent collaborative framework for text-to-{SQL}}.
+\newblock In \emph{Proceedings of the 31st International Conference on
+  Computational Linguistics}, pages 540--557.
+
+\bibitem[{Wang et~al.(2018)Wang, Tatwawadi, Brockschmidt, Huang, Mao, Polozov,
+  and Singh}]{wang2018execution}
+Chenglong Wang, Kedar Tatwawadi, Marc Brockschmidt, Po-Sen Huang, Yi~Mao,
+  Oleksandr Polozov, and Rishabh Singh. 2018.
+\newblock \href {https://arxiv.org/abs/1807.03100} {Robust text-to-{SQL}
+  generation with execution-guided decoding}.
+\newblock \emph{arXiv preprint arXiv:1807.03100}.
+
+\bibitem[{Wang et~al.(2023)Wang, Wei, Schuurmans, Le, Chi, Narang, Chowdhery,
+  and Zhou}]{wang2023selfconsistency}
+Xuezhi Wang, Jason Wei, Dale Schuurmans, Quoc~V. Le, Ed~H. Chi, Sharan Narang,
+  Aakanksha Chowdhery, and Denny Zhou. 2023.
+\newblock \href {https://arxiv.org/abs/2203.11171} {{Self-Consistency Improves
+  Chain of Thought Reasoning in Language Models}}.
+\newblock In \emph{International Conference on Learning Representations}.
+
+\bibitem[{Xu et~al.(2017)Xu, Liu, and Song}]{xu2017sqlnet}
+Xiaojun Xu, Chengjing Liu, and Dawn Song. 2017.
+\newblock \href {https://arxiv.org/abs/1711.04461} {{SQLNet}: Generating
+  structured queries from natural language without reinforcement learning}.
+\newblock \emph{arXiv preprint arXiv:1711.04461}.
+
+\bibitem[{Yu et~al.(2018)Yu, Zhang, Yang, Yasunaga, Wang, Li, Ma, Li, Yao,
+  Roman, Zhang, and Radev}]{yu-etal-2018-spider}
+Tao Yu, Rui Zhang, Kai Yang, Michihiro Yasunaga, Dongxu Wang, Zifan Li, James
+  Ma, Irene Li, Qingning Yao, Shanelle Roman, Zilin Zhang, and Dragomir Radev.
+  2018.
+\newblock \href {https://aclanthology.org/D18-1425/} {{S}pider: A large-scale
+  human-labeled dataset for complex and cross-domain semantic parsing and
+  text-to-{SQL} task}.
+\newblock In \emph{Proceedings of the 2018 Conference on Empirical Methods in
+  Natural Language Processing}, pages 3911--3921.
+
+\bibitem[{Zhong et~al.(2020)Zhong, Yu, and Klein}]{zhong2020test}
+Ruiqi Zhong, Tao Yu, and Dan Klein. 2020.
+\newblock \href {https://aclanthology.org/2020.emnlp-main.29/} {{Semantic
+  Evaluation for Text-to-SQL with Distilled Test Suites}}.
+\newblock In \emph{Proceedings of the 2020 Conference on Empirical Methods in
+  Natural Language Processing}.
+
+\end{thebibliography}

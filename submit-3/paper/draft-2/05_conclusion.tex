@@ -1,0 +1,14 @@
+% Draft 2 — Conclusion (concise synthesis of findings, design principles, and future directions).
+\section{Conclusion}
+\label{sec:conclusion}
+
+We investigated why residual Text-to-SQL errors on realistic cross-database benchmarks remain overwhelmingly silent even under strong reasoning LLMs, and demonstrated that treating query structure as a first-class, machine-checkable object resolves a substantial fraction of these failures under a strict single-candidate budget. Our training-free framework, \sys, unifies three sequential decisions along one forward dataflow: content-grounded planning with deterministic compilation, multi-stage-gated cross-database pattern reuse paired with static AST granularity diagnostics, and dual de-anchored post-verification combining guard-protected execution-feedback repair with lineage-aware AST output-projection pruning.
+
+Across full paired evaluations on BIRD Dev~2024 and revised BIRD~2025.11 annotations with two distinct backbones (\texttt{gpt-6-luna} and \texttt{deepseek-flash}), our experiments establish three general takeaways for Text-to-SQL system design:
+\begin{enumerate}
+  \item \textbf{Deterministic compilation and selective reuse outperform indiscriminate prompting.} Compiling fully bound, content-probed plans eliminates fallback generation on 45.24\% of queries with higher accuracy, while gating cross-database templates on multi-stage granularity compatibility turns negative transfer into statistically significant gains.
+  \item \textbf{De-anchoring is essential for both runtime repair and output refinement.} Stripping failed pattern priors on high-precision execution anomalies ($11{\to}0$ on \texttt{gpt-6-luna}; $15{\to}0$ on \texttt{deepseek-flash}) and stripping upstream planning roles during AST projection pruning ($8{\to}0$; $30{\to}1$) consistently deliver large, near-zero-regression improvements at minimal token cost.
+  \item \textbf{On-demand targeted metadata beats eager full-schema narration.} Controlled cross-model ablation confirms that injecting descriptions and sample values eagerly into every fallback prompt degrades accuracy while inflating context, whereas supplying the same metadata only during de-anchored anomaly repair achieves both higher EX and 16.6\%--34.0\% lower prompt-token cost than MAC-SQL.
+\end{enumerate}
+
+Promising directions for future work include extending content probing and static AST invariants to multi-dialect enterprise warehouses (e.g., Spider~2.0~\citep{lei2025spider2}), integrating data-driven foreign-key fan-out guards~\citep{mahran2026grain} with stage-granularity contracts, and pairing \sys's deterministic compilation and dual de-anchored verification with budgeted multi-candidate reranking.
